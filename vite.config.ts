@@ -21,7 +21,10 @@ export default defineConfig(({ mode }) => ({
     outDir: "dist",
     sourcemap: false,
     minify: "terser",
-    target: "es2020",
+    // es2022: class fields ship natively. At es2020 the transformer injected
+    // defineProperty helpers shared with Firebase 12.19+, which pulled the
+    // whole firebase-vendor chunk onto first paint (perf:critical-path FAIL).
+    target: "es2022",
     reportCompressedSize: false,
     chunkSizeWarningLimit: 600,
     rollupOptions: {
