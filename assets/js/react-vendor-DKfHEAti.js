@@ -1,0 +1,1 @@
+import{t as o}from"./rolldown-runtime-BkTYQBJ3.js";import{f as r}from"./misc-vendor-ZuVVkpra.js";var t=o(o=>{var t=r();o.createRoot=t.createRoot;o.hydrateRoot=t.hydrateRoot});export{t};
