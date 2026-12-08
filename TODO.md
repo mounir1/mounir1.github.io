@@ -35,6 +35,6 @@ Long-form history and rationale stay in `ROADMAP.md`; this file is the actionabl
 - [ ] **Service worker cache strategy review** (Priority: Low) (Agent: claude) — HTML is no longer cached (#57); decide versioned asset caching and offline fallback.
 - [ ] **Error tracking** (Priority: Low) (Agent: triage) — pick a free tier (Sentry or similar) or a minimal Firestore error log.
 - [ ] **Playwright E2E for admin CRUD** (Priority: Medium) (Agent: claude) — login, create/edit/delete project, sync.
-- [ ] **Dark mode toggle** (Priority: Low) (Agent: free) — `next-themes` is installed and unused.
+- [x] **Dark mode toggle** — already shipped (navigation `ThemeToggle`, `next-themes`, dark default); the "unused" note in ROADMAP was stale. 2026-12-08 opencode attempt rejected: it switched the default to system and broke the icon states. A system option stays an owner design call.
 - [ ] **Internationalization** (Priority: Low) (Agent: triage) — English only today; French/Arabic would fit the audience. Product call first.
 - [ ] **Visual regression tests** (Priority: Low) (Agent: triage) — Chromatic/Percy; only worth it once E2E exists.
