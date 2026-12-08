@@ -154,11 +154,11 @@ export const Skills = () => {
                           <span className="text-muted-foreground text-xs">
                             {skill.level}%
                             {skill.yearsOfExperience > 0 && (
-                              <span className="ml-1 opacity-60">· {skill.yearsOfExperience}y</span>
+                              <span className="ml-1">· {skill.yearsOfExperience}y</span>
                             )}
                           </span>
                         </div>
-                        <Progress value={skill.level} className="h-2" />
+                        <Progress value={skill.level} className="h-2" aria-label={`${skill.name} proficiency`} />
                       </div>
                     ))}
                   </CardContent>
@@ -230,7 +230,7 @@ export const Skills = () => {
                           <span className="font-medium">{skill.name}</span>
                           <span className="text-muted-foreground">{skill.level}%</span>
                         </div>
-                        <Progress value={skill.level} className="h-2" />
+                        <Progress value={skill.level} className="h-2" aria-label={`${skill.name} proficiency`} />
                       </div>
                     ))}
                   </CardContent>

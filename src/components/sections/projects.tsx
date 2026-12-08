@@ -304,8 +304,8 @@ export const Projects = () => {
                     )}
                     {project.githubUrl && (
                       <Button size="sm" variant="outline" className="hover:bg-primary/10 transition-colors" asChild>
-                        <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
-                          <Github className="w-4 h-4" />
+                        <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" aria-label={`${project.title} source code on GitHub`}>
+                          <Github className="w-4 h-4" aria-hidden="true" />
                         </a>
                       </Button>
                     )}

@@ -12,6 +12,16 @@ Long-form history and rationale stay in `ROADMAP.md`; this file is the actionabl
 ### Review 2026-12-08
 - [x] **Health gate re-run** — 2026-12-08 on `main` @ `391fa6bf` (clean tree): `type-check` clean, `lint` 0 errors / 20 warnings, `vitest` **191/191** (22 files), live site HTTP 200.
 
+### Audit 2026-12-08 (Lighthouse on live site + link/data fact-check)
+- [x] **Progress bars exposed no value** — shared `ui/progress.tsx` never passed `value` to the Radix root, so every skill bar was `indeterminate` with no `aria-valuenow`; fixed, skill bars labelled, regression test added.
+- [x] **Icon-only GitHub link had no accessible name** — `aria-label` added on project cards.
+- [x] **Low-contrast years badge** — removed `opacity-60` (2.99:1 → muted-foreground contrast).
+- [x] **Google Analytics off the critical path** — gtag.js (180 KB) now loads after `window.load`; the inline dataLayer stub still records the pageview.
+- [x] **Fact-check project data** — verifier: 23/26 local pass, 0 missing; all 36 URLs checked, only PIM fails (below). it-collaborator and mab-erp still have no evidence recorded.
+- [ ] **pim.technostationery.com returns Cloudflare 526** (Priority: High) (Agent: owner) — origin TLS certificate invalid, so the "Live production PIM" link on the portfolio is broken for visitors. Renew the origin cert (or set Cloudflare SSL mode correctly), or drop `liveUrl` until fixed.
+- [ ] **Re-run Lighthouse from a clean network** (Priority: Low) (Agent: owner) — local Kaspersky web protection injects a script and ~7 s TTFB, so local perf scores (mobile 73 / desktop 66) are not representative; use PageSpeed Insights.
+- [ ] **Unused logos in public/** (Priority: Low) (Agent: free) — cegid, odoo, jira, openproject, mounirtms, dashboard-technostationery, professional-avatar are unreferenced in code; confirm Firestore project docs do not use them, then delete.
+
 ### Security & dependencies
 - [x] **Fix the 10 production npm vulnerabilities** — 2026-12-08, branch `fix/npm-audit-2026-12`: `npm audit fix` (criticals cross-spawn/websocket-driver gone), removed unused `zod` + `@hookform/resolvers` (no imports anywhere), `overrides` `@grpc/grpc-js` ^1.13.6 (advisories were server-side only). Prod audit **0**. Gate: type-check, lint 0 errors, 191/191, build, critical-path budget all pass.
 - [x] **Upgrade Firebase past 12.1 without breaking the first-paint budget** — 2026-12-08: root cause was `build.target: "es2020"` downleveling class fields into `@oxc-project/runtime` helpers that rolldown shared through `firebase-vendor`, so the entry (ErrorBoundary) imported a 0.3 KB helper from a 700 KB chunk. Target raised to `es2022` (native class fields); Firebase `^12.19.0`; first paint 144 KB / 124 KB gzip, budget PASS.
