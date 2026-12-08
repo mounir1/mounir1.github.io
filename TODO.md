@@ -1,0 +1,40 @@
+# TODO — Portfolio (mounir1.github.io)
+
+**Project:** Personal portfolio SPA — React 18 + TypeScript + Vite + Firebase (Auth/Firestore admin), deployed to GitHub Pages via Actions
+**Status:** 🟢 Live and healthy; dependency security has regressed
+**Last updated:** 2026-12-08 (Claude Code review)
+**Progress:** 1/21 done
+
+Long-form history and rationale stay in `ROADMAP.md`; this file is the actionable list that seeds into QuickKeep.
+
+## Tasks
+
+### Review 2026-12-08
+- [x] **Health gate re-run** — 2026-12-08 on `main` @ `391fa6bf` (clean tree): `type-check` clean, `lint` 0 errors / 20 warnings, `vitest` **191/191** (22 files), live site HTTP 200.
+
+### Security & dependencies
+- [x] **Fix the 10 production npm vulnerabilities** — 2026-12-08, branch `fix/npm-audit-2026-12`: `npm audit fix` (criticals cross-spawn/websocket-driver gone), removed unused `zod` + `@hookform/resolvers` (no imports anywhere), `overrides` `@grpc/grpc-js` ^1.13.6 (advisories were server-side only). Prod audit **0**. Gate: type-check, lint 0 errors, 191/191, build, critical-path budget all pass.
+- [ ] **Upgrade Firebase past 12.1 without breaking the first-paint budget** (Priority: Medium) (Agent: claude) — Firebase is pinned to exactly `12.1.0`: with 12.19 the `firebase-vendor` chunk grows 492 → 704 KB and becomes modulepreloaded (`perf:critical-path` FAIL). Find which static import pulls it above the fold under 12.19, fix it, then unpin. Note: local `node_modules` had drifted to 12.19 while the lockfile said 12.1.
+- [ ] **Triage the stale dependabot branches** (Priority: Medium) (Agent: free) — 14 `dependabot/*` branches on origin (vite, vitest 4 and 5, eslint, undici, nanoid, postcss-selector-parser…). Close any that the audit fix supersedes; merge patch/minor ones whose CI is green. Claude reviews before merge.
+- [ ] **Delete leftover remote branches** (Priority: Low) (Agent: free) — `chore/quickkeep-github-url`, `feat/publish-portfolio-data-and-branding`, plus the `github-token` remote's `genspark_ai_developer` and `senior-developer-portfolio-optimization-*`. Confirm each is merged or abandoned first.
+- [ ] **Remove the `github-token` git remote** (Priority: Low) (Agent: free) — it duplicates `origin`; its token was stripped in July, so the remote has no purpose.
+- [ ] **Confirm the two PATs from the July incident are revoked** (Priority: High) (Agent: owner) — ROADMAP P0 says they were stripped locally; revocation at github.com/settings/tokens was never confirmed.
+- [ ] **Re-authenticate `gh` for mounir1** (Priority: High) (Agent: owner) — all three `gh` accounts (mounir1, mounirtms, mabderrahmani-hotech) report invalid tokens, so no agent can open or merge PRs. Run `gh auth login -h github.com`.
+- [ ] **Branch protection on `main`** (Priority: Medium) (Agent: owner) — require CI to pass before merge; needs repo admin in the GitHub UI.
+
+### Project data (Mab coverage)
+- [ ] **Decide which Mab projects are public** (Priority: High) (Agent: owner) — MabCoin is still listed publicly although the workspace classifies it as confidential; also decide on AIBlogger, the internal dashboard, the Moodle clone, Dateinfo, domino-table and licence-tool.
+- [ ] **Add the approved Mab entries** (Priority: Medium) (Agent: claude) — registry + seed entries with evidence-backed summaries, working URLs and self-hosted artwork; keep the verifier green.
+- [ ] **Record repo URLs for the remote-only entries** (Priority: Low) (Agent: owner) — `it-collaborator` and `mab-erp` are the two remaining verifier warnings.
+- [ ] **Sync the seed through the admin and verify the live cards** (Priority: Medium) (Agent: owner) — Admin → Data Upload → Sync, then check every card and link on the live site.
+
+### Quality (ROADMAP open items)
+- [ ] **Type the Firestore data layer** (Priority: Medium) (Agent: free) — clears most of the 20 `no-explicit-any` / lint warnings; tests must stay 191/191.
+- [ ] **Run CI on dependabot PRs** (Priority: Medium) (Agent: claude) — so patch bumps can merge on green without manual testing.
+- [ ] **Shrink the `firebase-vendor` chunk** (Priority: Low) (Agent: claude) — about 391 KB; already off the first paint, so lazy-load further only if the measured gain is worth it.
+- [ ] **Service worker cache strategy review** (Priority: Low) (Agent: claude) — HTML is no longer cached (#57); decide versioned asset caching and offline fallback.
+- [ ] **Error tracking** (Priority: Low) (Agent: triage) — pick a free tier (Sentry or similar) or a minimal Firestore error log.
+- [ ] **Playwright E2E for admin CRUD** (Priority: Medium) (Agent: claude) — login, create/edit/delete project, sync.
+- [ ] **Dark mode toggle** (Priority: Low) (Agent: free) — `next-themes` is installed and unused.
+- [ ] **Internationalization** (Priority: Low) (Agent: triage) — English only today; French/Arabic would fit the audience. Product call first.
+- [ ] **Visual regression tests** (Priority: Low) (Agent: triage) — Chromatic/Percy; only worth it once E2E exists.
