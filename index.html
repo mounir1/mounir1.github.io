@@ -5,13 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
 
-    <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-96R4Z44Y80"></script>
+    <!-- Google Analytics. The dataLayer stub records the pageview immediately;
+         the 180 KB gtag.js is fetched after window load so it no longer competes
+         with the app's own JS, CSS and LCP image. Queued events are replayed. -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
       gtag('config', 'G-96R4Z44Y80');
+      window.addEventListener('load', function () {
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-96R4Z44Y80';
+        document.head.appendChild(s);
+      });
     </script>
 
     <!-- Primary Meta Tags -->
@@ -147,7 +154,7 @@
         else setTimeout(start, 3000);
       });
     </script>
-    <script type="module" crossorigin src="/assets/js/index-JIz0hJ1l.js"></script>
+    <script type="module" crossorigin src="/assets/js/index-BHHam_SZ.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/js/rolldown-runtime-BkTYQBJ3.js">
     <link rel="modulepreload" crossorigin href="/assets/js/icons-vendor-B0UJVQJV.js">
     <link rel="modulepreload" crossorigin href="/assets/js/misc-vendor-ZuVVkpra.js">
