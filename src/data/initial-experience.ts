@@ -110,7 +110,7 @@ export const initialExperience: ExperienceInput[] = [
       "Own the full e-commerce and internal-platform stack for Techno Stationery, an Algerian stationery retailer. Run the live Magento 2.4 store (technostationery.com), the Akeneo PIM 6 product-information hub, an internal operations dashboard, and the open-source MAB Modules suite of 28 Magento extensions used in production.",
     achievements: [
       "Operate the live Magento 2.4 storefront at technostationery.com end to end",
-      "Deployed and administer Akeneo PIM 6 (PHP 8.3) at pim.technostationery.com as the central product-data hub",
+      "Deployed and ran Akeneo PIM 6 (PHP 8.3) self-hosted as the central product-data hub, then moved it to Akeneo's SaaS (Cloud) edition",
       "Built the internal operations dashboard (dashboard.technostationery.com) unifying orders, catalog, and logistics tooling",
       "Authored and open-sourced the MAB Modules suite — 28 Magento 2.4 extensions (mounirtms.github.io)",
       "Integrated Yalidine shipping covering 165+ pickup centers across all 58 Algerian wilayas",

@@ -183,7 +183,7 @@ export const initialSkills: SkillInput[] = [
     level: 85,
     yearsOfExperience: 2,
     description:
-      "Deployed and administer Akeneo PIM 6 on PHP 8.3 in production — product data modeling, governance, and Magento synchronization.",
+      "Deployed and ran Akeneo PIM 6 on PHP 8.3 in production, now on Akeneo's SaaS edition — product data modeling, governance, and Magento synchronization.",
     projects: ["akeneo-pim", "technostationery"],
     icon: "🗂️",
     color: "#9452BA",

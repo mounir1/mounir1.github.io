@@ -231,13 +231,13 @@ export const initialProjects: ProjectInput[] = [
   {
     title: "Akeneo PIM — Production Deployment & Hardening",
     description:
-      "Production Akeneo PIM 6.0 installation for Techno Stationery product information management — PHP 8.3, MariaDB, Elasticsearch, Redis, Varnish. Includes documented security remediation (malware removal) and system stabilization.",
+      "Production Akeneo PIM 6.0 installation for Techno Stationery product information management — PHP 8.3, MariaDB, Elasticsearch, Redis, Varnish. Includes documented security remediation (malware removal) and system stabilization; product data has since moved to Akeneo's SaaS edition.",
     longDescription:
-      "Complete production installation and operation of Akeneo PIM 6.0 for centralizing Techno Stationery's product information ahead of multi-channel publishing. Stack: PHP 8.3, MariaDB 10.5+, Elasticsearch 7.x, Redis 6+, Varnish 6+. Work included initial deployment, utility/maintenance scripting, branch and release management, performance optimization, and a documented v6.0.0 security-remediation cycle — malware removal, system stabilization, and hardening of a compromised environment back to a clean production state.",
+      "Complete production installation and operation of Akeneo PIM 6.0 for centralizing Techno Stationery's product information ahead of multi-channel publishing. Stack: PHP 8.3, MariaDB 10.5+, Elasticsearch 7.x, Redis 6+, Varnish 6+. Work included initial deployment, utility/maintenance scripting, branch and release management, performance optimization, and a documented v6.0.0 security-remediation cycle — malware removal, system stabilization, and hardening of a compromised environment back to a clean production state. The self-hosted instance was later retired in favour of Akeneo's SaaS (Cloud) edition.",
     category: "E-commerce",
     status: "active",
     achievements: [
-      "Live production PIM at pim.technostationery.com",
+      "Ran the self-hosted production PIM, then moved product data to Akeneo's SaaS (Cloud) edition",
       "Full-stack deployment: PHP 8.3, MariaDB, Elasticsearch 7.x, Redis, Varnish",
       "Documented malware removal and system stabilization (v6.0.0 changelog)",
       "Performance optimization and maintenance scripting",
@@ -251,7 +251,7 @@ export const initialProjects: ProjectInput[] = [
     image: "",
     logo: "/technostationery-logo.webp",
     icon: "🗂️",
-    liveUrl: "https://pim.technostationery.com",
+    liveUrl: "",
     githubUrl: "https://github.com/mounirtms/akeneoPim",
     demoUrl: "",
     caseStudyUrl: "",

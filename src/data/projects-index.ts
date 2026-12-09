@@ -152,7 +152,7 @@ export const projectsIndex: Record<string, ProjectDiskEntry> = {
     type: "client",
     status: "active",
     importance: "core",
-    description: "Production Akeneo PIM 6 (PHP 8.3) for Techno Stationery product data",
+    description: "Akeneo PIM 6 (PHP 8.3) for Techno Stationery product data; self-hosted, now on Akeneo SaaS",
     repoUrl: "https://github.com/mounirtms/akeneoPim",
   },
 
