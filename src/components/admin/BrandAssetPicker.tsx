@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { searchBrand, getBrandByDomain, type BrandAsset, type BrandSearchResult } from '@/lib/services/brandfetch';
+import { searchBrand, getBrandByDomain, getBrandfetchApiKey, setBrandfetchApiKey, type BrandAsset, type BrandSearchResult } from '@/lib/services/brandfetch';
 
 interface BrandAssetPickerProps {
   onAssetSelect: (logoUrl: string, iconUrl: string, colors?: string[]) => void;
@@ -29,6 +29,12 @@ export function BrandAssetPicker({
 
   const handleSearch = useCallback(async () => {
     if (!query.trim()) return;
+    // The API key is never bundled; ask once and keep it in this browser only.
+    if (!getBrandfetchApiKey()) {
+      const key = window.prompt('Brandfetch API key (stored in this browser only):');
+      if (!key?.trim()) return;
+      setBrandfetchApiKey(key);
+    }
 
     setIsSearching(true);
     setResults([]);

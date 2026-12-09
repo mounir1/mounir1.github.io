@@ -54,13 +54,13 @@ export function SettingsTab() {
   function patchNested<K extends keyof SiteSettings>(
     section: K,
     key: keyof SiteSettings[K],
-    value: any
+    value: SiteSettings[K][keyof SiteSettings[K]]
   ) {
     setDraft((prev) => {
       const current = prev ?? settings;
       return {
         ...current,
-        [section]: { ...(current[section] as any), [key]: value },
+        [section]: { ...(current[section] as Record<string, unknown>), [key]: value },
       };
     });
     setSaved(false);
@@ -390,22 +390,22 @@ export function SettingsTab() {
             <SectionHeader icon={Link} title="Social Links" description="Profile URLs for social networks" />
           </CardHeader>
           <CardContent className="space-y-4">
-            {[
+            {([
               { key: "linkedin", label: "LinkedIn", icon: Linkedin, placeholder: "https://linkedin.com/in/username" },
               { key: "github", label: "GitHub", icon: Github, placeholder: "https://github.com/username" },
               { key: "twitter", label: "Twitter / X", icon: Twitter, placeholder: "https://twitter.com/username" },
               { key: "youtube", label: "YouTube", icon: Youtube, placeholder: "https://youtube.com/@channel" },
               { key: "devto", label: "Dev.to", icon: Globe, placeholder: "https://dev.to/username" },
               { key: "stackoverflow", label: "Stack Overflow", icon: Globe, placeholder: "https://stackoverflow.com/users/..." },
-            ].map(({ key, label, icon: Icon, placeholder }) => (
+            ] as const).map(({ key, label, icon: Icon, placeholder }) => (
               <div key={key} className="space-y-1">
                 <Label className="flex items-center gap-2">
                   <Icon className="h-4 w-4" />
                   {label}
                 </Label>
                 <Input
-                  value={(s.social as any)[key] ?? ""}
-                  onChange={(e) => patchNested("social", key as any, e.target.value)}
+                  value={s.social[key] ?? ""}
+                  onChange={(e) => patchNested("social", key, e.target.value)}
                   placeholder={placeholder}
                 />
               </div>
@@ -482,7 +482,7 @@ export function SettingsTab() {
           </CardHeader>
           <CardContent>
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {[
+              {([
                 { key: "showTestimonials", label: "Testimonials Section" },
                 { key: "showContactForm", label: "Contact Form" },
                 { key: "showAvailabilityBanner", label: "Availability Banner" },
@@ -491,19 +491,19 @@ export function SettingsTab() {
                 { key: "showEducation", label: "Education Section" },
                 { key: "showCertifications", label: "Certifications" },
                 { key: "maintenanceMode", label: "Maintenance Mode" },
-              ].map(({ key, label }) => (
+              ] as const).map(({ key, label }) => (
                 <div
                   key={key}
                   className={`flex items-center justify-between p-4 rounded-xl border transition-colors ${
-                    (s.features as any)[key]
+                    s.features[key]
                       ? "bg-primary/5 border-primary/20"
                       : "bg-muted/20 border-border/40"
                   }`}
                 >
                   <Label className="cursor-pointer font-medium text-sm">{label}</Label>
                   <Switch
-                    checked={(s.features as any)[key]}
-                    onCheckedChange={(v) => handleFeatureToggle(key as keyof SiteSettings["features"], label, v)}
+                    checked={s.features[key]}
+                    onCheckedChange={(v) => handleFeatureToggle(key, label, v)}
                   />
                 </div>
               ))}

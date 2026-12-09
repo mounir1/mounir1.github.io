@@ -11,8 +11,9 @@ import {
   Mail, Phone, MapPin, Send, CheckCircle, Loader2,
   Linkedin, Github, MessageSquare, Briefcase, Users, Lightbulb,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
-const MESSAGE_TYPES: { value: MessageType; label: string; icon: any; description: string }[] = [
+const MESSAGE_TYPES: { value: MessageType; label: string; icon: LucideIcon; description: string }[] = [
   { value: "hire",          label: "Hire Me",        icon: Briefcase,     description: "Full-time or contract position" },
   { value: "project",       label: "Project",        icon: Lightbulb,     description: "New project collaboration" },
   { value: "collaboration", label: "Collaboration",  icon: Users,         description: "Partnership or open-source" },

@@ -14,11 +14,26 @@ describe("brandfetch service", () => {
   beforeEach(() => {
     vi.resetModules();
     vi.stubGlobal("fetch", vi.fn());
+    localStorage.setItem("brandfetch_api_key", "test-key");
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
+    localStorage.removeItem("brandfetch_api_key");
+  });
+
+  it("never calls the API without a key and sends the stored key when set", async () => {
+    const { searchBrand } = await import("./brandfetch");
+    localStorage.removeItem("brandfetch_api_key");
+    expect(await searchBrand("acme")).toEqual([]);
+    expect(fetch).not.toHaveBeenCalled();
+
+    localStorage.setItem("brandfetch_api_key", "k-123");
+    vi.mocked(fetch).mockResolvedValue(new Response("[]", { status: 200 }));
+    await searchBrand("acme");
+    const init = vi.mocked(fetch).mock.calls[0][1] as RequestInit;
+    expect((init.headers as Record<string, string>).Authorization).toBe("Bearer k-123");
   });
 
   describe("searchBrand", () => {
