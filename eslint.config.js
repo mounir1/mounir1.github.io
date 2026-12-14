@@ -36,5 +36,12 @@ export default tseslint.config(
       "react-hooks/set-state-in-effect": "error",
       "react-hooks/purity": "error",
     },
+  },
+  {
+    // shadcn primitives export their cva variants next to the component, and
+    // skill-icons is an icon lookup module: neither is an HMR boundary worth
+    // splitting, so the fast-refresh rule is noise here.
+    files: ["src/components/ui/**/*.tsx", "src/lib/skill-icons.tsx"],
+    rules: { "react-refresh/only-export-components": "off" },
   }
 );
