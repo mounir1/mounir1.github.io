@@ -1,0 +1,21 @@
+# Mounir Abderrahmani — Senior Full-Stack Developer
+
+> Portfolio of Mounir Abderrahmani, a Senior Full-Stack Developer and Software Engineer based in Algiers with 10+ years in React, Node.js, TypeScript and cloud: enterprise solutions, Magento e-commerce and modern web apps.
+
+## Sections
+
+- [Experience](https://mounir1.github.io/#experience): roles, achievements and technologies.
+- [Skills](https://mounir1.github.io/#skills): proficiency by technology.
+- [Projects](https://mounir1.github.io/#projects): selected work with live links and case notes.
+- [Contact](https://mounir1.github.io/#contact)
+
+## Live projects
+
+- [QuickKeep](https://quick-keep.web.app/): offline-first workspace for notes, tasks, a vault and subscriptions.
+- [My Date](https://mydate-app.web.app/): birthdate and historical date explorer across five calendars.
+- [Domino Table](https://domino-table.web.app/): offline domino score counter with live multi-player sync.
+
+## Profiles
+
+- [GitHub](https://github.com/mounir1)
+- [LinkedIn](https://linkedin.com/in/mounir1badi)

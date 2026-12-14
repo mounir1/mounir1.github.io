@@ -4,6 +4,7 @@ import { Menu, X } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { Logo } from "@/components/ui/logo";
 import { useSettings } from "@/hooks/useSettings";
+import { revealAllSections } from "@/components/ui/deferred-section";
 
 // ─── Section IDs tracked for active highlighting ──────────────────────────────
 const SECTION_IDS = ["home", "experience", "skills", "projects", "upcoming", "contact"];
@@ -72,13 +73,17 @@ export const Navigation = () => {
   }, []);
 
   const scrollToSection = (href: string) => {
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-      setIsOpen(false);
-      // Optimistically set active — observer will confirm shortly
-      setActiveId(href.slice(1));
-    }
+    // Sections mount lazily (DeferredSection): render them all first so the
+    // target does not move while the smooth scroll is in flight.
+    revealAllSections();
+    setIsOpen(false);
+    // Optimistically set active — observer will confirm shortly
+    setActiveId(href.slice(1));
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
+      }),
+    );
   };
 
   return (

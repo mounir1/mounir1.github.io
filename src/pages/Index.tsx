@@ -1,4 +1,5 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect } from "react";
+import { DeferredSection, revealAllWhenIdle } from "@/components/ui/deferred-section";
 // ── Above-fold: loaded eagerly (critical render path) ─────────────────────────
 import { Navigation } from "@/components/ui/navigation";
 import { Hero } from "@/components/sections/hero";
@@ -42,9 +43,9 @@ class SectionErrorBoundary extends React.Component<
 }
 
 // ─── Lightweight section skeleton shown while lazy chunks load ────────────────
-function SectionSkeleton() {
+function SectionSkeleton({ id }: { id?: string }) {
   return (
-    <section className="py-20 px-6">
+    <section id={id} className="py-20 px-6">
       <div className="max-w-6xl mx-auto space-y-8 animate-pulse">
         <div className="text-center space-y-3">
           <div className="h-8 w-48 bg-muted/50 rounded-lg mx-auto" />
@@ -160,6 +161,9 @@ const Index = () => {
 
   const hasFirebaseLinks = links.filter((l) => l.active).length > 0;
 
+  // Below-fold sections mount as they near the viewport; the rest once idle.
+  useEffect(() => revealAllWhenIdle(), []);
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Navigation />
@@ -172,42 +176,54 @@ const Index = () => {
 
         {/* ── Below fold: each section is a separate lazy async chunk ─────── */}
         <SectionErrorBoundary name="Experience">
-          <Suspense fallback={<SectionSkeleton />}>
-            <Experience />
-          </Suspense>
+          <DeferredSection id="experience">
+            <Suspense fallback={<SectionSkeleton id="experience" />}>
+              <Experience />
+            </Suspense>
+          </DeferredSection>
         </SectionErrorBoundary>
 
         <SectionErrorBoundary name="Skills">
-          <Suspense fallback={<SectionSkeleton />}>
-            <Skills />
-          </Suspense>
+          <DeferredSection id="skills">
+            <Suspense fallback={<SectionSkeleton id="skills" />}>
+              <Skills />
+            </Suspense>
+          </DeferredSection>
         </SectionErrorBoundary>
 
         <SectionErrorBoundary name="Projects">
-          <Suspense fallback={<SectionSkeleton />}>
-            <Projects />
-          </Suspense>
+          <DeferredSection id="projects">
+            <Suspense fallback={<SectionSkeleton id="projects" />}>
+              <Projects />
+            </Suspense>
+          </DeferredSection>
         </SectionErrorBoundary>
 
         <SectionErrorBoundary name="Upcoming">
-          <Suspense fallback={<SectionSkeleton />}>
-            <Upcoming />
-          </Suspense>
+          <DeferredSection id="upcoming">
+            <Suspense fallback={<SectionSkeleton id="upcoming" />}>
+              <Upcoming />
+            </Suspense>
+          </DeferredSection>
         </SectionErrorBoundary>
 
         {settings.features.showTestimonials && (
           <SectionErrorBoundary name="Testimonials">
-            <Suspense fallback={<SectionSkeleton />}>
-              <Testimonials />
-            </Suspense>
+            <DeferredSection id="testimonials">
+              <Suspense fallback={<SectionSkeleton id="testimonials" />}>
+                <Testimonials />
+              </Suspense>
+            </DeferredSection>
           </SectionErrorBoundary>
         )}
 
         {settings.features.showContactForm && (
           <SectionErrorBoundary name="Contact">
-            <Suspense fallback={<SectionSkeleton />}>
-              <Contact />
-            </Suspense>
+            <DeferredSection id="contact">
+              <Suspense fallback={<SectionSkeleton id="contact" />}>
+                <Contact />
+              </Suspense>
+            </DeferredSection>
           </SectionErrorBoundary>
         )}
       </main>
