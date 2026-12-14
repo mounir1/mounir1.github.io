@@ -79,3 +79,40 @@ export function DeferredSection({
   if (show) return <>{children}</>;
   return <div ref={ref} id={id} style={{ minHeight }} aria-hidden="true" />;
 }
+
+/**
+ * The browser jumps to a #hash before lazily loaded sections exist, so a deep
+ * link such as /#skills used to stay at the top of the page. Wait until the
+ * target holds real content (a heading; placeholders and skeletons have none),
+ * then scroll to it once. Gives up after 6 s or on user scroll input.
+ */
+export function scrollToHashWhenReady(): () => void {
+  const hash = window.location.hash;
+  if (hash.length < 2) return () => {};
+  try {
+    document.querySelector(hash);
+  } catch {
+    return () => {}; // not a valid selector, e.g. #/route
+  }
+
+  let stopped = false;
+  const stop = () => { stopped = true; };
+  window.addEventListener("wheel", stop, { once: true, passive: true });
+  window.addEventListener("touchstart", stop, { once: true, passive: true });
+  const deadline = Date.now() + 6000;
+  const tick = () => {
+    if (stopped || Date.now() > deadline) return;
+    const el = document.querySelector(hash);
+    if (el && el.querySelector("h1, h2, h3")) {
+      el.scrollIntoView();
+      return;
+    }
+    setTimeout(tick, 150);
+  };
+  tick();
+  return () => {
+    stop();
+    window.removeEventListener("wheel", stop);
+    window.removeEventListener("touchstart", stop);
+  };
+}

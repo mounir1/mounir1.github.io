@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect } from "react";
-import { DeferredSection, revealAllWhenIdle } from "@/components/ui/deferred-section";
+import { DeferredSection, revealAllWhenIdle, scrollToHashWhenReady } from "@/components/ui/deferred-section";
 // ── Above-fold: loaded eagerly (critical render path) ─────────────────────────
 import { Navigation } from "@/components/ui/navigation";
 import { Hero } from "@/components/sections/hero";
@@ -163,6 +163,7 @@ const Index = () => {
 
   // Below-fold sections mount as they near the viewport; the rest once idle.
   useEffect(() => revealAllWhenIdle(), []);
+  useEffect(() => scrollToHashWhenReady(), []);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
