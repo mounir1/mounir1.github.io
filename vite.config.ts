@@ -62,9 +62,11 @@ export default defineConfig(({ mode }) => ({
             return "firebase-vendor";
           }
 
-          // ── Radix UI + shadcn primitives ───────────────────────────────
+          // Radix UI is NOT grouped: each primitive goes with the component
+          // that imports it, so admin-only dialogs, selects and sliders stay off
+          // the first load (one shared radix chunk was 120 kB on every visit).
           if (id.includes("node_modules/@radix-ui")) {
-            return "radix-vendor";
+            return undefined;
           }
 
           // ── Lucide icons ───────────────────────────────────────────────
