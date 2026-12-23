@@ -21,14 +21,47 @@ Long-form history and rationale stay in `ROADMAP.md`; this file is the actionabl
 - [ ] **Deploy firestore.rules** (Priority: High) (Agent: owner) — `npx firebase deploy --only firestore:rules` so call requests keep their structured slot (until then they are saved as type "other" with the slot in the text).
 - [ ] **Sync seed → Firestore** (Priority: High) (Agent: owner) — Admin → Data Upload → Sync: applies the Ogent URL, PIM fix and IT Collaborator logo to the live site.
 
-### Plan — next tunings
-- [ ] **Availability in Settings** (Priority: Medium) (Agent: claude) — move booking days/hours/time zone from constants into Admin → Settings; add blocked dates (holidays, travel).
-- [ ] **Hide booked slots** (Priority: Medium) (Agent: claude) — needs a public, minimal `busy_slots` collection written by the owner on confirm (the inbox itself must stay owner-only).
-- [ ] **Telegram actions** (Priority: Medium) (Agent: claude) — inline Confirm/Decline buttons in the notification; requires the Worker to write Firestore through a service account (REST + OAuth JWT). Also a daily digest of unanswered inquiries.
-- [ ] **Email confirmation to the visitor** (Priority: Medium) (Agent: triage) — automatic acknowledgement via a transactional provider (Resend / Brevo free tier) from the same Worker.
-- [ ] **Per-project pages** (Priority: Low) (Agent: claude) — `/projects/<slug>` routes with OG tags so a single project can be shared; the dialog content is the starting point.
-- [ ] **Admin quality** (Priority: Medium) (Agent: claude) — drag-to-reorder project priority, bulk feature/unfeature, preview a card before saving, Playwright E2E for login → CRUD → sync.
-- [ ] **Analytics on conversions** (Priority: Low) (Agent: claude) — GA events for "book a call" opened/submitted and CV downloads.
+### Admin plan 2026-12-23 — fixes, tunings, events & actions
+Audit basis: `pages/Admin.tsx`, all `components/admin/**`, `firestore.rules`. Order = dependency order; each phase ships on its own.
+
+#### Phase 0 — security (do first)
+- [ ] **Owner rule must require a verified email** (Priority: Urgent) (Agent: claude) — `isOwner()` matches `token.email == "mounir.webdev@gmail.com"` with no `email_verified` check, and the admin login offers email/password. If an unverified email/password account with that address can be created, it gets full write access. Add `request.auth.token.email_verified == true`, replace the `REPLACE_WITH_YOUR_FIREBASE_UID` placeholder with the real UID, then deploy rules. Owner: in Firebase Console → Authentication, disable Email/Password sign-up if only Google is used.
+- [ ] **Owner gate in the UI** (Priority: High) (Agent: claude) — any signed-in Google account currently gets the full admin shell (writes then fail one by one). Show "Not authorised" + sign-out for non-owners; share the owner identity between the UI and rules from one constant.
+
+#### Phase 1 — fixes
+- [ ] **Tab in the URL** (Priority: High) (Agent: claude) — `/admin#messages` etc.; refresh, back button and the Telegram "Open inbox" button land on the right tab (it is in-memory state today, always resets to Overview).
+- [ ] **One confirm dialog, soft delete** (Priority: High) (Agent: claude) — six tabs use `window.confirm` + hard delete. Replace with a shared ConfirmDialog and a `deletedAt` soft delete + "Trash" with restore (30 days); messages keep permanent delete.
+- [ ] **Guard Clear & Reseed** (Priority: High) (Agent: claude) — DataManager wipes collections after a plain `confirm()`. Require typing the collection name and download an automatic JSON backup first.
+- [ ] **Unsaved-changes guard** (Priority: Medium) (Agent: claude) — warn on tab switch / page leave when a form is dirty.
+- [ ] **Readable auth errors** (Priority: Low) (Agent: claude) — map `auth/invalid-credential` etc. to plain text; the login error box uses light-theme colours (`bg-red-50`) on the dark UI.
+- [ ] **Recognise legacy call requests** (Priority: Medium) (Agent: claude) — requests saved before the appointment rules are deployed are type "other" with a `[Call request]` prefix; show them under Calls and offer "convert to appointment".
+
+#### Phase 2 — tunings
+- [ ] **Projects: order & bulk** (Priority: High) (Agent: claude) — drag-to-reorder (writes `priority`), multi-select feature/hide/delete, duplicate, and a warning when more than 6 are featured (the public grid shows 6).
+- [ ] **Live card preview** (Priority: Medium) (Agent: claude) — the project/experience forms render the public card beside the form.
+- [ ] **Overview as a to-do list** (Priority: Medium) (Agent: claude) — pending calls, unread messages, broken links, featured count, and "N docs differ from seed → Sync" drift check.
+- [ ] **Link health check** (Priority: Medium) (Agent: claude) — button (and weekly cron, Phase 3) that checks every liveUrl/githubUrl/link through the Worker; flags 4xx/5xx/redirects (would have caught the PIM 526 and the Ogent move).
+- [ ] **Settings → Availability** (Priority: Medium) (Agent: claude) — booking days, hours, time zone, slot length, blocked dates; the form reads them instead of constants in `lib/appointments.ts`.
+- [ ] **Inbox: notes, templates, follow-ups** (Priority: Medium) (Agent: claude) — private notes per message, editable reply templates (Settings), "remind me" date.
+- [ ] **Hide booked slots** (Priority: Medium) (Agent: claude) — on confirm, write the slot to a public minimal `busy_slots` collection (start + duration only); the booking form hides them. The inbox itself stays owner-only.
+- [ ] **Per-project pages & conversion events** (Priority: Low) (Agent: claude) — `/projects/<slug>` with OG tags (the details dialog is the template); GA events for book-a-call opened/submitted and CV downloads, shown on Overview.
+- [ ] **Command palette** (Priority: Low) (Agent: claude) — Ctrl+K search across projects, experience, skills, messages; jump to edit.
+
+#### Phase 3 — events & actions
+- [ ] **Event log** (Priority: High) (Agent: claude) — `admin_events` collection (owner write/read): `{ type, entity, entityId, summary, before?, after?, at }` written by every admin action (created / updated / deleted / featured / synced / call confirmed…). Activity feed on Overview with filters; "restore this version" from `before`. Visitor events (message.created, appointment.requested) are read from `contact_messages`, not written by visitors.
+- [ ] **Telegram two-way actions** (Priority: High) (Agent: claude) — inline Confirm / Propose / Decline buttons on call notifications and Archive / Spam on messages; the Worker updates Firestore via a service account (REST + signed JWT) and writes an event. Commands: /today, /calls, /inbox. Depends on: bot set up, Phase 0.
+- [ ] **Automations (trigger → action)** (Priority: Medium) (Agent: claude) — Worker Cron Triggers, toggled in Settings → Automations:
+  - appointment.confirmed → Telegram reminder 24 h and 1 h before; .ics to the visitor
+  - message unanswered > 24 h → Telegram nudge; daily 09:00 digest
+  - spam signals (honeypot, repeat sender, link-stuffed text) → auto-mark spam
+  - weekly link check → Telegram alert on failures
+  - content changed → reminder to Sync / regenerate the CV
+- [ ] **Visitor auto-acknowledgement** (Priority: Medium) (Agent: triage) — email the visitor on submit (Resend/Brevo free tier, from the Worker); pick provider + sender domain first.
+
+#### Phase 4 — quality
+- [ ] **Rules tests** (Priority: High) (Agent: claude) — emulator tests for `isOwner` (verified vs unverified), appointment validation and `admin_events`.
+- [ ] **Playwright E2E for admin** (Priority: Medium) (Agent: claude) — login (emulator), CRUD, sync, inbox actions, confirm-call flow.
+- [ ] **Error reporting** (Priority: Low) (Agent: triage) — admin failures to `admin_events` (type `error`) as a free first step.
 
 ### Design polish 2026-12-23
 - [x] **Unified section headers** — shared `ui/section-header.tsx` (eyebrow + title + gradient accent) on Experience, Skills, Projects, Roadmap, Testimonials, Contact; fixes the gradient text cropping the descenders of "Upcoming Projects".
