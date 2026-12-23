@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { LINKS_COLLECTION } from "@/hooks/useLinks";
+import { useTrashDelete } from "@/components/admin/use-trash-delete";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -98,8 +100,9 @@ function LinkFormFields({
 
 // ─── Main component ───────────────────────────────────────────────────────────
 export function LinksTab() {
-  const { links, loading, addLink, deleteLink, updateLink, seedDefaults } = useLinks();
+  const { links, loading, addLink, updateLink, seedDefaults } = useLinks();
   const { toast } = useToast();
+  const removeToTrash = useTrashDelete();
 
   // Add dialog
   const [addOpen, setAddOpen] = useState(false);
@@ -159,13 +162,7 @@ export function LinksTab() {
   }
 
   async function handleDelete(id: string, label: string) {
-    if (!confirm(`Delete "${label}"? This cannot be undone.`)) return;
-    try {
-      await deleteLink(id);
-      toast({ title: "Link deleted", description: label });
-    } catch (e) {
-      toast({ title: "Failed to delete link", description: String(e), variant: "destructive" });
-    }
+    await removeToTrash(LINKS_COLLECTION, id, label, "link");
   }
 
   async function handleSeedDefaults() {

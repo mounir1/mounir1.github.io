@@ -1,6 +1,31 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
+import { writeFileSync } from "fs";
+import type { Plugin } from "vite";
+import { buildJsonLd, buildLlmsTxt, buildSitemap, fillRegion, renderFallbackHtml } from "./scripts/seo/seo-content";
+
+/**
+ * Generates the SEO surface from src/data: the crawler fallback inside #root,
+ * the JSON-LD graph, and (build only) llms.txt + sitemap.xml in dist, which
+ * overwrite the hand-kept copies in public/.
+ */
+function seoPlugin(): Plugin {
+  let outDir = "dist";
+  return {
+    name: "portfolio-seo",
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    transformIndexHtml(html) {
+      return fillRegion(fillRegion(html, "jsonld", buildJsonLd()), "fallback", renderFallbackHtml());
+    },
+    closeBundle() {
+      writeFileSync(path.join(outDir, "llms.txt"), buildLlmsTxt());
+      writeFileSync(path.join(outDir, "sitemap.xml"), buildSitemap(new Date().toISOString().slice(0, 10)));
+    },
+  };
+}
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -10,7 +35,7 @@ export default defineConfig(({ mode }) => ({
     open: true,
     cors: true,
   },
-  plugins: [react()],
+  plugins: [react(), seoPlugin()],
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "./src"),

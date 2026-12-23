@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { UPCOMING_COLLECTION } from "@/hooks/useUpcoming";
+import { useTrashDelete } from "@/components/admin/use-trash-delete";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,8 +48,9 @@ const EMPTY: UpcomingProjectInput = {
 };
 
 export function UpcomingTab() {
-  const { upcoming, loading, addUpcoming, deleteUpcoming, updateUpcoming } = useUpcoming();
+  const { upcoming, loading, addUpcoming, updateUpcoming } = useUpcoming();
   const { toast } = useToast();
+  const removeToTrash = useTrashDelete();
 
   // ── Dialog state ──────────────────────────────────────────────────────────────
   const [open, setOpen]         = useState(false);
@@ -108,13 +111,7 @@ export function UpcomingTab() {
   }
 
   async function handleDelete(id: string, title: string) {
-    if (!confirm(`Delete "${title}"? This cannot be undone.`)) return;
-    try {
-      await deleteUpcoming(id);
-      toast({ title: "Upcoming project deleted", description: title });
-    } catch (e) {
-      toast({ title: "Failed to delete", description: String(e), variant: "destructive" });
-    }
+    await removeToTrash(UPCOMING_COLLECTION, id, title, "upcoming project");
   }
 
   async function toggleVisibility(id: string, current: boolean) {

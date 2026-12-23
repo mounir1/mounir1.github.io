@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTrashDelete } from "@/components/admin/use-trash-delete";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +21,7 @@ import {
 } from "@/hooks/useProjects";
 import { db } from "@/lib/firebase";
 import { sanitizeDoc } from "@/utils/firestore-write";
-import { addDoc, collection, doc, updateDoc, deleteDoc } from "firebase/firestore";
+import { addDoc, collection, doc, updateDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { ImageUpload } from "@/components/admin/ImageUpload";
 import { BrandAssetPicker } from "@/components/admin/BrandAssetPicker";
@@ -447,6 +448,7 @@ export function ProjectsTab() {
   // adminMode — include disabled projects so they can be re-enabled
   const { projects, loading } = useProjects(true);
   const { toast } = useToast();
+  const removeToTrash = useTrashDelete();
   const [search, setSearch] = useState("");
   const [filterCat, setFilterCat] = useState("all");
   const [addOpen, setAddOpen] = useState(false);
@@ -515,13 +517,7 @@ export function ProjectsTab() {
 
   async function handleDelete(id: string, title: string) {
     if (!db) { toast({ title: "Firestore unavailable", variant: "destructive" }); return; }
-    if (!confirm(`Delete "${title}"? This cannot be undone.`)) return;
-    try {
-      await deleteDoc(doc(db, PROJECTS_COLLECTION, id));
-      toast({ title: "Project deleted", description: title });
-    } catch (e) {
-      toast({ title: "Failed to delete project", description: String(e), variant: "destructive" });
-    }
+    await removeToTrash(PROJECTS_COLLECTION, id, title, "project");
   }
 
   return (

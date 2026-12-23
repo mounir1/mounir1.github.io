@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { TESTIMONIALS_COLLECTION } from "@/hooks/useTestimonials";
+import { useTrashDelete } from "@/components/admin/use-trash-delete";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,9 +44,10 @@ function StarRating({ rating, onChange }: { rating: number; onChange?: (r: numbe
 }
 
 export function TestimonialsTab() {
-  const { testimonials, loading, addTestimonial, updateTestimonial, deleteTestimonial } =
+  const { testimonials, loading, addTestimonial, updateTestimonial } =
     useTestimonials(true);
   const { toast } = useToast();
+  const removeToTrash = useTrashDelete();
   const [open, setOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [form, setForm] = useState<TestimonialInput>({ ...DEFAULT_TESTIMONIAL });
@@ -101,13 +104,8 @@ export function TestimonialsTab() {
   }
 
   async function handleDelete(id: string) {
-    if (!confirm("Delete this testimonial? This cannot be undone.")) return;
-    try {
-      await deleteTestimonial(id);
-      toast({ title: "Testimonial deleted" });
-    } catch (e) {
-      toast({ title: "Failed to delete testimonial", description: String(e), variant: "destructive" });
-    }
+    const t = testimonials.find((x) => x.id === id);
+    await removeToTrash(TESTIMONIALS_COLLECTION, id, t ? `${t.author}${t.company ? ` — ${t.company}` : ""}` : "Testimonial", "testimonial");
   }
 
   async function handleQuickToggle(id: string, patch: { featured?: boolean; disabled?: boolean }, label: string) {

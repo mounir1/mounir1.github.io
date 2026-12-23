@@ -161,7 +161,7 @@ async function handleNotify(req: Request, env: Env, fetcher: typeof fetch): Prom
   const payload = parsePayload(raw);
   if (!payload) return new Response("invalid payload", { status: 400, headers });
 
-  const admin = env.ADMIN_URL ?? "https://mounir1.github.io/admin";
+  const admin = env.ADMIN_URL ?? "https://mounir1.github.io/admin#messages";
   const ok = await sendTelegram(env, env.TELEGRAM_CHAT_ID, formatNotification(payload), [{ text: "Open inbox", url: admin }], fetcher);
   return new Response(null, { status: ok ? 204 : 502, headers });
 }

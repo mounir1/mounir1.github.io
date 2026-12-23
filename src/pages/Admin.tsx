@@ -23,7 +23,10 @@ import { UpcomingTab } from "@/components/admin/tabs/UpcomingTab";
 import { MessagesTab } from "@/components/admin/tabs/MessagesTab";
 import { SettingsTab } from "@/components/admin/tabs/SettingsTab";
 import { DataManager } from "@/components/admin/DataManager";
+import { TrashPanel } from "@/components/admin/TrashPanel";
+import { ConfirmHost } from "@/components/admin/confirm";
 import { useContactMessages } from "@/hooks/useContactMessages";
+import { OWNER_EMAIL, isOwnerUser } from "@/lib/owner";
 
 import {
   BarChart3, Database, Briefcase, Wrench, MessageSquareQuote,
@@ -42,11 +45,67 @@ const TAB_ITEMS = [
   { id: "links",         label: "Links",         icon: Link,                shortLabel: "Links" },
   { id: "upcoming",      label: "Upcoming",      icon: Clock,               shortLabel: "Upcoming" },
   { id: "messages",      label: "Inbox & Calls", icon: Mail,                shortLabel: "Inbox" },
-  { id: "upload",        label: "Data Upload",   icon: Upload,              shortLabel: "Upload" },
+  { id: "upload",        label: "Data & Trash",  icon: Upload,              shortLabel: "Data" },
   { id: "settings",      label: "Settings",      icon: Settings,            shortLabel: "Settings" },
 ] as const;
 
 type TabId = typeof TAB_ITEMS[number]["id"];
+
+const isTabId = (v: string): v is TabId => TAB_ITEMS.some((t) => t.id === v);
+const tabFromHash = (): TabId => {
+  const h = typeof window === "undefined" ? "" : window.location.hash.slice(1);
+  return isTabId(h) ? h : "overview";
+};
+
+const AUTH_ERRORS: Record<string, string> = {
+  "auth/invalid-credential": "Email or password is incorrect.",
+  "auth/wrong-password": "Email or password is incorrect.",
+  "auth/user-not-found": "Email or password is incorrect.",
+  "auth/invalid-email": "That email address is not valid.",
+  "auth/too-many-requests": "Too many attempts. Wait a few minutes and try again.",
+  "auth/network-request-failed": "Network error. Check your connection and try again.",
+  "auth/popup-blocked": "The sign-in popup was blocked. Allow popups for this site and try again.",
+  "auth/user-disabled": "This account is disabled.",
+};
+const authMessage = (err: unknown, fallback: string) =>
+  AUTH_ERRORS[(err as { code?: string })?.code ?? ""] ?? fallback;
+
+// ─── Not-authorised Screen ─────────────────────────────────────────────────────
+function AdminForbidden({ user, auth }: { user: User; auth: Auth }) {
+  return (
+    <div className="min-h-screen flex items-center justify-center p-6 bg-gradient-subtle">
+      <Card className="max-w-md w-full shadow-glow border-0">
+        <CardHeader className="text-center">
+          <img src="/mounir-icon.svg" alt="" className="w-16 h-16 mx-auto mb-4 opacity-80" />
+          <CardTitle className="text-2xl">Not authorised</CardTitle>
+        </CardHeader>
+        <CardContent className="text-center space-y-4">
+          <p className="text-muted-foreground">
+            {user.email ? <>You are signed in as <strong className="text-foreground">{user.email}</strong>.</> : "You are signed in."}{" "}
+            {user.email?.toLowerCase() === OWNER_EMAIL && !user.emailVerified
+              ? "This address has not been verified."
+              : "This account cannot manage the portfolio."}
+          </p>
+          <div className="flex flex-col sm:flex-row gap-2 justify-center">
+            <Button
+              variant="outline"
+              onClick={async () => {
+                const { signOut } = await import("firebase/auth");
+                await signOut(auth);
+              }}
+            >
+              <LogOut className="h-4 w-4 mr-2" />
+              Sign out
+            </Button>
+            <Button asChild>
+              <a href="/">Back to the site</a>
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
 
 // ─── Unavailable Screen ───────────────────────────────────────────────────────
 
@@ -87,8 +146,7 @@ function AdminLogin({ auth }: { auth: Auth }) {
       const { signInWithEmailAndPassword } = await import("firebase/auth");
       await signInWithEmailAndPassword(auth, email, password);
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Login failed.";
-      setError(message);
+      setError(authMessage(err, "Sign-in failed. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -103,8 +161,7 @@ function AdminLogin({ auth }: { auth: Auth }) {
     } catch (err: unknown) {
       const code = (err as { code?: string }).code;
       if (code !== "auth/popup-closed-by-user") {
-        const message = err instanceof Error ? err.message : "Google login failed.";
-        setError(message);
+        setError(authMessage(err, "Google sign-in failed. Please try again."));
       }
     } finally {
       setLoading(false);
@@ -121,7 +178,7 @@ function AdminLogin({ auth }: { auth: Auth }) {
         </CardHeader>
         <CardContent className="space-y-6">
           {error && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+            <div role="alert" className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-600 dark:text-red-400 text-sm">
               {error}
             </div>
           )}
@@ -190,8 +247,24 @@ function AdminLogin({ auth }: { auth: Auth }) {
 // ─── Main Admin Shell ─────────────────────────────────────────────────────────
 
 function AdminShell({ user, auth }: { user: User; auth: Auth }) {
-  const [activeTab, setActiveTab] = useState<TabId>("overview");
+  const [activeTab, setActiveTabState] = useState<TabId>(tabFromHash);
   const { unreadCount, pendingAppointments } = useContactMessages();
+
+  // The tab lives in the URL (/admin#messages) so refresh, back/forward and
+  // deep links (the Telegram "Open inbox" button) land on the right panel.
+  const setActiveTab = (tab: TabId) => {
+    setActiveTabState(tab);
+    if (window.location.hash.slice(1) !== tab) window.history.pushState(null, "", `#${tab}`);
+  };
+  useEffect(() => {
+    const onHash = () => setActiveTabState(tabFromHash());
+    window.addEventListener("popstate", onHash);
+    window.addEventListener("hashchange", onHash);
+    return () => {
+      window.removeEventListener("popstate", onHash);
+      window.removeEventListener("hashchange", onHash);
+    };
+  }, []);
   const inboxBadge = unreadCount + pendingAppointments;
 
   async function handleLogout() {
@@ -201,6 +274,7 @@ function AdminShell({ user, auth }: { user: User; auth: Auth }) {
 
   return (
     <div className="min-h-screen bg-gradient-subtle">
+      <ConfirmHost />
       {/* ── Top Header ── */}
       <header className="sticky top-0 z-50 border-b border-border/50 bg-background/90 backdrop-blur-xl">
         <div className="max-w-[1400px] mx-auto px-4 py-3 flex items-center justify-between gap-4">
@@ -265,7 +339,7 @@ function AdminShell({ user, auth }: { user: User; auth: Auth }) {
 
           {/* ── Tab Panels ── */}
           <TabsContent value="overview">
-            <OverviewTab onNavigate={(t) => setActiveTab(t as TabId)} />
+            <OverviewTab onNavigate={(t) => setActiveTab(isTabId(t) ? t : t === "add-project" ? "projects" : "overview")} />
           </TabsContent>
 
           <TabsContent value="projects">
@@ -311,6 +385,9 @@ function AdminShell({ user, auth }: { user: User; auth: Auth }) {
                 <DataManager />
               </CardContent>
             </Card>
+            <div className="mt-6">
+              <TrashPanel />
+            </div>
           </TabsContent>
 
           <TabsContent value="settings">
@@ -379,6 +456,8 @@ export default function Admin() {
   // Not logged in
   if (!user) return <AdminLogin auth={auth} />;
 
-  // Logged in — render full admin
+  // Signed in but not the owner: the rules would refuse every write anyway.
+  if (!isOwnerUser(user)) return <AdminForbidden user={user} auth={auth} />;
+
   return <AdminShell user={user} auth={auth} />;
 }

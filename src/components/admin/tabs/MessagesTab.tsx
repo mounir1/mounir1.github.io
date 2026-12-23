@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { confirmAction } from "@/components/admin/confirm-store";
+import { logAdminEvent } from "@/lib/admin-events";
 import { useSettings } from "@/hooks/useSettings";
 import { useContactMessages, type ContactMessage, type MessageStatus } from "@/hooks/useContactMessages";
 import {
@@ -63,6 +65,10 @@ const TYPE_LABELS: Record<string, string> = {
 
 type View = "all" | "calls" | "messages";
 
+/** Requests saved before the appointment rules were deployed carry the slot in the text. */
+const isLegacyCall = (m: ContactMessage) => !m.appointment && m.message.startsWith("[Call request]");
+const isCall = (m: ContactMessage) => !!m.appointment || m.type === "meeting" || isLegacyCall(m);
+
 function formatAge(ts: number) {
   const diffMs = Date.now() - ts;
   const diffH = diffMs / 3600000;
@@ -107,6 +113,7 @@ function MessageRow({ msg, onSelect, selected }: { msg: ContactMessage; onSelect
           )}
           <div className="flex flex-wrap items-center gap-2 mt-2">
             <Badge className={`text-xs ${cfg.color}`}>{cfg.label}</Badge>
+            {isLegacyCall(msg) && <Badge className={`text-xs ${APPT_COLORS.requested}`}>Call request</Badge>}
             {msg.appointment ? (
               <Badge className={`text-xs ${APPT_COLORS[msg.appointment.status]}`}>
                 {APPOINTMENT_STATUS_LABELS[msg.appointment.status]}
@@ -151,6 +158,7 @@ function AppointmentPanel({
     const status: AppointmentStatus = kind === "confirm" ? "confirmed" : kind === "decline" ? "declined" : "rescheduled";
     try {
       await onUpdate({ status, meetingUrl: current.meetingUrl });
+      logAdminEvent(`appointment.${status}` as "appointment.confirmed", `${APPOINTMENT_STATUS_LABELS[status]}: call with ${msg.name} on ${formatInZone(a.start, OWNER_TIMEZONE)}`, "contact_messages", msg.id);
       const { subject, body } = appointmentEmail(kind, current, msg.name, ownerName);
       window.location.href = mailtoUrl(msg.email, subject, body);
     } finally {
@@ -214,7 +222,7 @@ function AppointmentPanel({
           <CalendarX className="h-4 w-4 mr-1" /> Decline
         </Button>
         {a.status === "confirmed" && (
-          <Button size="sm" variant="outline" disabled={busy} onClick={() => onUpdate({ status: "completed" })}>
+          <Button size="sm" variant="outline" disabled={busy} onClick={async () => { await onUpdate({ status: "completed" }); logAdminEvent("appointment.completed", `Call with ${msg.name} marked done`, "contact_messages", msg.id); }}>
             <CheckCircle2 className="h-4 w-4 mr-1" /> Mark done
           </Button>
         )}
@@ -269,7 +277,7 @@ export function MessagesTab() {
   );
 
   const filtered = messages.filter((m) => {
-    const matchView = view === "all" || (view === "calls" ? !!m.appointment || m.type === "meeting" : !m.appointment && m.type !== "meeting");
+    const matchView = view === "all" || (view === "calls" ? isCall(m) : !isCall(m));
     const matchStatus = filterStatus === "all" || m.status === filterStatus;
     const q = search.toLowerCase();
     const matchSearch =
@@ -496,7 +504,7 @@ export function MessagesTab() {
                     size="sm"
                     variant="destructive"
                     onClick={async () => {
-                      if (!confirm("Permanently delete this message? This cannot be undone.")) return;
+                      if (!(await confirmAction({ title: "Delete this message permanently?", description: `From ${selected.name} — this cannot be undone. Archive it instead to keep a record.`, confirmLabel: "Delete permanently", destructive: true }))) return;
                       await run("delete", () => deleteMessage(selected.id));
                       setSelectedId(null);
                     }}

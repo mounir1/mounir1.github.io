@@ -1,4 +1,4 @@
-import { ExperienceInput } from "@/hooks/useExperience";
+import type { ExperienceInput } from "@/hooks/useExperience";
 
 /**
  * DATA POLICY — REAL EXPERIENCE ONLY

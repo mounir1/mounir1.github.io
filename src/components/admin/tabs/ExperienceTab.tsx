@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTrashDelete } from "@/components/admin/use-trash-delete";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +16,7 @@ import { useExperience, type Experience, type ExperienceInput, EXPERIENCE_COLLEC
 import { useToast } from "@/hooks/use-toast";
 import { db, isFirebaseEnabled } from "@/lib/firebase";
 import { sanitizeDoc } from "@/utils/firestore-write";
-import { addDoc, collection, updateDoc, deleteDoc, doc } from "firebase/firestore";
+import { addDoc, collection, updateDoc, doc } from "firebase/firestore";
 import { ImageUpload } from "@/components/admin/ImageUpload";
 import { BrandAssetPicker } from "@/components/admin/BrandAssetPicker";
 import {
@@ -55,6 +56,7 @@ const EXP_TYPES = ["full-time", "part-time", "freelance", "contract", "internshi
 export function ExperienceTab() {
   const { experiences, loading } = useExperience(true);
   const { toast } = useToast();
+  const removeToTrash = useTrashDelete();
   // export all experience records as JSON
   const handleExport = () => {
     const ts = new Date().toISOString().slice(0, 10);
@@ -119,13 +121,7 @@ export function ExperienceTab() {
 
   async function handleDelete(id: string, title: string) {
     if (!db) { toast({ title: "Firestore unavailable", variant: "destructive" }); return; }
-    if (!confirm(`Delete "${title}"?`)) return;
-    try {
-      await deleteDoc(doc(db, EXPERIENCE_COLLECTION, id));
-      toast({ title: "Experience deleted", description: title });
-    } catch (e) {
-      toast({ title: "Failed to delete experience", description: String(e), variant: "destructive" });
-    }
+    await removeToTrash(EXPERIENCE_COLLECTION, id, title, "experience entry");
   }
 
   async function handleToggleField(id: string, field: "disabled" | "featured", value: boolean) {

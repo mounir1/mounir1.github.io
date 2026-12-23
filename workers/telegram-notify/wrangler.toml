@@ -5,7 +5,7 @@ compatibility_date = "2026-12-01"
 [vars]
 # Comma-separated origins allowed to call POST /notify.
 ALLOWED_ORIGINS = "https://mounir1.github.io,http://localhost:8080,http://127.0.0.1:8080"
-ADMIN_URL = "https://mounir1.github.io/admin"
+ADMIN_URL = "https://mounir1.github.io/admin#messages"
 
 # Secrets (never commit them):
 #   npx wrangler secret put TELEGRAM_BOT_TOKEN       # from @BotFather

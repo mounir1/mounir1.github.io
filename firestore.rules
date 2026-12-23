@@ -10,12 +10,12 @@ service cloud.firestore {
     }
 
     function isOwner() {
-      // Replace with your actual Firebase Auth UID for production
-      // You can find it in Firebase Console → Authentication → Users
-      return request.auth != null && (
-        request.auth.token.email == "mounir.webdev@gmail.com" ||
-        request.auth.uid == "REPLACE_WITH_YOUR_FIREBASE_UID"
-      );
+      // A verified email is required: an email/password account can claim any
+      // address, and only verification proves the claim. Google sign-in for a
+      // Gmail address is always verified. Keep in sync with src/lib/owner.ts.
+      return request.auth != null &&
+        request.auth.token.email == "mounir.webdev@gmail.com" &&
+        request.auth.token.email_verified == true;
     }
 
     function isValidString(data, field, maxLen) {
@@ -127,6 +127,15 @@ service cloud.firestore {
       allow create: if isValidContactMessage();
       // Only owner can read messages and update status
       allow read, update, delete: if isOwner();
+    }
+
+    // Admin-only: restorable deletes (src/lib/admin-trash.ts) and the activity
+    // log (src/lib/admin-events.ts). Never readable by visitors.
+    match /admin_trash/{docId} {
+      allow read, write: if isOwner();
+    }
+    match /admin_events/{docId} {
+      allow read, create, delete: if isOwner();
     }
 
     // ─── Block everything else by default ───────────────────────────────────

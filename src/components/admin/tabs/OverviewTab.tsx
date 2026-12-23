@@ -4,8 +4,9 @@ import { Badge } from "@/components/ui/badge";
 import {
   BarChart3, Plus, Database, Upload, Link, Clock,
   ExternalLink, TrendingUp, Settings, Star, Eye, Mail,
-  MessageSquare,
+  MessageSquare, Activity, AlertTriangle, CheckCircle2, CalendarClock,
 } from "lucide-react";
+import { useAdminEvents } from "@/lib/admin-events";
 import { useProjects } from "@/hooks/useProjects";
 import { useContactMessages } from "@/hooks/useContactMessages";
 import { useTestimonials } from "@/hooks/useTestimonials";
@@ -19,6 +20,7 @@ export function OverviewTab({ onNavigate }: OverviewTabProps) {
   const { projects }                     = useProjects(true); // admin: include hidden projects in dashboard counts
   const { messages, unreadCount, pendingAppointments } = useContactMessages();
   const { testimonials, featured: featuredTestimonials } = useTestimonials(true);
+  const { events, available: eventsAvailable } = useAdminEvents(10);
 
   const stats = useMemo(() => ({
     total:         projects.length,
@@ -70,6 +72,21 @@ export function OverviewTab({ onNavigate }: OverviewTabProps) {
     },
   ];
 
+  const attention = [
+    ...(pendingAppointments > 0
+      ? [{ label: `${pendingAppointments} call request${pendingAppointments > 1 ? "s" : ""} to answer`, detail: "Confirm, propose a new time or decline", tab: "messages", icon: CalendarClock }]
+      : []),
+    ...(unreadCount > 0
+      ? [{ label: `${unreadCount} unread message${unreadCount > 1 ? "s" : ""}`, detail: "Open the inbox", tab: "messages", icon: Mail }]
+      : []),
+    ...(stats.featured > 6
+      ? [{ label: `${stats.featured} projects are featured`, detail: "The public grid shows 6 — the rest drop to “More Projects”", tab: "projects", icon: Star }]
+      : []),
+    ...(projects.some((p) => !p.disabled && p.liveUrl?.includes("pim.technostationery.com"))
+      ? [{ label: "Broken project link in live data", detail: "pim.technostationery.com returns 526 — run Data & Trash → Sync", tab: "upload", icon: ExternalLink }]
+      : []),
+  ];
+
   const quickActions = [
     { label: "Upload Portfolio Data", icon: Upload,      tab: "upload"       },
     { label: "Add New Project",        icon: Plus,        tab: "add-project"  },
@@ -118,42 +135,66 @@ export function OverviewTab({ onNavigate }: OverviewTabProps) {
         ))}
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-6">
+      <div className="grid lg:grid-cols-3 gap-6">
 
-        {/* ── Recent Projects ── */}
-        <Card className="border-0 shadow-medium">
+        {/* ── Needs attention ── */}
+        <Card className="border border-border/60 shadow-soft">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <TrendingUp className="h-4 w-4" />
-              Recent Projects
+              <AlertTriangle className="h-4 w-4" />
+              Needs attention
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {attention.length === 0 ? (
+              <div className="flex items-center gap-2 rounded-lg bg-emerald-500/10 p-3 text-sm text-emerald-700 dark:text-emerald-400">
+                <CheckCircle2 className="h-4 w-4" /> All clear.
+              </div>
+            ) : (
+              attention.map(({ label, detail, tab, icon: Icon }) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => onNavigate(tab)}
+                  className="flex w-full items-start gap-3 rounded-lg border border-border/60 p-3 text-left transition-colors hover:border-primary/40"
+                >
+                  <Icon className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                  <span className="min-w-0">
+                    <span className="block text-sm font-medium">{label}</span>
+                    <span className="block text-xs text-muted-foreground">{detail}</span>
+                  </span>
+                </button>
+              ))
+            )}
+          </CardContent>
+        </Card>
+
+        {/* ── Activity ── */}
+        <Card className="border border-border/60 shadow-soft">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Activity className="h-4 w-4" />
+              Recent activity
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-3">
-              {projects.slice(0, 6).map((project) => (
-                <div
-                  key={project.id}
-                  className="flex items-center gap-3 p-2.5 bg-muted/30 rounded-lg hover:bg-muted/50 transition-colors"
-                >
-                  <div className="w-2 h-2 bg-primary rounded-full shrink-0" />
-                  <div className="flex-1 min-w-0">
-                    <div className="font-medium text-sm truncate">{project.title}</div>
-                    <div className="text-xs text-muted-foreground">{project.category}</div>
-                  </div>
-                  <Badge
-                    variant={project.featured ? "default" : "outline"}
-                    className="text-xs shrink-0"
-                  >
-                    {project.featured ? "Featured" : "Standard"}
-                  </Badge>
-                </div>
-              ))}
-              {projects.length === 0 && (
-                <p className="text-sm text-muted-foreground text-center py-4">
-                  No projects yet — upload data or add your first project
-                </p>
-              )}
-            </div>
+            {!eventsAvailable ? (
+              <p className="text-sm text-muted-foreground">Deploy firestore.rules to start the activity log.</p>
+            ) : events.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No activity recorded yet.</p>
+            ) : (
+              <ol className="space-y-3">
+                {events.map((e) => (
+                  <li key={e.id} className="flex gap-3 text-sm">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                    <span className="min-w-0">
+                      <span className="block leading-snug">{e.summary}</span>
+                      <span className="block text-xs text-muted-foreground">{new Date(e.at).toLocaleString("en-GB")}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
           </CardContent>
         </Card>
 
@@ -168,7 +209,7 @@ export function OverviewTab({ onNavigate }: OverviewTabProps) {
           <CardContent className="space-y-2">
             {quickActions.map(({ label, icon: Icon, tab }) => (
               <Button
-                key={tab}
+                key={label}
                 onClick={() => onNavigate(tab)}
                 className="w-full justify-start h-9"
                 variant="outline"

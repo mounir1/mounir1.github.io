@@ -40,6 +40,9 @@ import { initialTestimonials }  from "@/data/initial-testimonials";
 import { DEFAULT_UPCOMING }     from "@/hooks/useUpcoming";
 import { DEFAULT_LINKS }        from "@/hooks/useLinks";
 import { isFirebaseEnabled, db } from "@/lib/firebase";
+import { confirmAction } from "@/components/admin/confirm-store";
+import { downloadBackup } from "@/lib/admin-backup";
+import { logAdminEvent } from "@/lib/admin-events";
 
 // ─── Collection metadata ──────────────────────────────────────────────────────
 
@@ -150,24 +153,62 @@ export function DataManager() {
       return u.uploadAllData({ skipDuplicates: true });
     }, "All Collections");
 
-  const handleClearAll = () => {
-    if (!confirm("⚠️  This will DELETE all documents in all collections and re-upload fresh data. Continue?")) return;
+  // Destructive: typed confirmation, then a full JSON backup before anything is deleted.
+  const backupFirst = async (names: string[], label: string) => {
+    try {
+      await downloadBackup(names, label);
+      return true;
+    } catch (e) {
+      return confirmAction({
+        title: "Backup failed",
+        description: `Could not download a backup (${String(e)}). Continue without one?`,
+        confirmLabel: "Continue without backup",
+        destructive: true,
+      });
+    }
+  };
+
+  const handleClearAll = async () => {
+    const ok = await confirmAction({
+      title: "Clear and reseed every collection?",
+      description:
+        "This deletes ALL documents in all collections, including edits made in the admin, and re-uploads the seed data. A JSON backup is downloaded first.",
+      confirmLabel: "Clear & reseed",
+      destructive: true,
+      requireText: "reseed all",
+    });
+    if (!ok || !(await backupFirst(COLS.map((c) => c.collectionName), "before-reseed"))) return;
+    logAdminEvent("data.reseeded", "Cleared and reseeded all collections");
     runSeed(() => {
       const u = new DatabaseUploader(trackProgress);
       return u.uploadAllData({ clearFirst: true, skipDuplicates: false });
     }, "All Collections (Clear + Reseed)");
   };
 
-  const handleSeedOne = (col: ColMeta, clearFirst: boolean) => {
-    if (clearFirst && !confirm(`⚠️  Delete all "${col.label}" documents and re-upload? Continue?`)) return;
+  const handleSeedOne = async (col: ColMeta, clearFirst: boolean) => {
+    if (clearFirst) {
+      const ok = await confirmAction({
+        title: `Clear and reseed ${col.label}?`,
+        description: `All ${col.label} documents are deleted and replaced with the seed data. A JSON backup is downloaded first.`,
+        confirmLabel: "Clear & reseed",
+        destructive: true,
+        requireText: col.key,
+      });
+      if (!ok || !(await backupFirst([col.collectionName], `${col.key}-before-reseed`))) return;
+      logAdminEvent("data.reseeded", `Cleared and reseeded ${col.label}`, col.collectionName);
+    }
     runSeed(() => col.seedFn(clearFirst), col.label);
   };
 
-  const handleSyncAll = () => {
-    if (!confirm(
-      "🔄 Update every Firestore record that matches the local seed data (by title/name)?\n\n" +
-      "Existing document ids are preserved and fields you edited by hand are overwritten with the local seed values."
-    )) return;
+  const handleSyncAll = async () => {
+    const ok = await confirmAction({
+      title: "Sync seed data to Firestore?",
+      description:
+        "Every record that matches the local seed data (by title/name) is updated in place. Ids are kept; fields you edited by hand are overwritten with the seed values.",
+      confirmLabel: "Sync now",
+    });
+    if (!ok) return;
+    logAdminEvent("data.synced", "Synced all seed data to Firestore");
     runSeed(() => syncPortfolio(), "All Collections (Sync)");
   };
 

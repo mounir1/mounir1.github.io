@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from "react";
+import { useTrashDelete } from "@/components/admin/use-trash-delete";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,7 +17,7 @@ import { useSkills, type Skill, type SkillInput, type SkillCategory, SKILLS_COLL
 import { useToast } from "@/hooks/use-toast";
 import { db, isFirebaseEnabled } from "@/lib/firebase";
 import { sanitizeDoc } from "@/utils/firestore-write";
-import { addDoc, collection, updateDoc, deleteDoc, doc } from "firebase/firestore";
+import { addDoc, collection, updateDoc, doc } from "firebase/firestore";
 import { ImageUpload } from "@/components/admin/ImageUpload";
 import { SKILL_ICONS, getSkillColor } from "@/lib/skill-icons";
 import { Plus, Edit, Trash2, Eye, EyeOff, Star, Zap, Palette, Search, Download } from "lucide-react";
@@ -62,6 +63,7 @@ const DEFAULT_SKILL: SkillInput = {
 export function SkillsTab() {
   const { skills, skillsByCategory, loading } = useSkills(true);
   const { toast } = useToast();
+  const removeToTrash = useTrashDelete();
   const [open, setOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [form, setForm] = useState<SkillInput>(DEFAULT_SKILL);
@@ -129,13 +131,7 @@ export function SkillsTab() {
 
   async function handleDelete(id: string, name: string) {
     if (!db) { toast({ title: "Firestore unavailable", variant: "destructive" }); return; }
-    if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
-    try {
-      await deleteDoc(doc(db, SKILLS_COLLECTION, id));
-      toast({ title: "Skill deleted", description: name });
-    } catch (e) {
-      toast({ title: "Failed to delete skill", description: String(e), variant: "destructive" });
-    }
+    await removeToTrash(SKILLS_COLLECTION, id, name, "skill");
   }
 
   async function handleToggleField(id: string, field: "disabled" | "featured", value: boolean) {
