@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { track } from "@/lib/track";
 import { useSettings } from "@/hooks/useSettings";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,11 +16,13 @@ import {
   formatInZone,
   isValidAppointmentRequest,
   slotsForDate,
+  freeSlots,
   visitorTimezone,
   type MeetingDuration,
   type MeetingMode,
 } from "@/lib/appointments";
 import { BOOK_CALL_EVENT, consumeBookCallRequest } from "@/lib/book-call";
+import { useBusySlots } from "@/lib/busy-slots";
 import { SectionHeader } from "@/components/ui/section-header";
 import {
   Mail, Phone, MapPin, Send, CheckCircle, Loader2,
@@ -110,9 +113,14 @@ export function Contact() {
   const isMeeting = form.type === "meeting";
   const [tz] = useState(visitorTimezone);
   const dates = useMemo(() => (isMeeting ? bookableDates() : []), [isMeeting]);
-  const slots = useMemo(() => (form.date ? slotsForDate(form.date) : []), [form.date]);
+  const busy = useBusySlots(isMeeting);
+  const slots = useMemo(
+    () => (form.date ? freeSlots(slotsForDate(form.date), busy, Number(form.duration)) : []),
+    [form.date, form.duration, busy],
+  );
+  const slotAvailable = slots.includes(Number(form.slot));
   const appointment =
-    isMeeting && form.slot
+    isMeeting && form.slot && slotAvailable
       ? {
           start: Number(form.slot),
           durationMinutes: Number(form.duration) as MeetingDuration,
@@ -153,6 +161,11 @@ export function Contact() {
           referrer: document.referrer,
           page: window.location.pathname,
         },
+      });
+      track(appointment ? "book_call_request" : "generate_lead", {
+        form_type: form.type,
+        duration: appointment?.durationMinutes,
+        mode: appointment?.mode,
       });
       setSentMeeting(appointment ? formatInZone(appointment.start, tz) : "");
       setStatus("sent");

@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { track } from "@/lib/track";
 import { Badge } from "@/components/ui/badge";
 import { ChevronRight, Download, MapPin, Calendar, CalendarClock, Code2, Github as GithubIcon } from "lucide-react";
 import { requestBookCall } from "@/lib/book-call";
@@ -180,6 +181,7 @@ export const Hero = () => {
   }, []);
 
   const handleDownloadCV = () => {
+    track("cv_download", { source: "hero" });
     const link = document.createElement("a");
     link.href = personalInfo.resumeUrl ?? "/Mounir_Abderrahmani_Resume.pdf";
     link.download = "Mounir_Abderrahmani_Resume.pdf";
@@ -269,7 +271,7 @@ export const Hero = () => {
           <div className="flex justify-center lg:justify-start -mt-3">
             <button
               type="button"
-              onClick={requestBookCall}
+              onClick={() => requestBookCall("hero")}
               className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
             >
               <CalendarClock className="h-4 w-4" aria-hidden="true" />

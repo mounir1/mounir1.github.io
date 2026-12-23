@@ -10,9 +10,8 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger,
-} from "@/components/ui/dialog";
+import { Dialog, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { GuardedDialogContent as DialogContent } from "@/components/admin/guarded-dialog";
 import {
   useProjects, PROJECTS_COLLECTION, DEFAULT_PROJECT,
   PROJECT_CATEGORIES, PROJECT_STATUSES,
@@ -28,8 +27,10 @@ import { BrandAssetPicker } from "@/components/admin/BrandAssetPicker";
 import {
   Database, Plus, Edit, Trash2, Eye, EyeOff, Star,
   Globe, Github, Search, Loader2, ChevronDown, Image as ImageIcon,
-  Palette, ExternalLink, Download,
+  Palette, ExternalLink, Download, ArrowUp, ArrowDown, Copy,
 } from "lucide-react";
+import { FEATURED_LIMIT } from "@/lib/project-display";
+import { logAdminEvent } from "@/lib/admin-events";
 
 function downloadJSON(data: unknown, filename: string) {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -515,6 +516,54 @@ export function ProjectsTab() {
     }
   }
 
+  // Order on the site = priority, high first. Moving swaps priority with the
+  // neighbour; equal priorities are split by one so the move always shows.
+  async function handleMove(index: number, dir: -1 | 1) {
+    if (!db) return;
+    const a = projects[index];
+    const b = projects[index + dir];
+    if (!a || !b) return;
+    const pa = a.priority ?? 0;
+    const pb = b.priority ?? 0;
+    const [na, nb] = pa === pb ? [dir === -1 ? pb + 1 : pb - 1, pb] : [pb, pa];
+    try {
+      const updatedAt = new Date().getTime();
+      await Promise.all([
+        updateDoc(doc(db, PROJECTS_COLLECTION, a.id), { priority: na, updatedAt }),
+        updateDoc(doc(db, PROJECTS_COLLECTION, b.id), { priority: nb, updatedAt }),
+      ]);
+    } catch (e) {
+      toast({ title: "Failed to reorder", description: String(e), variant: "destructive" });
+    }
+  }
+
+  async function handleDuplicate(p: (typeof projects)[number]) {
+    if (!db) return;
+    const { id: _id, ...rest } = p;
+    try {
+      await addDoc(collection(db, PROJECTS_COLLECTION), sanitizeDoc({
+        ...rest,
+        title: `${p.title} (copy)`,
+        featured: false,
+        disabled: true,
+        priority: (p.priority ?? 0) - 1,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        version: 1,
+      }));
+      logAdminEvent("content.created", `Duplicated project "${p.title}"`, PROJECTS_COLLECTION, p.id);
+      toast({ title: "Duplicated", description: "The copy is hidden until you edit and show it." });
+    } catch (e) {
+      toast({ title: "Failed to duplicate", description: String(e), variant: "destructive" });
+    }
+  }
+
+  // Exactly what the public grid shows as large cards.
+  const onHomepage = new Set(
+    projects.filter((p) => p.featured && !p.disabled).slice(0, FEATURED_LIMIT).map((p) => p.id),
+  );
+  const canReorder = !search && filterCat === "all";
+
   async function handleDelete(id: string, title: string) {
     if (!db) { toast({ title: "Firestore unavailable", variant: "destructive" }); return; }
     await removeToTrash(PROJECTS_COLLECTION, id, title, "project");
@@ -579,9 +628,19 @@ export function ProjectsTab() {
                   key={project.id}
                   className={`p-4 flex items-start gap-4 hover:bg-muted/20 transition-colors ${project.disabled ? "opacity-60" : ""}`}
                 >
-                  {/* Rank */}
-                  <div className="shrink-0 w-8 text-center pt-1">
+                  {/* Rank + order */}
+                  <div className="shrink-0 w-8 flex flex-col items-center gap-0.5 pt-0.5">
+                    {canReorder && (
+                      <button type="button" className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30" disabled={i === 0} onClick={() => handleMove(i, -1)} aria-label={`Move ${project.title} up`}>
+                        <ArrowUp className="h-3.5 w-3.5" />
+                      </button>
+                    )}
                     <span className="text-xs text-muted-foreground font-mono">#{i + 1}</span>
+                    {canReorder && (
+                      <button type="button" className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30" disabled={i === filtered.length - 1} onClick={() => handleMove(i, 1)} aria-label={`Move ${project.title} down`}>
+                        <ArrowDown className="h-3.5 w-3.5" />
+                      </button>
+                    )}
                   </div>
 
                   {/* Logo */}
@@ -614,8 +673,12 @@ export function ProjectsTab() {
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold truncate">{project.title}</span>
                       {project.featured && (
-                        <Badge className="bg-yellow-500/10 text-yellow-600 border-yellow-500/20 text-xs">
-                          <Star className="h-2.5 w-2.5 mr-1 fill-current" />Featured
+                        <Badge
+                          className="bg-yellow-500/10 text-yellow-600 border-yellow-500/20 text-xs"
+                          title={onHomepage.has(project.id) ? "Shown as a large card on the site" : `Featured, but only the top ${FEATURED_LIMIT} by order are shown as large cards`}
+                        >
+                          <Star className="h-2.5 w-2.5 mr-1 fill-current" />
+                          {onHomepage.has(project.id) ? "Homepage" : "Featured · not shown"}
                         </Badge>
                       )}
                       {project.disabled && (
@@ -669,6 +732,13 @@ export function ProjectsTab() {
                       title="Edit"
                     >
                       <Edit className="h-3.5 w-3.5" />
+                    </Button>
+                    <Button
+                      size="icon" variant="ghost" className="h-8 w-8"
+                      onClick={() => handleDuplicate(project)}
+                      title="Duplicate"
+                    >
+                      <Copy className="h-3.5 w-3.5" />
                     </Button>
                     <Button
                       size="icon" variant="ghost" className="h-8 w-8 text-red-500 hover:text-red-600"

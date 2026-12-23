@@ -7,7 +7,7 @@ afterEach(() => {
 });
 
 // Stub matchMedia for components that use it (e.g. use-mobile hook)
-if (!window.matchMedia) {
+if (typeof window !== "undefined" && !window.matchMedia) {
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
     matches: false,
     media: query,

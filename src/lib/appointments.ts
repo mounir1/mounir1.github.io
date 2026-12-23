@@ -118,6 +118,20 @@ export function slotsForDate(date: string, now = Date.now()): number[] {
   return slots;
 }
 
+/** A confirmed call, as published to the public busy_slots collection: no personal data. */
+export interface BusySlot {
+  start: number;
+  durationMinutes: number;
+}
+
+/** Slots whose [start, start + duration) does not overlap any busy call. */
+export function freeSlots(slots: number[], busy: BusySlot[], durationMinutes: number): number[] {
+  return slots.filter((s) => {
+    const end = s + durationMinutes * 60_000;
+    return !busy.some((b) => s < b.start + b.durationMinutes * 60_000 && b.start < end);
+  });
+}
+
 export function formatInZone(ms: number, timeZone: string, withDate = true): string {
   return new Intl.DateTimeFormat("en-GB", {
     timeZone,

@@ -10,6 +10,8 @@ import { sanitizeDoc } from "@/utils/firestore-write";
 export const EVENTS_COLLECTION = "admin_events";
 
 export type AdminEventType =
+  | "content.created"
+  | "content.updated"
   | "content.deleted"
   | "content.restored"
   | "content.purged"

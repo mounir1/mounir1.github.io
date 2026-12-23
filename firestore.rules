@@ -5,10 +5,6 @@ service cloud.firestore {
 
     // ─── Helper functions ───────────────────────────────────────────────────
 
-    function isAuthenticated() {
-      return request.auth != null;
-    }
-
     function isOwner() {
       // A verified email is required: an email/password account can claim any
       // address, and only verification proves the claim. Google sign-in for a
@@ -131,6 +127,19 @@ service cloud.firestore {
 
     // Admin-only: restorable deletes (src/lib/admin-trash.ts) and the activity
     // log (src/lib/admin-events.ts). Never readable by visitors.
+    // Public mirror of confirmed calls: start + length only, no personal data.
+    // The booking form reads it to hide taken times (src/lib/busy-slots.ts).
+    match /busy_slots/{docId} {
+      allow read: if true;
+      allow delete: if isOwner();
+      allow create, update: if isOwner()
+        && request.resource.data.keys().hasOnly(["start", "durationMinutes"])
+        && request.resource.data.start is int
+        && request.resource.data.durationMinutes is int
+        && request.resource.data.durationMinutes > 0
+        && request.resource.data.durationMinutes <= 240;
+    }
+
     match /admin_trash/{docId} {
       allow read, write: if isOwner();
     }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   OWNER_TIMEZONE,
+  freeSlots,
   appointmentEmail,
   appointmentSummary,
   bookableDates,
@@ -94,5 +95,19 @@ describe("outputs", () => {
     expect(subject).toContain("Confirmed");
     const url = mailtoUrl("jane@example.com", "Re: a & b", "x\ny");
     expect(url).toBe("mailto:jane@example.com?subject=Re%3A%20a%20%26%20b&body=x%0Ay");
+  });
+});
+
+describe("freeSlots", () => {
+  const H = 3600_000;
+  const slots = [0, 0.5 * H, 1 * H, 1.5 * H, 2 * H];
+  it("hides slots that overlap a confirmed call, for the chosen length", () => {
+    const busy = [{ start: 1 * H, durationMinutes: 30 }];
+    expect(freeSlots(slots, busy, 30)).toEqual([0, 0.5 * H, 1.5 * H, 2 * H]);
+    // A 60-minute call starting 00:30 would run into the 01:00 booking.
+    expect(freeSlots(slots, busy, 60)).toEqual([0, 1.5 * H, 2 * H]);
+  });
+  it("keeps everything when nothing is booked", () => {
+    expect(freeSlots(slots, [], 45)).toEqual(slots);
   });
 });

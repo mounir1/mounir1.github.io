@@ -32,19 +32,19 @@ Audit basis: `pages/Admin.tsx`, all `components/admin/**`, `firestore.rules`. Or
 - [x] **Tab in the URL** (Priority: High) (Agent: claude) — `/admin#messages` etc.; refresh, back button and the Telegram "Open inbox" button land on the right tab (it is in-memory state today, always resets to Overview). — Done 2026-12-23.
 - [x] **One confirm dialog, soft delete** (Priority: High) (Agent: claude) — six tabs use `window.confirm` + hard delete. Replace with a shared ConfirmDialog and a `deletedAt` soft delete + "Trash" with restore (30 days); messages keep permanent delete. — Done 2026-12-23: `confirmAction` + `admin_trash` with Undo toast and a Trash panel under Data & Trash (needs rules deploy).
 - [x] **Guard Clear & Reseed** (Priority: High) (Agent: claude) — DataManager wipes collections after a plain `confirm()`. Require typing the collection name and download an automatic JSON backup first. — Done 2026-12-23: typed confirmation + automatic JSON backup download.
-- [ ] **Unsaved-changes guard** (Priority: Medium) (Agent: claude) — warn on tab switch / page leave when a form is dirty.
+- [x] **Unsaved-changes guard** (Priority: Medium) (Agent: claude) — warn on tab switch / page leave when a form is dirty. — Done 2026-12-23: `GuardedDialogContent` on all edit dialogs + Settings draft; tab switch and page close ask first.
 - [x] **Readable auth errors** (Priority: Low) (Agent: claude) — map `auth/invalid-credential` etc. to plain text; the login error box uses light-theme colours (`bg-red-50`) on the dark UI. — Done 2026-12-23.
 - [x] **Recognise legacy call requests** (Priority: Medium) (Agent: claude) — requests saved before the appointment rules are deployed are type "other" with a `[Call request]` prefix; show them under Calls and offer "convert to appointment". — Done 2026-12-23 (shown under Calls with a badge; "convert" still open).
 
 #### Phase 2 — tunings
-- [ ] **Projects: order & bulk** (Priority: High) (Agent: claude) — drag-to-reorder (writes `priority`), multi-select feature/hide/delete, duplicate, and a warning when more than 6 are featured (the public grid shows 6).
+- [ ] **Projects: order & bulk** (Priority: High) (Agent: claude) — drag-to-reorder (writes `priority`), multi-select feature/hide/delete, duplicate, and a warning when more than 6 are featured (the public grid shows 6). — Partly done 2026-12-23: up/down reorder, duplicate (hidden copy), "Homepage" vs "Featured · not shown" badge. Bulk select still open.
 - [ ] **Live card preview** (Priority: Medium) (Agent: claude) — the project/experience forms render the public card beside the form.
 - [ ] **Overview as a to-do list** — partly done 2026-12-23 ("Needs attention": calls, unread, >6 featured, PIM link; drift check still open) (Priority: Medium) (Agent: claude) — pending calls, unread messages, broken links, featured count, and "N docs differ from seed → Sync" drift check.
 - [ ] **Link health check** (Priority: Medium) (Agent: claude) — button (and weekly cron, Phase 3) that checks every liveUrl/githubUrl/link through the Worker; flags 4xx/5xx/redirects (would have caught the PIM 526 and the Ogent move).
 - [ ] **Settings → Availability** (Priority: Medium) (Agent: claude) — booking days, hours, time zone, slot length, blocked dates; the form reads them instead of constants in `lib/appointments.ts`.
 - [ ] **Inbox: notes, templates, follow-ups** (Priority: Medium) (Agent: claude) — private notes per message, editable reply templates (Settings), "remind me" date.
-- [ ] **Hide booked slots** (Priority: Medium) (Agent: claude) — on confirm, write the slot to a public minimal `busy_slots` collection (start + duration only); the booking form hides them. The inbox itself stays owner-only.
-- [ ] **Per-project pages & conversion events** (Priority: Low) (Agent: claude) — `/projects/<slug>` with OG tags (the details dialog is the template); GA events for book-a-call opened/submitted and CV downloads, shown on Overview.
+- [x] **Hide booked slots** (Priority: Medium) (Agent: claude) — on confirm, write the slot to a public minimal `busy_slots` collection (start + duration only); the booking form hides them. The inbox itself stays owner-only. — Done 2026-12-23: `busy_slots` (start + length only), written on confirm/propose, removed on decline/done; rules deployed.
+- [ ] **Per-project pages & conversion events** (Priority: Low) (Agent: claude) — `/projects/<slug>` with OG tags (the details dialog is the template); GA events for book-a-call opened/submitted and CV downloads, shown on Overview. — Events done 2026-12-23 (`src/lib/track.ts`: cv_download, book_call_open, book_call_request, generate_lead, project_details, project_link). Per-project pages still open.
 - [ ] **Command palette** (Priority: Low) (Agent: claude) — Ctrl+K search across projects, experience, skills, messages; jump to edit.
 
 #### Phase 3 — events & actions
@@ -59,7 +59,7 @@ Audit basis: `pages/Admin.tsx`, all `components/admin/**`, `firestore.rules`. Or
 - [ ] **Visitor auto-acknowledgement** (Priority: Medium) (Agent: triage) — email the visitor on submit (Resend/Brevo free tier, from the Worker); pick provider + sender domain first.
 
 #### Phase 4 — quality
-- [ ] **Rules tests** (Priority: High) (Agent: claude) — emulator tests for `isOwner` (verified vs unverified), appointment validation and `admin_events`.
+- [x] **Rules tests** (Priority: High) (Agent: claude) — emulator tests for `isOwner` (verified vs unverified), appointment validation and `admin_events`. — Done 2026-12-23: `npm run test:rules` (emulator, 10 tests), runs in CI.
 - [ ] **Playwright E2E for admin** (Priority: Medium) (Agent: claude) — login (emulator), CRUD, sync, inbox actions, confirm-call flow.
 - [ ] **Error reporting** (Priority: Low) (Agent: triage) — admin failures to `admin_events` (type `error`) as a free first step.
 
@@ -70,7 +70,7 @@ Audit basis: `pages/Admin.tsx`, all `components/admin/**`, `firestore.rules`. Or
 - [x] **Projects** — at most 6 large cards (the rest go to "More Projects"); dropped the "Featured" badge every card had; status badge only for in-development/in-progress/maintenance/archived; buttons pinned to the card bottom; descriptions clamped to 4 lines; search icon was painted under the input.
 - [x] **Footer** — plain link columns instead of pill buttons, one copyright row; removed the duplicate `id="contact"` (it is only set when the contact form is off).
 - [ ] **Replace the hero photo** (Priority: High) (Agent: owner) — the current `profile.webp` is a webcam frame with a raised hand; a head-and-shoulders shot on a plain background would lift the whole page. Keep a lossless master in `asset-sources/profile-source.png` and run `npm run assets:images`.
-- [ ] **Trim featured flags in Firestore** (Priority: Medium) (Agent: owner) — most live projects are `featured: true`; the UI now caps at 6 but the admin order decides which 6. Also sync the seed so IT Collaborator uses its own logo instead of the Techno Stationery one.
+- [x] **Trim featured flags in Firestore** — done 2026-12-23: seed features the top 6, live data synced via `sync-firestore-rest.ts --apply`. (Priority: Medium) (Agent: owner) — most live projects are `featured: true`; the UI now caps at 6 but the admin order decides which 6. Also sync the seed so IT Collaborator uses its own logo instead of the Techno Stationery one.
 - [x] **SEO generated from seed data** — 2026-12-23: `scripts/seo/seo-content.ts` + Vite plugin build the crawler fallback (experience, projects, skills), a ProfilePage/Person/ItemList JSON-LD graph, `llms.txt` and `sitemap.xml` from `src/data`; title/description/OG refreshed (`og:type=profile`). Checked: no-JS view has 1 h1 + 4 h2, CLS 0 after hydration.
 - [ ] **Hero bio copy** (Priority: Low) (Agent: owner) — "Transforming complex business challenges into elegant digital solutions…" is generic; a concrete line (hotel ERP, Magento, integrations) reads stronger. Edit in Admin → Settings.
 

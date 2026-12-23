@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { setDirty } from "@/components/admin/dirty-guard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,6 +46,12 @@ export function SettingsTab() {
 
   // Use draft if exists, else live settings
   const s = draft ?? settings;
+  const comparable = (x: SiteSettings) => JSON.stringify({ ...x, updatedAt: 0 });
+  const isDirty = draft !== null && comparable(draft) !== comparable(settings);
+  useEffect(() => {
+    setDirty("settings", isDirty);
+    return () => setDirty("settings", false);
+  }, [isDirty]);
 
   function patch<K extends keyof SiteSettings>(key: K, value: SiteSettings[K]) {
     setDraft((prev) => ({ ...(prev ?? settings), [key]: value }));

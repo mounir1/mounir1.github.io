@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { syncBusySlot } from "@/lib/busy-slots";
 import { isFirebaseEnabled } from "@/lib/firebase-config";
 import { getDb } from "@/lib/firestore-client";
 import { sanitizeDoc } from "@/utils/firestore-write";
@@ -135,10 +136,10 @@ export function useContactMessages() {
       import("firebase/firestore"),
       getDb(),
     ]);
-    return updateDoc(
-      docRef(db, CONTACT_COLLECTION, id),
-      sanitizeDoc({ appointment: { ...current, ...patch, updatedAt: Date.now() } }),
-    );
+    const next = { ...current, ...patch, updatedAt: Date.now() };
+    await updateDoc(docRef(db, CONTACT_COLLECTION, id), sanitizeDoc({ appointment: next }));
+    // Best effort: a failure here only means the slot stays visible to visitors.
+    await syncBusySlot(id, next).catch(() => undefined);
   };
 
   const markRead = async (id: string) => {

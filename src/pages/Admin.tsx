@@ -25,6 +25,7 @@ import { SettingsTab } from "@/components/admin/tabs/SettingsTab";
 import { DataManager } from "@/components/admin/DataManager";
 import { TrashPanel } from "@/components/admin/TrashPanel";
 import { ConfirmHost } from "@/components/admin/confirm";
+import { clearDirty, confirmDiscard, hasUnsavedChanges } from "@/components/admin/dirty-guard";
 import { useContactMessages } from "@/hooks/useContactMessages";
 import { OWNER_EMAIL, isOwnerUser } from "@/lib/owner";
 
@@ -252,7 +253,12 @@ function AdminShell({ user, auth }: { user: User; auth: Auth }) {
 
   // The tab lives in the URL (/admin#messages) so refresh, back/forward and
   // deep links (the Telegram "Open inbox" button) land on the right panel.
-  const setActiveTab = (tab: TabId) => {
+  const setActiveTab = async (tab: TabId) => {
+    if (tab === activeTab) return;
+    if (hasUnsavedChanges()) {
+      if (!(await confirmDiscard())) return;
+      clearDirty();
+    }
     setActiveTabState(tab);
     if (window.location.hash.slice(1) !== tab) window.history.pushState(null, "", `#${tab}`);
   };
@@ -311,7 +317,7 @@ function AdminShell({ user, auth }: { user: User; auth: Auth }) {
 
       {/* ── Main Content ── */}
       <div className="max-w-[1400px] mx-auto p-4 md:p-6">
-        <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as TabId)}>
+        <Tabs value={activeTab} onValueChange={(v) => void setActiveTab(v as TabId)}>
           {/* Tab Navigation */}
           <div className="overflow-x-auto pb-1 mb-6">
             <TabsList className="inline-flex h-auto gap-1 bg-card/60 p-1.5 rounded-2xl border border-border/60 shadow-sm min-w-max">
@@ -339,7 +345,7 @@ function AdminShell({ user, auth }: { user: User; auth: Auth }) {
 
           {/* ── Tab Panels ── */}
           <TabsContent value="overview">
-            <OverviewTab onNavigate={(t) => setActiveTab(isTabId(t) ? t : t === "add-project" ? "projects" : "overview")} />
+            <OverviewTab onNavigate={(t) => void setActiveTab(isTabId(t) ? t : t === "add-project" ? "projects" : "overview")} />
           </TabsContent>
 
           <TabsContent value="projects">

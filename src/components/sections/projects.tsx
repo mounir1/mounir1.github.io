@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { track } from "@/lib/track";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -28,7 +29,7 @@ function useCategoryFilters(projects: { category: string }[]): string[] {
 }
 
 /** Larger cards are reserved for the strongest work; the rest go to the compact list. */
-const FEATURED_LIMIT = 6;
+import { FEATURED_LIMIT } from "@/lib/project-display";
 
 const STATUS_LABELS: Record<string, string> = {
   "in-development": "In development",
@@ -65,6 +66,10 @@ export const Projects = () => {
   const [activeCategory, setActiveCategory] = useState("All");
   const [showAll, setShowAll] = useState(false);
   const [openProject, setOpenProject] = useState<Project | null>(null);
+  const openDetails = (p: Project) => {
+    track("project_details", { project: p.title });
+    setOpenProject(p);
+  };
 
   // Reset showAll when filter/search changes — adjust state during render
   // (React's recommended pattern) instead of a setState-only effect.
@@ -110,7 +115,13 @@ export const Projects = () => {
   const totalVisible = filteredFeatured.length + filteredOthers.length;
 
   return (
-    <section id="projects" className="py-24 px-6 bg-gradient-to-b from-background via-card/20 to-background">
+    <section
+      id="projects"
+      onClickCapture={(e) => {
+        const a = (e.target as HTMLElement).closest?.("a[href^='http']") as HTMLAnchorElement | null;
+        if (a) track("project_link", { link_url: a.href, link_domain: a.hostname });
+      }}
+      className="py-24 px-6 bg-gradient-to-b from-background via-card/20 to-background">
       <div className="max-w-6xl mx-auto">
         <SectionHeader
           className="mb-12"
@@ -255,7 +266,7 @@ export const Projects = () => {
                     <CardTitle className="text-xl leading-tight">
                       <button
                         type="button"
-                        onClick={() => setOpenProject(project)}
+                        onClick={() => openDetails(project)}
                         className="text-left transition-colors duration-300 hover:text-primary group-hover:text-primary focus-visible:outline-none focus-visible:underline"
                       >
                         {project.title}
@@ -296,7 +307,7 @@ export const Projects = () => {
                   )}
 
                   <div className="mt-auto flex gap-3 pt-1">
-                    <Button size="sm" variant="outline" className="flex-1" onClick={() => setOpenProject(project)}>
+                    <Button size="sm" variant="outline" className="flex-1" onClick={() => openDetails(project)}>
                       Details
                       <ArrowUpRight className="w-4 h-4 ml-1.5" aria-hidden="true" />
                     </Button>
@@ -376,7 +387,7 @@ export const Projects = () => {
                         <CardTitle className="text-base leading-tight">
                           <button
                             type="button"
-                            onClick={() => setOpenProject(project)}
+                            onClick={() => openDetails(project)}
                             className="text-left transition-colors hover:text-primary group-hover:text-primary focus-visible:outline-none focus-visible:underline"
                           >
                             {project.title}
@@ -411,7 +422,7 @@ export const Projects = () => {
                         </div>
                       )}
                       <div className="flex flex-wrap gap-2">
-                        <Button size="sm" variant="outline" className="text-xs h-7 px-2" onClick={() => setOpenProject(project)}>
+                        <Button size="sm" variant="outline" className="text-xs h-7 px-2" onClick={() => openDetails(project)}>
                           Details
                         </Button>
                         {project.liveUrl && (

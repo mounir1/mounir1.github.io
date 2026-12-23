@@ -1,4 +1,5 @@
 import { revealAllSections } from "@/components/ui/deferred-section";
+import { track } from "@/lib/track";
 
 /**
  * "Book a call" entry points (hero button, the shareable /#book link) select the
@@ -14,7 +15,8 @@ export function consumeBookCallRequest(): boolean {
   return hit;
 }
 
-export function requestBookCall(): void {
+export function requestBookCall(source = "unknown"): void {
+  track("book_call_open", { source });
   pending = true;
   window.dispatchEvent(new Event(BOOK_CALL_EVENT));
   revealAllSections();
