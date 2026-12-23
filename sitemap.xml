@@ -1,16 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
-        http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
-  <!-- Single-page portfolio: only the canonical URL is listed.
-    Hash-fragment variants (#home, #experience, …) were removed — Google
-    ignores fragments, so they were dead weight that diluted crawl budget. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <!-- Generated at build time (vite.config.ts → scripts/seo). Single-page site:
+       only the canonical URL; Google ignores #fragments. -->
   <url>
     <loc>https://mounir1.github.io/</loc>
-    <lastmod>2026-10-06</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
-
 </urlset>

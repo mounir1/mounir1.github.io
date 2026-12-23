@@ -1,21 +1,55 @@
-# Mounir Abderrahmani — Senior Full-Stack Developer
+# Mounir Abderrahmani — Senior Full-Stack Developer & Software Architect
 
-> Portfolio of Mounir Abderrahmani, a Senior Full-Stack Developer and Software Engineer based in Algiers with 10+ years in React, Node.js, TypeScript and cloud: enterprise solutions, Magento e-commerce and modern web apps.
+> Senior full-stack developer with 10+ years building hotel ERP and PMS front-ends (Ext JS, React), Magento 2 e-commerce and enterprise integrations. Based in Algeria, working remotely.
 
 ## Sections
 
 - [Experience](https://mounir1.github.io/#experience): roles, achievements and technologies.
 - [Skills](https://mounir1.github.io/#skills): proficiency by technology.
 - [Projects](https://mounir1.github.io/#projects): selected work with live links and case notes.
-- [Contact](https://mounir1.github.io/#contact)
+- [Book a call](https://mounir1.github.io/#book): pick a time for a 15–60 minute video or phone call.
+- [CV (PDF)](https://mounir1.github.io/Mounir_Abderrahmani_Resume.pdf)
 
-## Live projects
+## Experience
 
-- [QuickKeep](https://quick-keep.web.app/): offline-first workspace for notes, tasks, a vault and subscriptions.
-- [My Date](https://mydate-app.web.app/): birthdate and historical date explorer across five calendars.
-- [Domino Table](https://domino-table.web.app/): offline domino score counter with live multi-player sync.
+- Front-End Developer — Nava PMS (Hospitality) — HoTech (2025–present)
+- Hotel ERP Developer — WebEX (OWeb Cloud) — HoTech (2017–present)
+- Lead E-commerce & Platform Developer — Techno Stationery (2022–present)
+- Founder & Architect — MabCoin — MabCoin (Personal Venture) (2025–present)
+- Freelance Full-Stack Developer — Independent (2016–2021)
+
+## Projects
+
+- Nava PMS — Hospitality Property Management Front-End: React + TypeScript property-management front-end for the OREST hospitality backend (HoTech ecosystem). MVP centers on a Room Rack calendar built on the Syncfusion Scheduler, with mock-first development via MSW and 90%+ logic-layer coverage enforced in Vitest.
+- [WebEX (OWeb Cloud) — Multi-Tenant Hotel ERP Suite](https://cloud.hotech.systems): HoTech's flagship hotel ERP front-end: a Sencha Ext JS 8 single-page application covering front office, reservations, rooms, POS, sales, stock, accounting, HR, CRM and statistics on one multi-tenant platform, running on the OREST hospitality API. In continuous production development since 2017.
+- [MAB Modules Suite — 28 Magento 2 Extensions for Algeria](https://mounirtms.github.io): Suite of 28 professional Magento 2.4 extensions built for the Algerian e-commerce market (20 deployed on the live TechnoStationery.com store): Yalidine carrier integration (165+ delivery centers, all 58 wilayas), multi-source inventory, checkout customization, Firebase social login, and WebPush notifications.
+- IT Collaborator — Networking & Security Training Platform: Interactive training platform for networking and information security — interactive simulators (network, alarm, IP calculator), real-time progress tracking, quizzes, and an admin dashboard with Arabic/RTL support.
+- [TechnoStationery.com — Production Magento 2 Store](https://technostationery.com): Live Magento 2 e-commerce store for Algeria's Techno Stationery — office supplies and stationery retail with Yalidine shipping, localized checkout, multi-source inventory, and a French/Arabic-ready storefront. Powered by the MAB Modules Suite.
+- Mab ERP — Algerian Enterprise Resource Planning (Founder): Founder project: a complete ERP for Algerian businesses built with Go + Vue 3 and shipped as a single self-contained binary — the only external dependency is PostgreSQL. Native SCF accounting, IRG/CNAS payroll, and G50/G29 tax compliance out of the box.
+- [MabCoin / Mab Arena — Reasoning-Rating Platform (Founder)](https://t.me/Mymabcoinbot): Founder project: an edge-native platform for capturing and rating human reasoning sessions. Cloudflare Workers + Hono + D1 multi-tenant backend, a remote MCP server exposing 12 tools, and a live Telegram developer console — 89/89 automated checks passing.
+- [Akeneo PIM — Production Deployment & Hardening](https://github.com/mounirtms/akeneoPim): Production Akeneo PIM 6.0 installation for Techno Stationery product information management — PHP 8.3, MariaDB, Elasticsearch, Redis, Varnish. Includes documented security remediation (malware removal) and system stabilization; product data has since moved to Akeneo's SaaS edition.
+- Techno-ETL — Media & Data Management Platform: Enterprise media and data management system integrating MDM with Magento for inventory/price synchronization, Kanban task management, and real-time operational monitoring across multiple channels.
+- [Ogent — Otello AI Agent (MCP Server for Hospitality ERP)](https://ogent.hotech.app): Spring AI MCP platform that turns the Otello hospitality ERP into AI-callable tooling — 167 typed tools across reservations, CRM, rooms, folios, POS, stock and HR, with RAG knowledge retrieval, human-in-the-loop approved writes and multi-model reasoning (Claude, OpenAI gateway, Gemini). Live in production at ogent.hotech.app.
+- [TechnoStationery Dashboard — Operations & Monitoring Hub](https://dashboard.technostationery.com): Internal operations dashboard for Techno Stationery: task management, live server monitoring, Telegram alerting, and AI-assisted operational reporting via Cloudflare Workers AI.
+- CloudWeb — Hotel Multi-Service Web Platform: Next.js-based hotel multi-service platform providing Websites, Internet Booking Engine (IBE), E-Payment, E-Concierge, Surveys, HGR, HR, and Loyalty modules — integrating with the OREST hospitality ERP.
+- Hotech Builder — Tourism Website Development Platform: GrapesJS + React drag-and-drop website and CMS builder for hotel and tourism businesses — enabling non-technical staff to create and manage branded property websites.
+- Hotech Website — Server-Rendered Hotel Website Engine: Go (Fiber) + Jet server-rendered website engine that generates high-performance hotel websites from OREST data — serving as the public-facing web layer for the HoTech platform.
+- MDM Application — Master Data Management with Azure AD: Master Data Management application for managing product and supplier data, featuring Azure Active Directory authentication, role-based access, and automated PPTX report generation.
+- [Noor Al Maarifa — Educational Institute Website](https://www.nooralmaarifa.com): Website for the Noor Al Maarifa educational institute — course presentation, enrollment contact flows, and a bilingual Arabic/French-friendly experience.
+- WebCMS — Hotel Content Management System: Vue 3 + Go content management system for hotel websites — providing drag-and-drop page building (GrapesJS), real-time content editing, and a Go backend for high-performance API serving.
+- [AquaFine — Static Brand Site on Firebase Hosting](https://aquafine-app.web.app): Brand and marketing site for an Algerian beverage label, shipped as a dependency-free static build on Firebase Hosting. One-year immutable caching scoped to hashed asset directories, strict security headers, clean-URL routing, and a sharp-powered image pipeline.
+- [JSKit — Sencha Ext JS + Firebase ERP Platform](https://jskit-app.web.app): Open-source JavaScript ERP platform built on Sencha Ext JS with Firebase — Material Design theming, 23+ business packages, multi-language support, and runtime Firebase project switching.
+- [My Date — Historical Date Explorer (mydate.app)](https://mydate-app.web.app/): Live web app that turns any calendar date into a historical voyage: multi-calendar metrology, live API feeds, an archival timeline and a curatorial AI synthesis engine. Deployed on Firebase Hosting with search-console verification, a sitemap written for an SPA and a full SEO pass.
+- [QuickKeep — Offline-First Personal Workspace PWA](https://quick-keep.web.app): Installable personal workspace for notes, tasks, checklists, projects and tickets. React 19 + Vite 8 + Tailwind v4 on Firebase Auth/Firestore: works with no connection, rehydrates from a local cache, and stays in sync across tabs and devices through Firestore onSnapshot listeners.
+- HoTech Cross-App E2E Suite — Playwright Regression Harness: Playwright suite that drives three HoTech front-ends together — WebEX, Builder and Website — so the integration contract between them is covered by one run instead of by three per-app suites that all pass while the seam is broken.
+- [Developer Portfolio — React + Firebase with Admin CMS](https://mounir1.github.io): This site: a data-driven portfolio with a full Firebase-backed admin dashboard — projects, experience, skills, and settings are all managed live from /admin with Firestore sync and auto-seeding.
+- Magento ↔ ERP ETL Scripts — TechnoStationery Data Pipelines: Operational Node.js job scripts that extract, reshape and bulk-update the TechnoStationery Magento 2 catalogue, order and shipping data through the store's REST V1 API, emitting analyst-ready CSV instead of demo fixtures.
+- [Domino Table — Offline-First Score Counter PWA](https://domino-table.web.app/): Mobile-first domino score counter built as an installable PWA. Live multi-player scoring that keeps working with no connection — the whole point of a score counter is that it must not fail halfway through a game on a bad network.
+- [GOD EYE — AI Evidence Handling & Verification Platform](https://godseye-app.web.app): Evidence intake, verification and publication platform for human-rights material, where submitted material becomes reviewed, source-linked findings rather than verdicts. The Next.js static front end is live with a 60-finding showcase; behind it a Go service and Postgres schema are scaffolded, and the seven-stage AI pipeline exists as blueprints, not code.
 
 ## Profiles
 
-- [GitHub](https://github.com/mounir1)
-- [LinkedIn](https://linkedin.com/in/mounir1badi)
+- https://linkedin.com/in/mounir1badi
+- https://github.com/mounir1
+- https://github.com/mounirtms
+- Email: mounir.webdev@gmail.com
