@@ -1,0 +1,1 @@
+function t(t,n={}){try{window.gtag?.("event",t,n)}catch{}}export{t};

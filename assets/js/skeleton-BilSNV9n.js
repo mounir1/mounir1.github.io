@@ -1,0 +1,1 @@
+import{m as r}from"./index-UN7FHUB7.js";import{r as e}from"./query-vendor-z2BizU-z.js";var s=e();function a({className:e,...a}){return(0,s.jsx)("div",{className:r("animate-pulse rounded-md bg-muted",e),...a})}export{a as t};
