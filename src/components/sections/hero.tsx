@@ -1,28 +1,16 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ChevronRight, Download, MapPin, Calendar } from "lucide-react";
-import { Signature } from "@/components/ui/signature";
+import { ChevronRight, Download, MapPin, Calendar, Code2, Github as GithubIcon } from "lucide-react";
 import { useSettings } from "@/hooks/useSettings";
 import { useEffect, useRef, useState } from "react";
 
 // ─── Availability config ──────────────────────────────────────────────────────
 const AVAILABILITY_CONFIG = {
-  available:   { label: "Available for Work",   color: "bg-green-500",  badgeClass: "bg-green-500/10 text-green-700 border-green-500/30" },
-  limited:     { label: "Limited Availability", color: "bg-yellow-500", badgeClass: "bg-yellow-500/10 text-yellow-700 border-yellow-500/30" },
-  busy:        { label: "Currently Busy",        color: "bg-orange-500", badgeClass: "bg-orange-500/10 text-orange-700 border-orange-500/30" },
-  unavailable: { label: "Not Available",         color: "bg-red-500",    badgeClass: "bg-red-500/10 text-red-700 border-red-500/30" },
+  available:   { label: "Available for Work",   color: "bg-green-500",  badgeClass: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30" },
+  limited:     { label: "Limited Availability", color: "bg-yellow-500", badgeClass: "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border-yellow-500/30" },
+  busy:        { label: "Currently Busy",        color: "bg-orange-500", badgeClass: "bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/30" },
+  unavailable: { label: "Not Available",         color: "bg-red-500",    badgeClass: "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/30" },
 };
-
-// ─── Floating tech badges (desktop only) ─────────────────────────────────────
-const TECH_BADGES = [
-  { label: "React",      emoji: "⚛️",  pos: "top-[8%]   left-[5%]",          delay: "0s",   dur: "6s"  },
-  { label: "TypeScript", emoji: "🔷",  pos: "top-[18%]  right-[3%]",         delay: "1.2s", dur: "7s"  },
-  { label: "Firebase",   emoji: "🔥",  pos: "top-[42%]  right-[0%]",         delay: "0.6s", dur: "5.5s"},
-  { label: "Magento",    emoji: "🛒",  pos: "bottom-[30%] right-[2%]",       delay: "1.8s", dur: "6.5s"},
-  { label: "Node.js",    emoji: "🟩",  pos: "bottom-[14%] left-[4%]",        delay: "0.9s", dur: "7.5s"},
-  { label: "Tailwind",   emoji: "🌊",  pos: "top-[60%]  left-[0%]",          delay: "2.1s", dur: "6s"  },
-  { label: "Python",     emoji: "🐍",  pos: "top-[2%]   right-[22%]",        delay: "1.5s", dur: "8s"  },
-];
 
 // ─── Typing animation hook ────────────────────────────────────────────────────
 /**
@@ -203,27 +191,30 @@ export const Hero = () => {
     <section
       ref={sectionRef}
       id="home"
-      className="min-h-[100svh] flex items-center justify-center bg-gradient-subtle px-5 sm:px-6 py-16 overflow-hidden"
+      className="min-h-[100svh] flex items-center justify-center bg-gradient-subtle px-5 sm:px-6 pt-28 pb-20 overflow-hidden"
     >
-      <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
+      <div className="w-full max-w-6xl mx-auto grid lg:grid-cols-[1.15fr_1fr] gap-14 lg:gap-16 items-center">
 
         {/* ── Left: Text Content ── */}
         <div className="text-center lg:text-left space-y-8">
 
           {/* Availability badge */}
           <div className="flex justify-center lg:justify-start">
-            <Badge className={`${availability.badgeClass} text-sm px-4 py-1.5 flex items-center gap-2`}>
-              <span className={`w-2 h-2 rounded-full ${availability.color} animate-pulse`} />
+            <Badge
+              className={`${availability.badgeClass} text-xs font-medium px-3 py-1 flex items-center gap-2 hover:bg-transparent`}
+              title={personalInfo.availabilityNote || undefined}
+            >
+              <span className={`w-1.5 h-1.5 rounded-full ${availability.color} animate-pulse`} />
               {availability.label}
               {personalInfo.availabilityNote && (
-                <span className="text-xs opacity-70">· {personalInfo.availabilityNote}</span>
+                <span className="hidden md:inline font-normal opacity-75">· {personalInfo.availabilityNote}</span>
               )}
             </Badge>
           </div>
 
           {/* Name */}
           <div className="space-y-4">
-            <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold leading-tight">
+            <h1 className="text-5xl md:text-7xl font-bold leading-[1.05] tracking-tight">
               <span className="bg-gradient-primary bg-clip-text text-transparent">
                 {personalInfo.name.split(" ")[0]}
               </span>
@@ -250,7 +241,7 @@ export const Hero = () => {
           </div>
 
           {/* Bio */}
-          <p className="text-xl text-muted-foreground leading-relaxed max-w-2xl">
+          <p className="text-lg md:text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto lg:mx-0">
             {personalInfo.bio}
           </p>
 
@@ -258,7 +249,7 @@ export const Hero = () => {
           <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start pt-4">
             <Button
               size="lg"
-              className="text-lg px-10 py-4 shadow-glow hover:shadow-large transition-all duration-300 hover:scale-105"
+              className="text-base px-8 shadow-glow hover:shadow-large transition-shadow duration-300"
               onClick={() => document.querySelector("#projects")?.scrollIntoView({ behavior: "smooth" })}
             >
               <span>View My Work</span>
@@ -267,7 +258,7 @@ export const Hero = () => {
             <Button
               variant="outline"
               size="lg"
-              className="text-lg px-10 py-4 hover:bg-primary/5 transition-all duration-300 hover:scale-105"
+              className="text-base px-8 hover:bg-primary/5 transition-colors duration-300"
               onClick={handleDownloadCV}
             >
               <Download className="mr-2 h-5 w-5" />
@@ -277,15 +268,15 @@ export const Hero = () => {
 
           {/* Stats */}
           <div className="flex items-center gap-6 pt-8 justify-center lg:justify-start flex-wrap">
-            <div className="text-center group cursor-default">
-              <div className="text-2xl font-bold text-primary group-hover:scale-110 transition-transform">
+            <div className="text-center">
+              <div className="text-2xl font-bold text-primary">
                 {heroStats.yearsExperience}+
               </div>
               <div className="text-sm text-muted-foreground">Years</div>
             </div>
             <div className="w-px h-12 bg-border" />
-            <div className="text-center group cursor-default">
-              <div className="text-2xl font-bold text-primary group-hover:scale-110 transition-transform">
+            <div className="text-center">
+              <div className="text-2xl font-bold text-primary">
                 {heroStats.projectsCompleted}+
               </div>
               <div className="text-sm text-muted-foreground">Projects</div>
@@ -293,8 +284,8 @@ export const Hero = () => {
             {heroStats.usersServed && (
               <>
                 <div className="w-px h-12 bg-border" />
-                <div className="text-center group cursor-default">
-                  <div className="text-2xl font-bold text-primary group-hover:scale-110 transition-transform">
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-primary">
                     {heroStats.usersServed}
                   </div>
                   <div className="text-sm text-muted-foreground">Users Served</div>
@@ -304,8 +295,8 @@ export const Hero = () => {
             {heroStats.clientSatisfaction && (
               <>
                 <div className="w-px h-12 bg-border" />
-                <div className="text-center group cursor-default">
-                  <div className="text-2xl font-bold text-primary group-hover:scale-110 transition-transform">
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-primary">
                     {heroStats.clientSatisfaction}
                   </div>
                   <div className="text-sm text-muted-foreground">Satisfaction</div>
@@ -350,32 +341,11 @@ export const Hero = () => {
               )}
             </div>
           )}
-
-          {/* Signature */}
-          <div className="flex justify-center lg:justify-start pt-4">
-            <Signature size="sm" variant="minimal" className="opacity-60" />
-          </div>
         </div>
 
         {/* ── Right: Profile Image + glow ring + floating badges ── */}
         <div className="flex justify-center lg:justify-end">
           <div className="relative">
-
-            {/* Floating tech badges — desktop only */}
-            <div className="hidden lg:block absolute inset-0 pointer-events-none" aria-hidden="true">
-              {TECH_BADGES.map(({ label, emoji, pos, delay, dur }) => (
-                <div
-                  key={label}
-                  className={`absolute ${pos}`}
-                  style={{ animation: `float ${dur} ease-in-out ${delay} infinite` }}
-                >
-                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card/85 backdrop-blur-md border border-border/60 shadow-medium text-xs font-medium text-foreground/80 whitespace-nowrap select-none hover:scale-110 hover:bg-card transition-transform duration-200 cursor-default">
-                    <span>{emoji}</span>
-                    <span>{label}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
 
             {/* Avatar with spinning glow ring */}
             <div
@@ -425,8 +395,8 @@ export const Hero = () => {
                   className="absolute -bottom-4 -left-4 z-20 hidden md:flex items-center gap-3 px-4 py-3 rounded-2xl bg-card/90 backdrop-blur-md border border-border/60 shadow-large"
                   style={{ animation: "badge-bounce 3s ease-in-out infinite" }}
                 >
-                  <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center text-lg shrink-0">
-                    💻
+                  <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                    <Code2 className="h-4 w-4" aria-hidden="true" />
                   </div>
                   <div>
                     <p className="text-xs font-semibold text-foreground leading-tight">Currently Building</p>
@@ -441,8 +411,8 @@ export const Hero = () => {
                   className="absolute -top-4 -right-4 z-20 hidden md:flex items-center gap-2 px-3 py-2 rounded-xl bg-card/90 backdrop-blur-md border border-border/60 shadow-medium"
                   style={{ animation: "badge-bounce 3.6s ease-in-out 0.8s infinite" }}
                 >
-                  <div className="w-7 h-7 rounded-lg bg-green-500/10 flex items-center justify-center text-sm shrink-0">
-                    🌍
+                  <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
+                    <GithubIcon className="h-3.5 w-3.5" aria-hidden="true" />
                   </div>
                   <div>
                     <p className="text-xs font-semibold text-foreground leading-tight">Open Source</p>

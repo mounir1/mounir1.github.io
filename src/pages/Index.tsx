@@ -61,98 +61,70 @@ function SectionSkeleton({ id }: { id?: string }) {
   );
 }
 
-// ─── Footer Links (dynamic from Firebase) ─────────────────────────────────────
+// ─── Footer link columns ─────────────────────────────────────────────────────
+type FooterLink = { key: string; href: string; label: string; title?: string; newTab: boolean };
+type FooterGroup = { category: string; links: FooterLink[] };
+
+function LinkColumns({ groups }: { groups: FooterGroup[] }) {
+  if (groups.length === 0) return null;
+  return (
+    <nav aria-label="Featured work" className="grid gap-10 sm:grid-cols-2 md:grid-cols-3">
+      {groups.map(({ category, links }) => (
+        <div key={category} className="space-y-4">
+          <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-foreground/70">{category}</h3>
+          <ul className="space-y-2.5">
+            {links.map((link) => (
+              <li key={link.key}>
+                <a
+                  href={link.href}
+                  target={link.newTab ? "_blank" : "_self"}
+                  rel="noopener noreferrer"
+                  title={link.title}
+                  className="text-sm text-muted-foreground transition-colors hover:text-primary"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+// Firestore links, grouped by category, strongest categories first.
 function FooterLinks() {
   const { links } = useLinks();
 
-  // Group by category
   const grouped = links.reduce<Record<string, typeof links>>((acc, link) => {
     if (!link.active) return acc;
-    if (!acc[link.category]) acc[link.category] = [];
-    acc[link.category].push(link);
+    (acc[link.category] ??= []).push(link);
     return acc;
   }, {});
 
-  const categories = Object.entries(grouped)
+  const groups = Object.entries(grouped)
     .filter(([, items]) => items.length > 0)
-    .sort((a, b) => {
-      const maxA = Math.max(...a[1].map((l) => l.priority));
-      const maxB = Math.max(...b[1].map((l) => l.priority));
-      return maxB - maxA;
-    });
+    .sort((a, b) => Math.max(...b[1].map((l) => l.priority)) - Math.max(...a[1].map((l) => l.priority)))
+    .slice(0, 3)
+    .map(([category, items]) => ({
+      category,
+      links: [...items]
+        .sort((x, y) => y.priority - x.priority)
+        .map((l) => ({ key: l.id, href: l.url, label: l.label, title: l.description, newTab: l.openInNewTab })),
+    }));
 
-  if (categories.length === 0) return null;
-
-  return (
-    <div className="grid md:grid-cols-3 gap-6">
-      {categories.slice(0, 3).map(([category, items]) => (
-        <div key={category} className="space-y-3">
-          <h4 className="font-semibold text-primary">{category}</h4>
-          <div className="flex flex-wrap gap-2 text-sm">
-            {items
-              .sort((a, b) => b.priority - a.priority)
-              .map((link) => (
-                <a
-                  key={link.id}
-                  href={link.url}
-                  target={link.openInNewTab ? "_blank" : "_self"}
-                  rel="noopener noreferrer"
-                  title={link.description}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-card/50 rounded-lg text-muted-foreground hover:text-primary hover:bg-card/80 transition-all duration-300 hover:scale-105 border border-border/50"
-                >
-                  <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M4.083 9h1.946c.089-1.546.383-2.97.837-4.118A6.004 6.004 0 004.083 9zM10 2a8 8 0 100 16 8 8 0 000-16zm0 2c-.076 0-.232.032-.465.262-.238.234-.497.623-.737 1.182-.389.907-.673 2.142-.766 3.556h3.936c-.093-1.414-.377-2.649-.766-3.556-.24-.559-.5-.948-.737-1.182C10.232 4.032 10.076 4 10 4zm3.971 5c-.089-1.546-.383-2.97-.837-4.118A6.004 6.004 0 0115.917 9h-1.946zm-2.003 2H8.032c.093 1.414.377 2.649.766 3.556.24.559.5.948.737 1.182.233.23.389.262.465.262.076 0 .232-.032.465-.262.238-.234.498-.623.737-1.182.389-.907.673-2.142.766-3.556zm1.166 4.118c.454-1.147.748-2.572.837-4.118h1.946a6.004 6.004 0 01-2.783 4.118zm-6.268 0C6.412 13.97 6.118 12.546 6.03 11H4.083a6.004 6.004 0 002.783 4.118z" clipRule="evenodd" />
-                  </svg>
-                  {link.label}
-                </a>
-              ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
+  return <LinkColumns groups={groups} />;
 }
 
-// ─── Static footer links fallback (always shown if Firebase links empty) ─────
-// Derived from DEFAULT_LINKS (single source of truth — see useLinks.ts) so the
-// footer can never drift from the verified link list.
-const STATIC_FOOTER_LINKS = Object.entries(
-  DEFAULT_LINKS.filter((l) => l.active).reduce<Record<string, { href: string; label: string }[]>>(
-    (acc, l) => {
-      (acc[l.category] ??= []).push({ href: l.url, label: l.label });
-      return acc;
-    },
-    {},
-  ),
+// Static fallback derived from DEFAULT_LINKS (single source of truth — see
+// useLinks.ts) so the footer can never drift from the verified link list.
+const STATIC_FOOTER_GROUPS: FooterGroup[] = Object.entries(
+  DEFAULT_LINKS.filter((l) => l.active).reduce<Record<string, FooterLink[]>>((acc, l) => {
+    (acc[l.category] ??= []).push({ key: l.url, href: l.url, label: l.label, newTab: true });
+    return acc;
+  }, {}),
 ).map(([category, links]) => ({ category, links }));
-
-function StaticFooterLinks() {
-  return (
-    <div className="grid md:grid-cols-3 gap-6">
-      {STATIC_FOOTER_LINKS.map(({ category, links }) => (
-        <div key={category} className="space-y-3">
-          <h4 className="font-semibold text-primary">{category}</h4>
-          <div className="flex flex-wrap gap-2 text-sm">
-            {links.map(({ href, label }) => (
-              <a
-                key={href}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 bg-card/50 rounded-lg text-muted-foreground hover:text-primary hover:bg-card/80 transition-all duration-300 hover:scale-105 border border-border/50"
-              >
-                <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M4.083 9h1.946c.089-1.546.383-2.97.837-4.118A6.004 6.004 0 004.083 9zM10 2a8 8 0 100 16 8 8 0 000-16zm0 2c-.076 0-.232.032-.465.262-.238.234-.497.623-.737 1.182-.389.907-.673 2.142-.766 3.556h3.936c-.093-1.414-.377-2.649-.766-3.556-.24-.559-.5-.948-.737-1.182C10.232 4.032 10.076 4 10 4zm3.971 5c-.089-1.546-.383-2.97-.837-4.118A6.004 6.004 0 0115.917 9h-1.946zm-2.003 2H8.032c.093 1.414.377 2.649.766 3.556.24.559.5.948.737 1.182.233.23.389.262.465.262.076 0 .232-.032.465-.262.238-.234.498-.623.737-1.182.389-.907.673-2.142.766-3.556zm1.166 4.118c.454-1.147.748-2.572.837-4.118h1.946a6.004 6.004 0 01-2.783 4.118zm-6.268 0C6.412 13.97 6.118 12.546 6.03 11H4.083a6.004 6.004 0 002.783 4.118z" clipRule="evenodd" />
-                </svg>
-                {label}
-              </a>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 const Index = () => {
@@ -231,10 +203,10 @@ const Index = () => {
 
       {/* ── Footer ── */}
       <footer
-        id="contact"
-        className="py-20 px-6 bg-gradient-to-br from-card/30 via-card/50 to-card/30 backdrop-blur-sm border-t border-border/50"
+        id={settings.features.showContactForm ? undefined : "contact"}
+        className="px-6 pt-20 pb-10 bg-card/30 border-t border-border/50"
       >
-        <div className="max-w-6xl mx-auto space-y-12">
+        <div className="max-w-6xl mx-auto space-y-14">
 
           {/* Main contact section — shown only when contact form is disabled */}
           {!settings.features.showContactForm && (
@@ -294,30 +266,18 @@ const Index = () => {
             </div>
           )}
 
-          {/* Featured Work Links */}
-          <div className="grid gap-6">
-            <div className="text-center">
-              <h3 className="text-2xl font-bold mb-2">Featured Work & Collaborations</h3>
-              <p className="text-muted-foreground mb-6">
-                Explore some of my recent projects and professional collaborations
-              </p>
-            </div>
-            {hasFirebaseLinks ? <FooterLinks /> : <StaticFooterLinks />}
-          </div>
+          {hasFirebaseLinks ? <FooterLinks /> : <LinkColumns groups={STATIC_FOOTER_GROUPS} />}
 
-          {/* Signature & copyright */}
-          <div className="pt-8 border-t border-border/50 space-y-4">
-            <div className="flex justify-center">
-              <Signature size="lg" className="text-primary" />
-            </div>
-            <div className="text-center space-y-2">
+          <div className="flex flex-col items-center gap-4 border-t border-border/50 pt-8 md:flex-row md:justify-between">
+            <div className="flex items-center gap-4">
+              <Signature size="md" className="text-primary" />
               <p className="text-sm text-muted-foreground">
-                &copy; {new Date().getFullYear()} {settings.personalInfo.name}. Crafted with passion using modern web technologies.
-              </p>
-              <p className="text-xs text-muted-foreground/60">
-                Built with React, TypeScript & Tailwind CSS
+                &copy; {new Date().getFullYear()} {settings.personalInfo.name}
               </p>
             </div>
+            <p className="text-xs text-muted-foreground/70">
+              Built with React, TypeScript &amp; Tailwind CSS
+            </p>
           </div>
         </div>
       </footer>

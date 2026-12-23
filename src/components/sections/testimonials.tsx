@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useTestimonials } from "@/hooks/useTestimonials";
 import { ChevronLeft, ChevronRight, Quote, CheckCircle, Star, Loader2 } from "lucide-react";
+import { SectionHeader } from "@/components/ui/section-header";
 
 const SOURCE_LABELS: Record<string, string> = {
   linkedin: "LinkedIn",
@@ -66,17 +67,12 @@ export function Testimonials() {
       <div className="max-w-5xl mx-auto space-y-12">
 
         {/* Header */}
-        <div className="text-center space-y-4">
-          <Badge className="bg-primary/10 text-primary border-primary/20 text-sm px-4 py-1.5">
-            Client Testimonials
-          </Badge>
-          <h2 className="text-4xl md:text-5xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-            What Clients Say
-          </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Real feedback from clients and collaborators I've worked with over the years.
-          </p>
-        </div>
+        <SectionHeader
+          eyebrow="Testimonials"
+          title="What Clients"
+          accent="Say"
+          description="Feedback from clients and collaborators I've worked with."
+        />
 
         {/* Main Featured Testimonial */}
         <div className="relative">

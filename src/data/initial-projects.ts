@@ -604,7 +604,7 @@ export const initialProjects: ProjectInput[] = [
     ],
     tags: ["education", "networking", "security", "training", "simulator", "rtl", "arabic"],
     image: "",
-    logo: "/technostationery-logo.webp",
+    logo: "/it-collaborator-logo.svg",
     icon: "🌐",
     liveUrl: "",
     githubUrl: "",

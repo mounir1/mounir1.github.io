@@ -4,9 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useContactMessages, type MessageType } from "@/hooks/useContactMessages";
+import { SectionHeader } from "@/components/ui/section-header";
 import {
   Mail, Phone, MapPin, Send, CheckCircle, Loader2,
   Linkedin, Github, MessageSquare, Briefcase, Users, Lightbulb,
@@ -103,18 +103,13 @@ export function Contact() {
       <div className="max-w-6xl mx-auto">
 
         {/* Section Header */}
-        <div className="text-center space-y-4 mb-16">
-          <Badge className="bg-primary/10 text-primary border-primary/20 text-sm px-4 py-1.5">
-            Let's Connect
-          </Badge>
-          <h2 className="text-4xl md:text-5xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-            Start a Conversation
-          </h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            Have a project in mind, a role to fill, or just want to say hello?
-            I read every message and respond within 24 hours.
-          </p>
-        </div>
+        <SectionHeader
+          className="mb-16"
+          eyebrow="Contact"
+          title="Let's"
+          accent="Work Together"
+          description="Have a project in mind or a role to fill? I read every message and reply within 24 hours."
+        />
 
         <div className="grid lg:grid-cols-5 gap-12 items-start">
 

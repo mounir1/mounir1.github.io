@@ -5,6 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useUpcoming } from "@/hooks/useUpcoming";
 import { Github, Clock, Rocket, Lightbulb, Code2, ExternalLink } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { SectionHeader } from "@/components/ui/section-header";
 
 // ─── Status Config ────────────────────────────────────────────────────────────
 const STATUS_CONFIG = {
@@ -228,16 +229,13 @@ export function Upcoming() {
       <div className="max-w-6xl mx-auto space-y-12">
 
         {/* Header */}
-        <div ref={headerRef} className="reveal text-center space-y-4">
-          <Badge className="bg-primary/10 text-primary border-primary/20 text-sm px-4 py-1.5">
-            What's Next
-          </Badge>
-          <h2 className="text-4xl md:text-5xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-            Upcoming Projects
-          </h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            A transparent look at what I'm currently building, planning, and exploring next.
-          </p>
+        <div ref={headerRef} className="reveal space-y-6">
+          <SectionHeader
+            eyebrow="Roadmap"
+            title="What I'm"
+            accent="Building Next"
+            description="Work in progress, planned releases and ideas under evaluation."
+          />
 
           {/* Status summary pills */}
           {!loading && (

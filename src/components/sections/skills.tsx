@@ -4,6 +4,7 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Code, Server, Cloud, Database, Globe, Cpu, Layers, Wrench, Smartphone, Brain, BookOpen, Hotel, Package, ShoppingCart, Store, ClipboardList } from "lucide-react";
 import { useSkills } from "@/hooks/useSkills";
+import { SectionHeader } from "@/components/ui/section-header";
 
 const CATEGORY_ICONS: Record<string, React.ElementType> = {
   "Frontend Development": Code,
@@ -96,17 +97,12 @@ export const Skills = () => {
     <section id="skills" className="py-24 px-6">
       <div className="max-w-6xl mx-auto space-y-20">
         {/* Header */}
-        <div className="text-center mb-4">
-          <Badge className="bg-primary/10 text-primary border-primary/20 text-sm px-4 py-1.5 mb-4">
-            Skills &amp; Tools
-          </Badge>
-          <h2 className="text-4xl md:text-5xl font-bold mb-6">
-            Technical <span className="text-primary">Expertise</span>
-          </h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            A comprehensive toolkit built through years of hands-on experience and continuous learning
-          </p>
-        </div>
+        <SectionHeader
+          eyebrow="Skills & Tools"
+          title="Technical"
+          accent="Expertise"
+          description="The stack I use in production every week — from Ext JS and React front-ends to Magento, Go and Cloudflare Workers back-ends."
+        />
 
         {/* Loading */}
         {loading && <SkillsSkeleton />}

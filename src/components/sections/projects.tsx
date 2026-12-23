@@ -2,7 +2,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ExternalLink, Github, Star, Search, Filter, X } from "lucide-react";
+import { SectionHeader } from "@/components/ui/section-header";
+import { ExternalLink, Github, Search, Filter, X } from "lucide-react";
 import { useProjects, PROJECT_CATEGORIES } from "@/hooks/useProjects";
 import { useState, useMemo } from "react";
 
@@ -23,6 +24,16 @@ function useCategoryFilters(projects: { category: string }[]): string[] {
     return ["All", ...used];
   }, [projects]);
 }
+
+/** Larger cards are reserved for the strongest work; the rest go to the compact list. */
+const FEATURED_LIMIT = 6;
+
+const STATUS_LABELS: Record<string, string> = {
+  "in-development": "In development",
+  "in-progress": "In progress",
+  maintenance: "Maintenance",
+  archived: "Archived",
+};
 
 function ProjectSkeleton() {
   return (
@@ -89,40 +100,40 @@ export const Projects = () => {
     });
   }, [others, activeCategory, search]);
 
-  const visibleOthers = showAll ? filteredOthers : filteredOthers.slice(0, 4);
   const hasFilters = search !== "" || activeCategory !== "All";
+  const shownFeatured = hasFilters ? filteredFeatured : filteredFeatured.slice(0, FEATURED_LIMIT);
+  const restOthers = hasFilters ? filteredOthers : [...filteredFeatured.slice(FEATURED_LIMIT), ...filteredOthers];
+  const visibleOthers = showAll ? restOthers : restOthers.slice(0, 4);
   const totalVisible = filteredFeatured.length + filteredOthers.length;
 
   return (
-    <section id="projects" className="py-20 px-6 bg-gradient-to-br from-background via-card/20 to-background">
+    <section id="projects" className="py-24 px-6 bg-gradient-to-b from-background via-card/20 to-background">
       <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <Badge className="bg-primary/10 text-primary border-primary/20 text-sm px-4 py-1.5 mb-4">
-            Portfolio
-          </Badge>
-          <h2 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-primary bg-clip-text text-transparent">
-            Featured Projects
-          </h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            Showcasing innovative solutions that drive business growth and deliver exceptional user experiences
-          </p>
-        </div>
+        <SectionHeader
+          className="mb-12"
+          eyebrow="Portfolio"
+          title="Selected"
+          accent="Projects"
+          description="Production systems for hospitality, retail and enterprise clients, plus the open-source and side projects behind them."
+        />
 
         {/* Search + Filter Bar */}
         <div className="mb-10 space-y-4">
           {/* Search */}
           <div className="relative max-w-md mx-auto">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
             <input
               type="text"
               placeholder="Search projects, technologies…"
+              aria-label="Search projects"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full pl-10 pr-10 py-3 rounded-xl border border-border/50 bg-card/50 backdrop-blur-sm text-sm outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all"
             />
             {search && (
               <button
+                type="button"
+                aria-label="Clear search"
                 onClick={() => setSearch("")}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
               >
@@ -185,12 +196,12 @@ export const Projects = () => {
         )}
 
         {/* Featured Projects */}
-        {!loading && filteredFeatured.length > 0 && (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
-            {filteredFeatured.map((project) => (
+        {!loading && shownFeatured.length > 0 && (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
+            {shownFeatured.map((project) => (
               <Card
                 key={project.id}
-                className="group overflow-hidden border-0 shadow-medium hover:shadow-large transition-all duration-500 hover:scale-[1.02] bg-card/50 backdrop-blur-sm"
+                className="group flex h-full flex-col overflow-hidden border border-border/50 bg-card/50 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-large"
               >
                 {/* Image */}
                 <div className="relative overflow-hidden">
@@ -202,9 +213,9 @@ export const Projects = () => {
                       loading="lazy"
                     />
                   ) : (
-                    <div className="w-full h-48 bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center p-8">
+                    <div className="w-full h-48 bg-gradient-to-br from-primary/15 via-card to-card flex items-center justify-center p-8">
                       {project.logo ? (
-                        <div className="flex h-full w-full items-center justify-center rounded-2xl border border-white/50 bg-white/90 p-5 shadow-medium">
+                        <div className="flex h-24 w-full max-w-[15rem] items-center justify-center rounded-2xl bg-white p-5 shadow-medium transition-transform duration-500 group-hover:scale-105">
                           <img
                             src={project.logo}
                             alt={`${project.title} logo`}
@@ -218,7 +229,6 @@ export const Projects = () => {
                       )}
                     </div>
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
                   {project.logo && project.image && (
                     <div className="absolute top-4 left-4 bg-white/95 backdrop-blur-sm rounded-lg p-2 shadow-medium hover:scale-110 transition-transform duration-300">
@@ -230,20 +240,11 @@ export const Projects = () => {
                     </div>
                   )}
 
-                  <div className="absolute top-4 right-4 flex flex-col gap-1 items-end">
-                    <Badge className="bg-primary/90 text-primary-foreground shadow-glow">
-                      <Star className="w-3 h-3 mr-1" />
-                      Featured
+                  {project.status && STATUS_LABELS[project.status] && (
+                    <Badge variant="outline" className="absolute top-4 right-4 bg-background/90 text-xs backdrop-blur-sm">
+                      {STATUS_LABELS[project.status]}
                     </Badge>
-                    {project.status && project.status !== "completed" && (
-                      <Badge
-                        variant="outline"
-                        className="bg-background/80 text-xs capitalize"
-                      >
-                        {project.status}
-                      </Badge>
-                    )}
-                  </div>
+                  )}
                 </div>
 
                 <CardHeader className="pb-3">
@@ -255,12 +256,12 @@ export const Projects = () => {
                   <Badge variant="outline" className="w-fit text-xs">
                     {project.category}
                   </Badge>
-                  <CardDescription className="text-muted-foreground leading-relaxed mt-1">
+                  <CardDescription className="text-muted-foreground leading-relaxed mt-1 line-clamp-4" title={project.description}>
                     {project.description}
                   </CardDescription>
                 </CardHeader>
 
-                <CardContent className="space-y-4">
+                <CardContent className="flex flex-1 flex-col gap-4">
                   {project.technologies && project.technologies.length > 0 && (
                     <div className="flex flex-wrap gap-2">
                       {project.technologies.slice(0, 4).map((tech) => (
@@ -278,14 +279,14 @@ export const Projects = () => {
 
                   {project.achievements && project.achievements.length > 0 && (
                     <div className="py-3 border-t border-border/50">
-                      <div className="text-xs text-muted-foreground mb-1">Key Achievement</div>
-                      <div className="text-sm font-medium text-primary leading-snug">
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-primary mb-1.5">Highlight</div>
+                      <div className="text-sm text-foreground/85 leading-snug">
                         {project.achievements[0]}
                       </div>
                     </div>
                   )}
 
-                  <div className="flex gap-3 pt-1">
+                  <div className="mt-auto flex gap-3 pt-1">
                     {project.liveUrl && (
                       <Button size="sm" className="flex-1 shadow-glow hover:shadow-large transition-all duration-300" asChild>
                         <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
@@ -317,18 +318,17 @@ export const Projects = () => {
         )}
 
         {/* Other Projects */}
-        {!loading && filteredOthers.length > 0 && (
+        {!loading && restOthers.length > 0 && (
           <div className="space-y-8">
             <div className="text-center">
-              <h3 className="text-2xl font-bold mb-2">More Projects</h3>
-              <p className="text-muted-foreground">Additional projects showcasing diverse technical skills</p>
+              <h3 className="text-2xl font-semibold tracking-tight">More Projects</h3>
             </div>
 
             <div className="grid md:grid-cols-2 gap-6">
               {visibleOthers.map((project) => (
                 <Card
                   key={project.id}
-                  className="group border-0 shadow-medium hover:shadow-large transition-all duration-300 hover:scale-[1.01] bg-card/30 backdrop-blur-sm"
+                  className="group overflow-hidden border border-border/50 bg-card/30 shadow-soft transition-colors duration-300 hover:border-primary/30"
                 >
                   <div className="flex">
                     <div className="w-28 h-28 flex-shrink-0">
@@ -423,7 +423,7 @@ export const Projects = () => {
             </div>
 
             {/* Show more / less */}
-            {filteredOthers.length > 4 && (
+            {restOthers.length > 4 && (
               <div className="text-center">
                 <Button
                   variant="outline"
@@ -432,20 +432,12 @@ export const Projects = () => {
                 >
                   {showAll
                     ? "Show Less"
-                    : `Show ${filteredOthers.length - 4} More Projects`}
+                    : `Show ${restOthers.length - 4} More Projects`}
                 </Button>
               </div>
             )}
           </div>
         )}
-
-        <div className="text-center mt-16 pt-8 border-t border-border/20">
-          <p className="text-sm text-muted-foreground">
-            {projects.length > 0
-              ? `${projects.length} projects · All built with modern technologies and best practices`
-              : "All projects are built with modern technologies and best practices"}
-          </p>
-        </div>
       </div>
     </section>
   );

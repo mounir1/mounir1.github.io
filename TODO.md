@@ -2,12 +2,22 @@
 
 **Project:** Personal portfolio SPA — React 18 + TypeScript + Vite + Firebase (Auth/Firestore admin), deployed to GitHub Pages via Actions
 **Status:** 🟢 Live and healthy; dependency security has regressed
-**Last updated:** 2026-12-08 (Claude Code review)
+**Last updated:** 2026-12-23 (Claude Code design polish)
 **Progress:** 1/21 done
 
 Long-form history and rationale stay in `ROADMAP.md`; this file is the actionable list that seeds into QuickKeep.
 
 ## Tasks
+
+### Design polish 2026-12-23
+- [x] **Unified section headers** — shared `ui/section-header.tsx` (eyebrow + title + gradient accent) on Experience, Skills, Projects, Roadmap, Testimonials, Contact; fixes the gradient text cropping the descenders of "Upcoming Projects".
+- [x] **Hero** — aligned to the 6xl grid shared with the nav and sections, compact availability badge (note hidden on mobile, contrast fixed in dark), emoji badges replaced with icons, floating emoji tech chips and hover-scale gimmicks removed.
+- [x] **Experience** — company logos instead of emojis, cleaner cards, removed the duplicate stats strip, decorative signatures and filler copy.
+- [x] **Projects** — at most 6 large cards (the rest go to "More Projects"); dropped the "Featured" badge every card had; status badge only for in-development/in-progress/maintenance/archived; buttons pinned to the card bottom; descriptions clamped to 4 lines; search icon was painted under the input.
+- [x] **Footer** — plain link columns instead of pill buttons, one copyright row; removed the duplicate `id="contact"` (it is only set when the contact form is off).
+- [ ] **Replace the hero photo** (Priority: High) (Agent: owner) — the current `profile.webp` is a webcam frame with a raised hand; a head-and-shoulders shot on a plain background would lift the whole page. Keep a lossless master in `asset-sources/profile-source.png` and run `npm run assets:images`.
+- [ ] **Trim featured flags in Firestore** (Priority: Medium) (Agent: owner) — most live projects are `featured: true`; the UI now caps at 6 but the admin order decides which 6. Also sync the seed so IT Collaborator uses its own logo instead of the Techno Stationery one.
+- [ ] **Hero bio copy** (Priority: Low) (Agent: owner) — "Transforming complex business challenges into elegant digital solutions…" is generic; a concrete line (hotel ERP, Magento, integrations) reads stronger. Edit in Admin → Settings.
 
 ### Review 2026-12-08
 - [x] **Health gate re-run** — 2026-12-08 on `main` @ `391fa6bf` (clean tree): `type-check` clean, `lint` 0 errors / 20 warnings, `vitest` **191/191** (22 files), live site HTTP 200.

@@ -1,240 +1,160 @@
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Calendar, MapPin, TrendingUp, Users, Award, Code } from "lucide-react";
-import { Signature } from "@/components/ui/signature";
-import { useExperience } from "@/hooks/useExperience";
-import { useSettings } from "@/hooks/useSettings";
+import { SectionHeader } from "@/components/ui/section-header";
+import { Calendar, MapPin } from "lucide-react";
+import { useExperience, type Experience as ExperienceEntry } from "@/hooks/useExperience";
+
+const formatMonth = (value?: string) =>
+  value ? new Date(value).toLocaleDateString("en-US", { year: "numeric", month: "short" }) : "";
+
+function CompanyMark({ experience }: { experience: ExperienceEntry }) {
+  if (experience.companyLogo) {
+    return (
+      <div className="flex h-14 w-20 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-white p-2 shadow-soft">
+        <img
+          src={experience.companyLogo}
+          alt={`${experience.company} logo`}
+          className="max-h-full max-w-full object-contain"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    );
+  }
+  return (
+    <div className="flex h-14 w-20 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-lg font-bold text-primary">
+      {experience.company.charAt(0)}
+    </div>
+  );
+}
 
 function ExperienceSkeleton() {
   return (
-    <Card className="border-0 shadow-medium bg-card/50 overflow-hidden">
-      <div className="flex">
-        <div className="flex flex-col items-center mr-6 ml-6 mt-6">
-          <Skeleton className="w-4 h-4 rounded-full" />
-          <Skeleton className="w-0.5 h-32 mt-2" />
-        </div>
-        <div className="flex-1 py-6 pr-6 space-y-4">
-          <Skeleton className="h-7 w-2/3" />
-          <div className="flex gap-4">
-            <Skeleton className="h-4 w-32" />
-            <Skeleton className="h-4 w-24" />
-            <Skeleton className="h-4 w-28" />
-          </div>
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="h-4 w-5/6" />
-          <div className="flex gap-2">
-            <Skeleton className="h-6 w-20 rounded-full" />
-            <Skeleton className="h-6 w-24 rounded-full" />
-            <Skeleton className="h-6 w-16 rounded-full" />
-          </div>
-        </div>
+    <div className="flex gap-5 rounded-2xl border border-border/50 bg-card/40 p-6">
+      <Skeleton className="h-14 w-20 rounded-xl" />
+      <div className="flex-1 space-y-4">
+        <Skeleton className="h-6 w-2/3" />
+        <Skeleton className="h-4 w-1/3" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-5/6" />
       </div>
-    </Card>
+    </div>
   );
 }
 
 export const Experience = () => {
   const { experiences, loading } = useExperience();
-  const { settings } = useSettings();
-  const { heroStats } = settings;
 
   return (
-    <section id="experience" className="py-20 px-6 bg-gradient-to-br from-card/20 via-background to-card/20">
-      <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-16">
-          <Badge className="bg-primary/10 text-primary border-primary/20 text-sm px-4 py-1.5 mb-4">
-            Career Journey
-          </Badge>
-          <h2 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-primary bg-clip-text text-transparent">
-            Professional Experience
-          </h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            A journey of continuous learning, innovation, and delivering exceptional results across diverse projects and technologies
-          </p>
-          <div className="flex justify-center mt-6">
-            <Signature size="sm" className="opacity-30" />
-          </div>
-        </div>
+    <section id="experience" className="px-6 py-24">
+      <div className="mx-auto max-w-6xl">
+        <SectionHeader
+          className="mb-16"
+          eyebrow="Career"
+          title="Professional"
+          accent="Experience"
+          description="Ten years shipping hotel ERP, e-commerce and integration platforms — most of them still running in production today."
+        />
 
-        {/* Loading Skeletons */}
         {loading && (
-          <div className="space-y-8">
+          <div className="space-y-6">
             {[...Array(3)].map((_, i) => <ExperienceSkeleton key={i} />)}
           </div>
         )}
 
-        {/* Empty State */}
         {!loading && experiences.length === 0 && (
-          <div className="text-center py-16 text-muted-foreground">
-            <div className="text-5xl mb-4">📋</div>
-            <p className="text-lg font-medium">No experience entries yet</p>
-            <p className="text-sm mt-1">Add your experience via the Admin panel</p>
-          </div>
+          <p className="py-16 text-center text-muted-foreground">No experience entries yet.</p>
         )}
 
-        {/* Experience List */}
         {!loading && experiences.length > 0 && (
-          <div className="space-y-8">
-            {experiences.map((experience, index) => (
-              <Card
+          <ol className="space-y-6">
+            {experiences.map((experience) => (
+              <li
                 key={experience.id}
-                className="group border-0 shadow-medium hover:shadow-large transition-all duration-500 bg-card/50 backdrop-blur-sm overflow-hidden"
+                className="group relative rounded-2xl border border-border/50 bg-card/40 p-6 transition-colors duration-300 hover:border-primary/30 md:p-8"
               >
-                <div className="flex">
-                  {/* Timeline indicator */}
-                  <div className="flex flex-col items-center mr-6 ml-6 mt-6">
-                    <div
-                      className={`w-4 h-4 rounded-full border-2 ${
-                        experience.current
-                          ? "bg-primary border-primary shadow-glow"
-                          : "bg-background border-primary/50"
-                      } transition-all duration-300 group-hover:scale-125`}
-                    />
-                    {index < experiences.length - 1 && (
-                      <div className="w-0.5 h-full bg-gradient-to-b from-primary/50 to-transparent mt-2" />
-                    )}
+                <div className="flex flex-col gap-5 md:flex-row md:gap-8">
+                  <div>
+                    <CompanyMark experience={experience} />
                   </div>
 
-                  <div className="flex-1 py-6 pr-6">
-                    <CardHeader className="pb-4">
-                      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-2">
-                        <div className="flex items-center gap-3">
-                          {experience.icon && (
-                            <span className="text-2xl">{experience.icon}</span>
-                          )}
-                          <CardTitle className="text-2xl group-hover:text-primary transition-colors duration-300">
-                            {experience.title}
-                          </CardTitle>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
+                  <div className="min-w-0 flex-1 space-y-5">
+                    <div className="space-y-2">
+                      <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
+                        <h3 className="text-xl font-semibold leading-snug text-foreground md:text-2xl">
+                          {experience.title}
+                        </h3>
+                        <div className="flex shrink-0 flex-wrap gap-2">
                           {experience.current && (
-                            <Badge className="w-fit bg-green-500/10 text-green-600 border-green-500/20 shadow-glow">
-                              <TrendingUp className="w-3 h-3 mr-1" />
+                            <Badge className="border-emerald-500/30 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/10">
                               Current
                             </Badge>
                           )}
-                          <Badge variant="outline" className="text-xs capitalize">
-                            {experience.type}
-                          </Badge>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-4 text-muted-foreground mb-3">
-                        <div className="flex items-center gap-2">
-                          <Award className="w-4 h-4 text-primary" />
-                          {experience.companyUrl ? (
-                            <a
-                              href={experience.companyUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="font-semibold text-foreground hover:text-primary transition-colors"
-                            >
-                              {experience.company}
-                            </a>
-                          ) : (
-                            <span className="font-semibold text-foreground">{experience.company}</span>
+                          {experience.type && (
+                            <Badge variant="outline" className="capitalize text-muted-foreground">
+                              {experience.type}
+                            </Badge>
                           )}
                         </div>
-                        <div className="flex items-center gap-2">
-                          <MapPin className="w-4 h-4" />
-                          <span>{experience.location}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Calendar className="w-4 h-4" />
-                          <span>
-                            {experience.startDate
-                              ? new Date(experience.startDate).toLocaleDateString("en-US", { year: "numeric", month: "short" })
-                              : ""}
-                            {" — "}
-                            {experience.current
-                              ? "Present"
-                              : experience.endDate
-                              ? new Date(experience.endDate).toLocaleDateString("en-US", { year: "numeric", month: "short" })
-                              : ""}
-                          </span>
-                        </div>
                       </div>
 
-                      <CardDescription className="text-base leading-relaxed">
-                        {experience.description}
-                      </CardDescription>
-                    </CardHeader>
+                      <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted-foreground">
+                        {experience.companyUrl ? (
+                          <a
+                            href={experience.companyUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-foreground transition-colors hover:text-primary"
+                          >
+                            {experience.company}
+                          </a>
+                        ) : (
+                          <span className="font-semibold text-foreground">{experience.company}</span>
+                        )}
+                        {experience.location && (
+                          <span className="flex items-center gap-1.5">
+                            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                            {experience.location}
+                          </span>
+                        )}
+                        <span className="flex items-center gap-1.5">
+                          <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                          {formatMonth(experience.startDate)} — {experience.current ? "Present" : formatMonth(experience.endDate)}
+                        </span>
+                      </div>
+                    </div>
 
-                    <CardContent className="space-y-6">
-                      {/* Key Achievements */}
-                      {experience.achievements && experience.achievements.length > 0 && (
-                        <div>
-                          <h4 className="font-semibold mb-3 flex items-center gap-2">
-                            <Users className="w-4 h-4 text-primary" />
-                            Key Achievements
-                          </h4>
-                          <div className="grid md:grid-cols-2 gap-2">
-                            {experience.achievements.map((achievement, i) => (
-                              <div key={i} className="flex items-start gap-2 text-sm">
-                                <div className="w-1.5 h-1.5 rounded-full bg-primary mt-2 flex-shrink-0" />
-                                <span className="text-muted-foreground">{achievement}</span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
+                    <p className="leading-relaxed text-muted-foreground">{experience.description}</p>
 
-                      {/* Technologies */}
-                      {experience.technologies && experience.technologies.length > 0 && (
-                        <div>
-                          <h4 className="font-semibold mb-3 flex items-center gap-2">
-                            <Code className="w-4 h-4 text-primary" />
-                            Technologies Used
-                          </h4>
-                          <div className="flex flex-wrap gap-2">
-                            {experience.technologies.map((tech) => (
-                              <Badge
-                                key={tech}
-                                variant="outline"
-                                className="hover:bg-primary/10 transition-colors"
-                              >
-                                {tech}
-                              </Badge>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </CardContent>
+                    {experience.achievements && experience.achievements.length > 0 && (
+                      <ul className="grid gap-x-8 gap-y-2.5 md:grid-cols-2">
+                        {experience.achievements.map((achievement, i) => (
+                          <li key={i} className="flex items-start gap-3 text-sm leading-relaxed text-foreground/80">
+                            <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                            <span>{achievement}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {experience.technologies && experience.technologies.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 border-t border-border/50 pt-5">
+                        {experience.technologies.map((tech) => (
+                          <span
+                            key={tech}
+                            className="rounded-md bg-muted/50 px-2 py-1 text-xs font-medium text-muted-foreground"
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
-              </Card>
+              </li>
             ))}
-          </div>
+          </ol>
         )}
-
-        {/* Summary Stats */}
-        <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6">
-          {[
-            { value: `${heroStats.yearsExperience}+`, label: "Years Experience" },
-            { value: `${heroStats.projectsCompleted}+`, label: "Projects Completed" },
-            { value: "20+", label: "Technologies Mastered" },
-            { value: heroStats.usersServed, label: "Users Served" },
-          ].map((stat) => (
-            <div
-              key={stat.label}
-              className="text-center p-6 rounded-2xl bg-card/30 backdrop-blur-sm border border-border/50 hover:shadow-medium transition-all duration-300"
-            >
-              <div className="text-3xl font-bold text-primary mb-2">{stat.value}</div>
-              <div className="text-sm text-muted-foreground">{stat.label}</div>
-            </div>
-          ))}
-        </div>
-
-        {/* Footer */}
-        <div className="text-center mt-16 pt-8 border-t border-border/20">
-          <div className="flex justify-center mb-4">
-            <Signature size="md" className="opacity-40" />
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Committed to delivering excellence in every project
-          </p>
-        </div>
       </div>
     </section>
   );
