@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { isFirebaseEnabled } from "@/lib/firebase-config";
 import { getDb } from "@/lib/firestore-client";
 import { sanitizeDoc } from "@/utils/firestore-write";
+import { appointmentSummary, type Appointment } from "@/lib/appointments";
+import { notifyOwner } from "@/lib/notify";
 
 export type MessageStatus = "unread" | "read" | "replied" | "archived" | "spam";
-export type MessageType = "general" | "project" | "hire" | "collaboration" | "other";
+export type MessageType = "general" | "project" | "hire" | "collaboration" | "meeting" | "other";
 
 export interface ContactMessage {
   id: string;
@@ -17,6 +19,7 @@ export interface ContactMessage {
   budget?: string;
   type: MessageType;
   status: MessageStatus;
+  appointment?: Appointment;
   metadata?: {
     userAgent?: string;
     referrer?: string;
@@ -27,9 +30,65 @@ export interface ContactMessage {
   repliedAt?: number;
 }
 
-export type ContactMessageInput = Omit<ContactMessage, "id" | "createdAt" | "status">;
+export type ContactMessageInput = Omit<ContactMessage, "id" | "createdAt" | "status" | "appointment"> & {
+  appointment?: Pick<Appointment, "start" | "durationMinutes" | "timezone" | "mode">;
+};
 
 export const CONTACT_COLLECTION = "contact_messages";
+
+const isPermissionDenied = (err: unknown) =>
+  typeof err === "object" && err !== null && (err as { code?: string }).code === "permission-denied";
+
+/**
+ * Public submit, usable without subscribing to the (owner-only) inbox.
+ *
+ * Meeting requests carry an `appointment` map and `type: "meeting"`. Until the
+ * matching firestore.rules are deployed the server rejects that shape, so on
+ * permission-denied the request is re-sent in the legacy shape (type "other",
+ * the slot written into the message) instead of being lost.
+ */
+export async function submitContactMessage(data: ContactMessageInput): Promise<string | undefined> {
+  if (!isFirebaseEnabled) return undefined;
+  const [{ addDoc, collection }, db] = await Promise.all([import("firebase/firestore"), getDb()]);
+  const col = collection(db, CONTACT_COLLECTION);
+  const base = { status: "unread" as const, createdAt: Date.now() };
+
+  let id: string;
+  try {
+    const appointment = data.appointment ? { ...data.appointment, status: "requested" as const } : undefined;
+    id = (await addDoc(col, sanitizeDoc({ ...data, appointment, ...base }))).id;
+  } catch (err) {
+    if (!data.appointment || !isPermissionDenied(err)) throw err;
+    const { appointment, ...rest } = data;
+    id = (
+      await addDoc(
+        col,
+        sanitizeDoc({
+          ...rest,
+          type: "other",
+          message: `[Call request] ${appointmentSummary(appointment)}\n\n${rest.message}`.slice(0, 5000),
+          ...base,
+        }),
+      )
+    ).id;
+  }
+
+  void notifyOwner({
+    kind: data.appointment ? "appointment" : "message",
+    id,
+    name: data.name,
+    email: data.email,
+    company: data.company,
+    phone: data.phone,
+    subject: data.subject,
+    type: data.type,
+    message: data.message,
+    budget: data.budget,
+    appointment: data.appointment,
+    page: data.metadata?.page,
+  });
+  return id;
+}
 
 export function useContactMessages() {
   const [messages, setMessages] = useState<ContactMessage[]>([]);
@@ -68,17 +127,18 @@ export function useContactMessages() {
     };
   }, []);
 
-  const submitMessage = async (data: ContactMessageInput) => {
+  const submitMessage = submitContactMessage;
+
+  const updateAppointment = async (id: string, current: Appointment, patch: Partial<Appointment>) => {
     if (!isFirebaseEnabled) return;
-    const [{ addDoc, collection }, db] = await Promise.all([
+    const [{ updateDoc, doc: docRef }, db] = await Promise.all([
       import("firebase/firestore"),
       getDb(),
     ]);
-    await addDoc(collection(db, CONTACT_COLLECTION), sanitizeDoc({
-      ...data,
-      status: "unread",
-      createdAt: Date.now(),
-    }));
+    return updateDoc(
+      docRef(db, CONTACT_COLLECTION, id),
+      sanitizeDoc({ appointment: { ...current, ...patch, updatedAt: Date.now() } }),
+    );
   };
 
   const markRead = async (id: string) => {
@@ -119,5 +179,20 @@ export function useContactMessages() {
 
   const unreadCount = messages.filter((m) => m.status === "unread").length;
 
-  return { messages, loading, submitMessage, markRead, markReplied, markStatus, deleteMessage, unreadCount };
+  const pendingAppointments = messages.filter(
+    (m) => m.appointment && m.appointment.status === "requested" && m.status !== "spam" && m.status !== "archived",
+  ).length;
+
+  return {
+    messages,
+    loading,
+    submitMessage,
+    updateAppointment,
+    markRead,
+    markReplied,
+    markStatus,
+    deleteMessage,
+    unreadCount,
+    pendingAppointments,
+  };
 }

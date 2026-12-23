@@ -33,6 +33,24 @@ service cloud.firestore {
       );
     }
 
+    // Optional "book a call" slot. Visitors can only request; confirming,
+    // declining and meeting links are owner updates.
+    function isValidAppointment(data) {
+      return !("appointment" in data) || (
+        data.type == "meeting" &&
+        data.appointment is map &&
+        data.appointment.keys().hasAll(["start", "durationMinutes", "timezone", "mode", "status"]) &&
+        data.appointment.keys().hasOnly(["start", "durationMinutes", "timezone", "mode", "status"]) &&
+        data.appointment.start is int &&
+        data.appointment.start > request.time.toMillis() &&
+        data.appointment.start < request.time.toMillis() + 60 * 86400000 &&
+        data.appointment.durationMinutes in [15, 30, 45, 60] &&
+        data.appointment.timezone is string && data.appointment.timezone.size() <= 64 &&
+        data.appointment.mode in ["video", "phone"] &&
+        data.appointment.status == "requested"
+      );
+    }
+
     function isValidContactMessage() {
       let data = request.resource.data;
       return data.keys().hasAll([
@@ -40,20 +58,21 @@ service cloud.firestore {
         ]) &&
         data.keys().hasOnly([
           "name", "email", "subject", "message", "phone", "company", "budget",
-          "type", "status", "metadata", "createdAt"
+          "type", "status", "metadata", "createdAt", "appointment"
         ]) &&
         data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
         data.email is string && data.email.size() <= 200 &&
         data.email.matches("^[^@ ]+@[^@ ]+[.][^@ ]+$") &&
         data.subject is string && data.subject.size() > 0 && data.subject.size() <= 200 &&
         data.message is string && data.message.size() > 0 && data.message.size() <= 5000 &&
-        data.type in ["general", "project", "hire", "collaboration", "other"] &&
+        data.type in ["general", "project", "hire", "collaboration", "meeting", "other"] &&
         data.status == "unread" &&
         data.createdAt is int &&
         isValidString(data, "phone", 40) &&
         isValidString(data, "company", 120) &&
         isValidString(data, "budget", 80) &&
-        isValidContactMetadata(data);
+        isValidContactMetadata(data) &&
+        isValidAppointment(data);
     }
 
     // ─── PUBLIC READ collections (portfolio content) ────────────────────────

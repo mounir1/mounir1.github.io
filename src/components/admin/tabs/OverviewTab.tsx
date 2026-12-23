@@ -17,7 +17,7 @@ interface OverviewTabProps {
 
 export function OverviewTab({ onNavigate }: OverviewTabProps) {
   const { projects }                     = useProjects(true); // admin: include hidden projects in dashboard counts
-  const { messages, unreadCount }        = useContactMessages();
+  const { messages, unreadCount, pendingAppointments } = useContactMessages();
   const { testimonials, featured: featuredTestimonials } = useTestimonials(true);
 
   const stats = useMemo(() => ({

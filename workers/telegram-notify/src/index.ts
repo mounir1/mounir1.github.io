@@ -1,0 +1,223 @@
+/**
+ * Telegram notifier for the portfolio contact form.
+ *
+ *   POST /notify    — the site posts a summary after a message / call request is
+ *                     stored in Firestore; this forwards it to the owner's chat.
+ *   POST /telegram  — Telegram webhook for the bot's own commands (/start, /id,
+ *                     /help, /status). Guarded by the webhook secret header.
+ *   GET  /          — health check.
+ *
+ * The bot token never reaches the browser. /notify is public by nature (a
+ * static site calls it), so it is limited by origin, size, shape and per-IP
+ * rate. Worst case is a few junk pings, never a data leak.
+ */
+
+export interface Env {
+  TELEGRAM_BOT_TOKEN: string;
+  TELEGRAM_CHAT_ID: string;
+  TELEGRAM_WEBHOOK_SECRET?: string;
+  ALLOWED_ORIGINS?: string;
+  ADMIN_URL?: string;
+  LIMITER?: { limit(opts: { key: string }): Promise<{ success: boolean }> };
+}
+
+export interface NotifyPayload {
+  kind: "message" | "appointment";
+  id?: string;
+  name: string;
+  email: string;
+  company?: string;
+  phone?: string;
+  subject: string;
+  type: string;
+  message: string;
+  budget?: string;
+  appointmentText?: string;
+  page?: string;
+}
+
+const MAX_BODY = 8_000;
+const TYPE_LABELS: Record<string, string> = {
+  general: "General",
+  project: "Project inquiry",
+  hire: "Hiring",
+  collaboration: "Collaboration",
+  meeting: "Call request",
+  other: "Other",
+};
+
+export function escapeHtml(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+const str = (v: unknown, max: number): string | undefined =>
+  typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined;
+
+export function parsePayload(raw: unknown): NotifyPayload | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const name = str(r.name, 100);
+  const email = str(r.email, 200);
+  const message = str(r.message, 1500);
+  if (!name || !email || !message || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return null;
+  const kind = r.kind === "appointment" ? "appointment" : "message";
+  return {
+    kind,
+    id: str(r.id, 64),
+    name,
+    email,
+    company: str(r.company, 120),
+    phone: str(r.phone, 40),
+    subject: str(r.subject, 200) ?? "(no subject)",
+    type: str(r.type, 30) ?? "general",
+    message,
+    budget: str(r.budget, 80),
+    appointmentText: kind === "appointment" ? str(r.appointmentText, 300) : undefined,
+    page: str(r.page, 200),
+  };
+}
+
+export function formatNotification(p: NotifyPayload): string {
+  const lines: string[] = [];
+  lines.push(p.kind === "appointment" ? "📅 <b>New call request</b>" : `✉️ <b>New message</b> · ${escapeHtml(TYPE_LABELS[p.type] ?? p.type)}`);
+  lines.push("");
+  if (p.appointmentText) lines.push(`🕒 <b>${escapeHtml(p.appointmentText)}</b>`, "");
+  lines.push(`👤 ${escapeHtml(p.name)}${p.company ? ` · ${escapeHtml(p.company)}` : ""}`);
+  lines.push(`📧 ${escapeHtml(p.email)}`);
+  if (p.phone) lines.push(`📞 ${escapeHtml(p.phone)}`);
+  if (p.budget) lines.push(`💰 ${escapeHtml(p.budget)}`);
+  lines.push("", `<b>${escapeHtml(p.subject)}</b>`, escapeHtml(p.message));
+  return lines.join("\n").slice(0, 4000);
+}
+
+function allowedOrigin(req: Request, env: Env): string | null {
+  const origin = req.headers.get("Origin");
+  if (!origin) return null;
+  const list = (env.ALLOWED_ORIGINS ?? "https://mounir1.github.io").split(",").map((s) => s.trim());
+  return list.includes(origin) ? origin : null;
+}
+
+function cors(origin: string | null): Record<string, string> {
+  return origin
+    ? {
+        "Access-Control-Allow-Origin": origin,
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type",
+        "Access-Control-Max-Age": "86400",
+        Vary: "Origin",
+      }
+    : {};
+}
+
+// Best-effort fallback when the rate-limit binding is absent (wrangler dev, tests).
+const memoryHits = new Map<string, number[]>();
+async function allow(ip: string, env: Env, now = Date.now()): Promise<boolean> {
+  if (env.LIMITER) return (await env.LIMITER.limit({ key: ip })).success;
+  const recent = (memoryHits.get(ip) ?? []).filter((t) => now - t < 60_000);
+  if (recent.length >= 5) return false;
+  recent.push(now);
+  memoryHits.set(ip, recent);
+  return true;
+}
+
+export async function sendTelegram(
+  env: Env,
+  chatId: string | number,
+  text: string,
+  buttons?: { text: string; url: string }[],
+  fetcher: typeof fetch = fetch,
+): Promise<boolean> {
+  const res = await fetcher(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      chat_id: chatId,
+      text,
+      parse_mode: "HTML",
+      disable_web_page_preview: true,
+      ...(buttons?.length ? { reply_markup: { inline_keyboard: [buttons] } } : {}),
+    }),
+  });
+  return res.ok;
+}
+
+async function handleNotify(req: Request, env: Env, fetcher: typeof fetch): Promise<Response> {
+  const origin = allowedOrigin(req, env);
+  const headers = cors(origin);
+  if (!origin) return new Response("forbidden origin", { status: 403 });
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return new Response("not configured", { status: 503, headers });
+
+  const ip = req.headers.get("CF-Connecting-IP") ?? "unknown";
+  if (!(await allow(ip, env))) return new Response("slow down", { status: 429, headers });
+
+  const text = await req.text();
+  if (text.length > MAX_BODY) return new Response("too large", { status: 413, headers });
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return new Response("bad json", { status: 400, headers });
+  }
+  const payload = parsePayload(raw);
+  if (!payload) return new Response("invalid payload", { status: 400, headers });
+
+  const admin = env.ADMIN_URL ?? "https://mounir1.github.io/admin";
+  const ok = await sendTelegram(env, env.TELEGRAM_CHAT_ID, formatNotification(payload), [{ text: "Open inbox", url: admin }], fetcher);
+  return new Response(null, { status: ok ? 204 : 502, headers });
+}
+
+interface TelegramUpdate {
+  message?: { chat: { id: number; type: string }; text?: string; from?: { first_name?: string } };
+}
+
+export function commandReply(update: TelegramUpdate, env: Env): string | null {
+  const msg = update.message;
+  if (!msg?.text || msg.chat.type !== "private") return null;
+  const cmd = msg.text.trim().split(/\s+/)[0].split("@")[0].toLowerCase();
+  const isOwner = String(msg.chat.id) === String(env.TELEGRAM_CHAT_ID);
+  switch (cmd) {
+    case "/start":
+      return isOwner
+        ? "👋 Notifications are on. You'll get a message here for every contact form message and call request."
+        : `👋 Hi${msg.from?.first_name ? ` ${escapeHtml(msg.from.first_name)}` : ""}. This bot only notifies the site owner. To get in touch, use the form at https://mounir1.github.io/#contact`;
+    case "/id":
+      return `Your chat id is <code>${msg.chat.id}</code>.`;
+    case "/status":
+      return isOwner ? "✅ Notifier is running." : null;
+    case "/help":
+      return "Commands:\n/start — what this bot does\n/id — show your chat id\n/status — check the notifier (owner only)";
+    default:
+      return null;
+  }
+}
+
+async function handleWebhook(req: Request, env: Env, fetcher: typeof fetch): Promise<Response> {
+  if (!env.TELEGRAM_WEBHOOK_SECRET || req.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.TELEGRAM_WEBHOOK_SECRET) {
+    return new Response("unauthorized", { status: 401 });
+  }
+  let update: TelegramUpdate;
+  try {
+    update = (await req.json()) as TelegramUpdate;
+  } catch {
+    return new Response("ok");
+  }
+  const reply = commandReply(update, env);
+  if (reply && update.message) await sendTelegram(env, update.message.chat.id, reply, undefined, fetcher);
+  // Always 200 so Telegram does not retry.
+  return new Response("ok");
+}
+
+export async function handle(req: Request, env: Env, fetcher: typeof fetch = fetch): Promise<Response> {
+  const { pathname } = new URL(req.url);
+  if (pathname === "/notify") {
+    if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(allowedOrigin(req, env)) });
+    if (req.method === "POST") return handleNotify(req, env, fetcher);
+  }
+  if (pathname === "/telegram" && req.method === "POST") return handleWebhook(req, env, fetcher);
+  if (pathname === "/" && req.method === "GET") return new Response("portfolio-telegram-notify: ok");
+  return new Response("not found", { status: 404 });
+}
+
+export default {
+  fetch: (req: Request, env: Env) => handle(req, env),
+};

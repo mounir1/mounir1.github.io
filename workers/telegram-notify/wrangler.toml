@@ -1,0 +1,19 @@
+name = "portfolio-telegram-notify"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Comma-separated origins allowed to call POST /notify.
+ALLOWED_ORIGINS = "https://mounir1.github.io,http://localhost:8080,http://127.0.0.1:8080"
+ADMIN_URL = "https://mounir1.github.io/admin"
+
+# Secrets (never commit them):
+#   npx wrangler secret put TELEGRAM_BOT_TOKEN       # from @BotFather
+#   npx wrangler secret put TELEGRAM_CHAT_ID         # your chat id (send /id to the bot)
+#   npx wrangler secret put TELEGRAM_WEBHOOK_SECRET  # any random string, also passed to setWebhook
+
+# Per-IP limit on /notify: 5 requests a minute.
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+simple = { limit = 5, period = 60 }

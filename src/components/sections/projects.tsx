@@ -3,8 +3,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SectionHeader } from "@/components/ui/section-header";
-import { ExternalLink, Github, Search, Filter, X } from "lucide-react";
-import { useProjects, PROJECT_CATEGORIES } from "@/hooks/useProjects";
+import { Reveal } from "@/components/ui/reveal";
+import { ExternalLink, Github, Search, Filter, X, ArrowUpRight } from "lucide-react";
+import { useProjects, PROJECT_CATEGORIES, type Project } from "@/hooks/useProjects";
+import { ProjectDetails } from "@/components/sections/project-details";
 import { useState, useMemo } from "react";
 
 /**
@@ -62,6 +64,7 @@ export const Projects = () => {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
   const [showAll, setShowAll] = useState(false);
+  const [openProject, setOpenProject] = useState<Project | null>(null);
 
   // Reset showAll when filter/search changes — adjust state during render
   // (React's recommended pattern) instead of a setState-only effect.
@@ -198,9 +201,9 @@ export const Projects = () => {
         {/* Featured Projects */}
         {!loading && shownFeatured.length > 0 && (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
-            {shownFeatured.map((project) => (
+            {shownFeatured.map((project, index) => (
+              <Reveal key={project.id} delay={(index % 3) * 90} className="h-full">
               <Card
-                key={project.id}
                 className="group flex h-full flex-col overflow-hidden border border-border/50 bg-card/50 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-large"
               >
                 {/* Image */}
@@ -249,8 +252,14 @@ export const Projects = () => {
 
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between gap-2">
-                    <CardTitle className="text-xl group-hover:text-primary transition-colors duration-300 leading-tight">
-                      {project.title}
+                    <CardTitle className="text-xl leading-tight">
+                      <button
+                        type="button"
+                        onClick={() => setOpenProject(project)}
+                        className="text-left transition-colors duration-300 hover:text-primary group-hover:text-primary focus-visible:outline-none focus-visible:underline"
+                      >
+                        {project.title}
+                      </button>
                     </CardTitle>
                   </div>
                   <Badge variant="outline" className="w-fit text-xs">
@@ -287,11 +296,15 @@ export const Projects = () => {
                   )}
 
                   <div className="mt-auto flex gap-3 pt-1">
+                    <Button size="sm" variant="outline" className="flex-1" onClick={() => setOpenProject(project)}>
+                      Details
+                      <ArrowUpRight className="w-4 h-4 ml-1.5" aria-hidden="true" />
+                    </Button>
                     {project.liveUrl && (
                       <Button size="sm" className="flex-1 shadow-glow hover:shadow-large transition-all duration-300" asChild>
                         <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
                           <ExternalLink className="w-4 h-4 mr-2" />
-                          Live
+                          Live site
                         </a>
                       </Button>
                     )}
@@ -313,6 +326,7 @@ export const Projects = () => {
                   </div>
                 </CardContent>
               </Card>
+              </Reveal>
             ))}
           </div>
         )}
@@ -359,8 +373,14 @@ export const Projects = () => {
                     </div>
                     <div className="flex-1 p-5">
                       <div className="flex items-start justify-between mb-1 gap-2">
-                        <CardTitle className="text-base group-hover:text-primary transition-colors leading-tight">
-                          {project.title}
+                        <CardTitle className="text-base leading-tight">
+                          <button
+                            type="button"
+                            onClick={() => setOpenProject(project)}
+                            className="text-left transition-colors hover:text-primary group-hover:text-primary focus-visible:outline-none focus-visible:underline"
+                          >
+                            {project.title}
+                          </button>
                         </CardTitle>
                         {project.logo && project.image && (
                           <img
@@ -390,7 +410,10 @@ export const Projects = () => {
                           )}
                         </div>
                       )}
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
+                        <Button size="sm" variant="outline" className="text-xs h-7 px-2" onClick={() => setOpenProject(project)}>
+                          Details
+                        </Button>
                         {project.liveUrl && (
                           <Button size="sm" variant="outline" className="text-xs h-7 px-2" asChild>
                             <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
@@ -439,6 +462,7 @@ export const Projects = () => {
           </div>
         )}
       </div>
+      <ProjectDetails project={openProject} onClose={() => setOpenProject(null)} />
     </section>
   );
 };

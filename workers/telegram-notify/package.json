@@ -1,0 +1,13 @@
+{
+  "name": "portfolio-telegram-notify",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "set-webhook": "node scripts/set-webhook.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

@@ -1,19 +1,34 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSettings } from "@/hooks/useSettings";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useContactMessages, type MessageType } from "@/hooks/useContactMessages";
+import { submitContactMessage, type MessageType } from "@/hooks/useContactMessages";
+import {
+  MEETING_DURATIONS,
+  MODE_LABELS,
+  OWNER_TIMEZONE,
+  bookableDates,
+  formatDateLabel,
+  formatInZone,
+  isValidAppointmentRequest,
+  slotsForDate,
+  visitorTimezone,
+  type MeetingDuration,
+  type MeetingMode,
+} from "@/lib/appointments";
+import { BOOK_CALL_EVENT, consumeBookCallRequest } from "@/lib/book-call";
 import { SectionHeader } from "@/components/ui/section-header";
 import {
   Mail, Phone, MapPin, Send, CheckCircle, Loader2,
-  Linkedin, Github, MessageSquare, Briefcase, Users, Lightbulb,
+  Linkedin, Github, MessageSquare, Briefcase, Users, Lightbulb, CalendarClock, Video,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 const MESSAGE_TYPES: { value: MessageType; label: string; icon: LucideIcon; description: string }[] = [
+  { value: "meeting",       label: "Book a Call",    icon: CalendarClock, description: "Pick a time for a 15–60 min video or phone call" },
   { value: "hire",          label: "Hire Me",        icon: Briefcase,     description: "Full-time or contract position" },
   { value: "project",       label: "Project",        icon: Lightbulb,     description: "New project collaboration" },
   { value: "collaboration", label: "Collaboration",  icon: Users,         description: "Partnership or open-source" },
@@ -38,6 +53,12 @@ interface FormState {
   message: string;
   type: MessageType;
   budget: string;
+  date: string;
+  slot: string;
+  duration: string;
+  mode: MeetingMode;
+  /** Honeypot: hidden from people, filled by naive bots. */
+  website: string;
 }
 
 const EMPTY_FORM: FormState = {
@@ -49,43 +70,91 @@ const EMPTY_FORM: FormState = {
   message: "",
   type: "general",
   budget: "",
+  date: "",
+  slot: "",
+  duration: "30",
+  mode: "video",
+  website: "",
 };
 
 export function Contact() {
-  const { submitMessage } = useContactMessages();
   const { settings } = useSettings();
   const info = settings?.personalInfo;
   const social = settings?.social;
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
+  const [sentMeeting, setSentMeeting] = useState("");
 
   function set(key: keyof FormState, value: string) {
-    setForm((p) => ({ ...p, [key]: value }));
+    setForm((p) => ({ ...p, [key]: value, ...(key === "date" ? { slot: "" } : {}) }));
   }
+
+  // Hero "Book a call" button and the shareable /#book link preselect the meeting form.
+  useEffect(() => {
+    const select = () => {
+      if (consumeBookCallRequest()) {
+        setStatus("idle");
+        setForm((p) => ({ ...p, type: "meeting" }));
+      }
+    };
+    select();
+    window.addEventListener(BOOK_CALL_EVENT, select);
+    window.addEventListener("hashchange", select);
+    return () => {
+      window.removeEventListener(BOOK_CALL_EVENT, select);
+      window.removeEventListener("hashchange", select);
+    };
+  }, []);
+
+  const isMeeting = form.type === "meeting";
+  const [tz] = useState(visitorTimezone);
+  const dates = useMemo(() => (isMeeting ? bookableDates() : []), [isMeeting]);
+  const slots = useMemo(() => (form.date ? slotsForDate(form.date) : []), [form.date]);
+  const appointment =
+    isMeeting && form.slot
+      ? {
+          start: Number(form.slot),
+          durationMinutes: Number(form.duration) as MeetingDuration,
+          timezone: tz,
+          mode: form.mode,
+        }
+      : undefined;
+  const meetingReady = !isMeeting || (appointment !== undefined && isValidAppointmentRequest(appointment));
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!form.name || !form.email || !form.message) return;
+    if (!form.name || !form.email || !form.message || !meetingReady) return;
+    if (form.website) {
+      // Bot filled the honeypot: pretend success, store nothing.
+      setStatus("sent");
+      return;
+    }
 
     setStatus("sending");
     setErrorMsg("");
 
     try {
-      await submitMessage({
+      await submitContactMessage({
         name: form.name,
         email: form.email,
         phone: form.phone || undefined,
         company: form.company || undefined,
-        subject: form.subject || `${form.type} inquiry from ${form.name}`,
+        subject:
+          form.subject ||
+          (appointment
+            ? `Call request — ${formatInZone(appointment.start, OWNER_TIMEZONE)}`
+            : `${selectedType.label} inquiry from ${form.name}`),
         message: form.message,
         type: form.type,
         budget: form.budget || undefined,
+        appointment,
         metadata: {
           referrer: document.referrer,
           page: window.location.pathname,
         },
       });
+      setSentMeeting(appointment ? formatInZone(appointment.start, tz) : "");
       setStatus("sent");
       setForm(EMPTY_FORM);
     } catch (err) {
@@ -127,7 +196,8 @@ export function Contact() {
                     key={value}
                     type="button"
                     onClick={() => set("type", value)}
-                    className={`p-3 rounded-xl border text-left transition-all duration-200 space-y-1 ${
+                    aria-pressed={form.type === value}
+                    className={`p-3 rounded-xl border text-left transition-all duration-200 space-y-1 ${value === "meeting" ? "col-span-2 " : ""}${
                       form.type === value
                         ? "bg-primary/5 border-primary/40 shadow-sm"
                         : "bg-card/50 border-border/60 hover:border-primary/30 hover:bg-card/80"
@@ -219,19 +289,22 @@ export function Contact() {
                   <CheckCircle className="h-10 w-10 text-green-600" />
                 </div>
                 <div className="space-y-2">
-                  <h3 className="text-xl font-bold">Message Sent!</h3>
-                  <p className="text-muted-foreground max-w-xs mx-auto">
-                    Thanks for reaching out. I'll get back to you within 24 hours.
+                  <h3 className="text-xl font-bold">{sentMeeting ? "Call Requested" : "Message Sent"}</h3>
+                  <p className="text-muted-foreground max-w-sm mx-auto">
+                    {sentMeeting
+                      ? `Thanks! I've received your request for ${sentMeeting}. You'll get a confirmation by email within 24 hours.`
+                      : "Thanks for reaching out. I'll get back to you within 24 hours."}
                   </p>
                 </div>
-                <Button variant="outline" onClick={() => setStatus("idle")}>
+                <Button variant="outline" onClick={() => { setStatus("idle"); setSentMeeting(""); }}>
                   Send Another Message
                 </Button>
               </div>
             ) : (
               <form
+                id="book"
                 onSubmit={handleSubmit}
-                className="space-y-5 p-6 md:p-8 rounded-2xl bg-card/60 border border-border/60 shadow-medium"
+                className="relative scroll-mt-28 space-y-5 p-6 md:p-8 rounded-2xl bg-card/60 border border-border/60 shadow-medium"
               >
                 {/* Name + Email */}
                 <div className="grid sm:grid-cols-2 gap-4">
@@ -285,6 +358,91 @@ export function Contact() {
                   </div>
                 </div>
 
+                {/* Honeypot — invisible to people and screen readers */}
+                <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                  <label htmlFor="cf-website">Website</label>
+                  <input
+                    id="cf-website"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={form.website}
+                    onChange={(e) => set("website", e.target.value)}
+                  />
+                </div>
+
+                {/* Appointment picker */}
+                {isMeeting && (
+                  <fieldset className="space-y-4 rounded-xl border border-primary/25 bg-primary/[0.04] p-4 md:p-5">
+                    <legend className="px-1 text-sm font-semibold text-foreground flex items-center gap-2">
+                      <CalendarClock className="h-4 w-4 text-primary" aria-hidden="true" />
+                      Choose a time
+                    </legend>
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="cf-date">Day <span className="text-red-500">*</span></Label>
+                        <Select value={form.date} onValueChange={(v) => set("date", v)}>
+                          <SelectTrigger id="cf-date">
+                            <SelectValue placeholder="Select a day" />
+                          </SelectTrigger>
+                          <SelectContent className="max-h-72">
+                            {dates.map((d) => (
+                              <SelectItem key={d} value={d}>{formatDateLabel(d)}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="cf-slot">Time <span className="text-red-500">*</span></Label>
+                        <Select value={form.slot} onValueChange={(v) => set("slot", v)} disabled={!form.date}>
+                          <SelectTrigger id="cf-slot">
+                            <SelectValue placeholder={form.date ? "Select a time" : "Pick a day first"} />
+                          </SelectTrigger>
+                          <SelectContent className="max-h-72">
+                            {slots.map((ms) => (
+                              <SelectItem key={ms} value={String(ms)}>
+                                {formatInZone(ms, tz, false)}
+                                {tz !== OWNER_TIMEZONE && (
+                                  <span className="text-muted-foreground"> · {formatInZone(ms, OWNER_TIMEZONE, false)}</span>
+                                )}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="cf-duration">Duration</Label>
+                        <Select value={form.duration} onValueChange={(v) => set("duration", v)}>
+                          <SelectTrigger id="cf-duration">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {MEETING_DURATIONS.map((d) => (
+                              <SelectItem key={d} value={String(d)}>{d} minutes</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="cf-mode">Format</Label>
+                        <Select value={form.mode} onValueChange={(v) => set("mode", v)}>
+                          <SelectTrigger id="cf-mode">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {(Object.keys(MODE_LABELS) as MeetingMode[]).map((m) => (
+                              <SelectItem key={m} value={m}>{MODE_LABELS[m]}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    <p className="text-xs text-muted-foreground flex items-start gap-2">
+                      <Video className="h-3.5 w-3.5 mt-0.5 shrink-0" aria-hidden="true" />
+                      Times are shown in your time zone ({tz}). Requests are confirmed by email with a calendar invite.
+                    </p>
+                  </fieldset>
+                )}
+
                 {/* Subject */}
                 <div className="space-y-2">
                   <Label htmlFor="cf-subject">Subject</Label>
@@ -292,7 +450,7 @@ export function Contact() {
                     id="cf-subject"
                     value={form.subject}
                     onChange={(e) => set("subject", e.target.value)}
-                    placeholder={`${selectedType.label} inquiry`}
+                    placeholder={isMeeting ? "Optional — defaults to the requested time" : `${selectedType.label} inquiry`}
                   />
                 </div>
 
@@ -327,6 +485,8 @@ export function Contact() {
                         ? "Tell me about the role, team, and what you're looking for…"
                         : form.type === "project"
                         ? "Describe your project, goals, timeline, and tech stack…"
+                        : form.type === "meeting"
+                        ? "What would you like to discuss? A few lines of context help me prepare."
                         : form.type === "collaboration"
                         ? "What are you building and how can we work together?"
                         : "Hi Mounir, I wanted to reach out because…"
@@ -341,7 +501,7 @@ export function Contact() {
 
                 {/* Error */}
                 {status === "error" && (
-                  <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+                  <div role="alert" className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-600 dark:text-red-400 text-sm">
                     {errorMsg}
                   </div>
                 )}
@@ -349,7 +509,7 @@ export function Contact() {
                 {/* Submit */}
                 <Button
                   type="submit"
-                  disabled={status === "sending" || !form.name || !form.email || !form.message}
+                  disabled={status === "sending" || !form.name || !form.email || !form.message || !meetingReady}
                   className="w-full h-12 text-base shadow-glow hover:shadow-large transition-all duration-300"
                 >
                   {status === "sending" ? (
@@ -359,8 +519,8 @@ export function Contact() {
                     </>
                   ) : (
                     <>
-                      <Send className="h-5 w-5 mr-2" />
-                      Send Message
+                      {isMeeting ? <CalendarClock className="h-5 w-5 mr-2" /> : <Send className="h-5 w-5 mr-2" />}
+                      {isMeeting ? "Request Call" : "Send Message"}
                     </>
                   )}
                 </Button>

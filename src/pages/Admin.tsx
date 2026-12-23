@@ -41,7 +41,7 @@ const TAB_ITEMS = [
   { id: "testimonials",  label: "Testimonials",  icon: MessageSquareQuote,  shortLabel: "Reviews" },
   { id: "links",         label: "Links",         icon: Link,                shortLabel: "Links" },
   { id: "upcoming",      label: "Upcoming",      icon: Clock,               shortLabel: "Upcoming" },
-  { id: "messages",      label: "Messages",      icon: Mail,                shortLabel: "Messages" },
+  { id: "messages",      label: "Inbox & Calls", icon: Mail,                shortLabel: "Inbox" },
   { id: "upload",        label: "Data Upload",   icon: Upload,              shortLabel: "Upload" },
   { id: "settings",      label: "Settings",      icon: Settings,            shortLabel: "Settings" },
 ] as const;
@@ -191,7 +191,8 @@ function AdminLogin({ auth }: { auth: Auth }) {
 
 function AdminShell({ user, auth }: { user: User; auth: Auth }) {
   const [activeTab, setActiveTab] = useState<TabId>("overview");
-  const { unreadCount } = useContactMessages();
+  const { unreadCount, pendingAppointments } = useContactMessages();
+  const inboxBadge = unreadCount + pendingAppointments;
 
   async function handleLogout() {
     const { signOut } = await import("firebase/auth");
@@ -249,9 +250,12 @@ function AdminShell({ user, auth }: { user: User; auth: Auth }) {
                   <Icon className="h-4 w-4 shrink-0" />
                   <span className="hidden lg:inline">{label}</span>
                   <span className="inline lg:hidden">{shortLabel}</span>
-                  {id === "messages" && unreadCount > 0 && (
-                    <Badge className="ml-1 h-4 min-w-[16px] px-1 text-[10px] bg-blue-500 text-white rounded-full leading-none flex items-center justify-center">
-                      {unreadCount}
+                  {id === "messages" && inboxBadge > 0 && (
+                    <Badge
+                      title={`${unreadCount} unread, ${pendingAppointments} call request(s)`}
+                      className={`ml-1 h-4 min-w-[16px] px-1 text-[10px] text-white rounded-full leading-none flex items-center justify-center ${pendingAppointments > 0 ? "bg-amber-500" : "bg-blue-500"}`}
+                    >
+                      {inboxBadge}
                     </Badge>
                   )}
                 </TabsTrigger>

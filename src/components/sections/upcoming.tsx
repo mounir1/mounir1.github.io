@@ -229,7 +229,7 @@ export function Upcoming() {
       <div className="max-w-6xl mx-auto space-y-12">
 
         {/* Header */}
-        <div ref={headerRef} className="reveal space-y-6">
+        <div ref={headerRef} className="space-y-6">
           <SectionHeader
             eyebrow="Roadmap"
             title="What I'm"

@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ChevronRight, Download, MapPin, Calendar, Code2, Github as GithubIcon } from "lucide-react";
+import { ChevronRight, Download, MapPin, Calendar, CalendarClock, Code2, Github as GithubIcon } from "lucide-react";
+import { requestBookCall } from "@/lib/book-call";
 import { useSettings } from "@/hooks/useSettings";
 import { useEffect, useRef, useState } from "react";
 
@@ -265,6 +266,16 @@ export const Hero = () => {
               <span>Download CV</span>
             </Button>
           </div>
+          <div className="flex justify-center lg:justify-start -mt-3">
+            <button
+              type="button"
+              onClick={requestBookCall}
+              className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
+            >
+              <CalendarClock className="h-4 w-4" aria-hidden="true" />
+              Or book a 30-minute call
+            </button>
+          </div>
 
           {/* Stats */}
           <div className="flex items-center gap-6 pt-8 justify-center lg:justify-start flex-wrap">
@@ -353,25 +364,27 @@ export const Hero = () => {
               className="group relative"
               style={{ transition: "transform 0.25s ease-out" }}
             >
-              {/* Spinning conic-gradient ring */}
+              {/* Rotating gradient border: the square spins inside a clipped
+                  frame, so only a 2px ring shows (spinning the frame itself
+                  swung a tilted slab out from behind the photo). */}
               <div
                 aria-hidden="true"
-                className="absolute -inset-[3px] rounded-3xl opacity-70 group-hover:opacity-100 transition-opacity duration-500"
-                style={{
-                  background:
-                    "conic-gradient(from 0deg, hsl(var(--primary)), hsl(var(--primary) / 0.25), hsl(262 83% 58%), hsl(var(--primary)), hsl(var(--primary) / 0.25))",
-                  animation: "spin-slow 8s linear infinite",
-                }}
-              />
+                className="absolute -inset-[2px] rounded-[1.6rem] overflow-hidden opacity-80 group-hover:opacity-100 transition-opacity duration-500"
+              >
+                <div
+                  className="absolute -inset-[25%] animate-spin-slow"
+                  style={{
+                    background:
+                      "conic-gradient(from 0deg, hsl(var(--primary)), transparent 30%, hsl(262 83% 58%) 50%, transparent 80%, hsl(var(--primary)))",
+                  }}
+                />
+              </div>
 
               {/* Ambient glow blur */}
               <div
                 aria-hidden="true"
-                className="absolute -inset-4 rounded-3xl blur-2xl opacity-25 group-hover:opacity-40 transition-opacity duration-500"
-                style={{
-                  background: "hsl(var(--primary))",
-                  animation: "pulse-glow 4s ease-in-out infinite",
-                }}
+                className="absolute -inset-6 rounded-[2rem] blur-3xl opacity-20 group-hover:opacity-30 transition-opacity duration-500 animate-pulse-glow"
+                style={{ background: "hsl(var(--primary))" }}
               />
 
               {/* Image (clips the ring at its edges) */}
@@ -392,8 +405,7 @@ export const Hero = () => {
               {/* Floating card: Currently Building */}
               {personalInfo.currentlyBuilding && (
                 <div
-                  className="absolute -bottom-4 -left-4 z-20 hidden md:flex items-center gap-3 px-4 py-3 rounded-2xl bg-card/90 backdrop-blur-md border border-border/60 shadow-large"
-                  style={{ animation: "badge-bounce 3s ease-in-out infinite" }}
+                  className="absolute -bottom-4 -left-4 z-20 hidden md:flex items-center gap-3 px-4 py-3 rounded-2xl bg-card/90 backdrop-blur-md border border-border/60 shadow-large animate-badge-bounce"
                 >
                   <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
                     <Code2 className="h-4 w-4" aria-hidden="true" />
@@ -408,8 +420,8 @@ export const Hero = () => {
               {/* Floating card: Open Source */}
               {personalInfo.openSourceModules && (
                 <div
-                  className="absolute -top-4 -right-4 z-20 hidden md:flex items-center gap-2 px-3 py-2 rounded-xl bg-card/90 backdrop-blur-md border border-border/60 shadow-medium"
-                  style={{ animation: "badge-bounce 3.6s ease-in-out 0.8s infinite" }}
+                  className="absolute -top-4 -right-4 z-20 hidden md:flex items-center gap-2 px-3 py-2 rounded-xl bg-card/90 backdrop-blur-md border border-border/60 shadow-medium animate-badge-bounce"
+                  style={{ animationDelay: "1.2s" }}
                 >
                   <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
                     <GithubIcon className="h-3.5 w-3.5" aria-hidden="true" />

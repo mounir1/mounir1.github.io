@@ -15,6 +15,7 @@ interface ImportMetaEnv {
   readonly VITE_FIREBASE_APP_ID: string
   readonly VITE_FIREBASE_MEASUREMENT_ID: string
   readonly VITE_FIREBASE_ENABLE_DEV?: string
+  readonly VITE_NOTIFY_URL?: string
 }
 
 interface ImportMeta {

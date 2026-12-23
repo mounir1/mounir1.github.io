@@ -721,7 +721,7 @@ export const initialProjects: ProjectInput[] = [
   {
     title: "Ogent — Otello AI Agent (MCP Server for Hospitality ERP)",
     description:
-      "Spring AI MCP platform that turns the Otello hospitality ERP into AI-callable tooling — 167 typed tools across reservations, CRM, rooms, folios, POS, stock and HR, with RAG knowledge retrieval, human-in-the-loop approved writes and multi-model reasoning (Claude, OpenAI gateway, Gemini). Live in production at ogent.hotech.systems.",
+      "Spring AI MCP platform that turns the Otello hospitality ERP into AI-callable tooling — 167 typed tools across reservations, CRM, rooms, folios, POS, stock and HR, with RAG knowledge retrieval, human-in-the-loop approved writes and multi-model reasoning (Claude, OpenAI gateway, Gemini). Live in production at ogent.hotech.app.",
     longDescription:
       "Ogent (Otello Agent) is a five-layer Spring AI platform that bridges LLMs with the Otello hospitality ERP. L1 identity (Otello auth service, filter and token store); L2 toolbox — 167 @Tool methods over OREST entities (reservations/events, guests/CRM, companies/contracts/sales, rooms & housekeeping, folios and accounting/finance, POS, tasks, stock, HR) plus DashBoss reports and generic OREST read/write coverage; L3 MCP server (streamable HTTP on /mcp exposing Tools, Prompts and Resources, with Bearer API-key auth, OAuth for Claude connectors and a per-role tool policy); L4 knowledge/RAG (bge-m3 embeddings on pgvector, agentic retrieval gate, pluggable reranker, feedback and few-shot stores); L5 reasoning (provider-agnostic ChatClient — Claude by default, OpenAI-compatible gateway, Gemini — with REST and streaming chat endpoints). Mutating tools are enabled behind a human-in-the-loop propose → approve → execute flow, and the platform ships multi-tenancy, A2A/subagents, four client SDKs (Java, Go, Python, TypeScript) with a web widget, plus operator admin panels for approvals, audit, history, sessions, notifications, RAG and metrics. Deployed to production on HoTech's Kubernetes cluster through Jenkins CI/CD.",
     category: "Hospitality Solutions",
@@ -734,7 +734,7 @@ export const initialProjects: ProjectInput[] = [
       "Multi-model reasoning behind one ChatClient — Claude, OpenAI-compatible gateway and Gemini, REST + streaming",
       "Four client SDKs (Java, Go, Python, TypeScript) and a drop-in web widget for embedding the agent",
       "Operator admin panels for approvals, audit, history, sessions, notifications, RAG and metrics",
-      "Live in production at ogent.hotech.systems on Kubernetes, released through Jenkins",
+      "Live in production at ogent.hotech.app on Kubernetes, released through Jenkins",
     ],
     technologies: [
       "Java 25", "Spring Boot 4", "Spring AI", "Model Context Protocol (MCP)",
@@ -745,7 +745,7 @@ export const initialProjects: ProjectInput[] = [
     image: "",
     logo: "/hotech-logo.svg",
     icon: "🤖",
-    liveUrl: "https://ogent.hotech.systems",
+    liveUrl: "https://ogent.hotech.app",
     githubUrl: "",
     demoUrl: "",
     caseStudyUrl: "",

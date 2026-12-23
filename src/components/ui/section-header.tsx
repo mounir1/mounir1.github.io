@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { Reveal } from "@/components/ui/reveal";
 
 interface SectionHeaderProps {
   eyebrow: string;
@@ -17,7 +18,7 @@ interface SectionHeaderProps {
  */
 export function SectionHeader({ eyebrow, title, accent, description, className, children }: SectionHeaderProps) {
   return (
-    <header className={cn("mx-auto max-w-3xl text-center", className)}>
+    <Reveal as="header" className={cn("mx-auto max-w-3xl text-center", className)}>
       <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-primary">{eyebrow}</p>
       <h2 className="text-3xl font-bold leading-[1.15] tracking-tight text-foreground md:text-5xl">
         {title}
@@ -34,6 +35,6 @@ export function SectionHeader({ eyebrow, title, accent, description, className, 
         </p>
       )}
       {children}
-    </header>
+    </Reveal>
   );
 }

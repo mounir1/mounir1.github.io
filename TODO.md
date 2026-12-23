@@ -9,6 +9,27 @@ Long-form history and rationale stay in `ROADMAP.md`; this file is the actionabl
 
 ## Tasks
 
+### Appointments, notifications, links 2026-12-23
+- [x] **Book a call** — contact form type "Book a Call": Sun–Thu, 09:00–17:30 Algiers, 30-min slots shown in the visitor's zone, 15–60 min, video/phone; hero link "Or book a 30-minute call"; shareable `/#book`. Logic in `src/lib/appointments.ts` (tested).
+- [x] **Admin → Inbox & Calls** — upcoming-calls strip, All/Calls/Messages views, confirm / propose new time / decline with prefilled emails, meeting link, Google Calendar + .ics invite, error toasts, live-updating detail pane, URL-encoded mailto (the old Reply link broke on & and #).
+- [x] **Public page no longer subscribes to the owner-only inbox** — `submitContactMessage` is standalone; the old hook opened a snapshot listener that the rules always refused.
+- [x] **Telegram notifier** — `workers/telegram-notify` (Cloudflare Worker, tested): pings the owner on every message/call request; bot commands /start /id /status /help. Spam guard: origin allowlist, size cap, validation, 5/min/IP, form honeypot.
+- [x] **Animation fixes** — hero "ring" rotated the whole square (the tilted slab behind the photo); now a clipped 2px rotating border. Floating cards use reduced-motion-aware classes. Section headers, experience entries and project cards fade in once on scroll (`ui/reveal.tsx`).
+- [x] **Project details dialog** — every card opens the long description, highlights, challenges/solutions, role/duration/team, full stack and all links.
+- [x] **Link audit** — 40 live + 25 seed URLs checked: ogent.hotech.systems now redirects to ogent.hotech.app (seed updated); pim.technostationery.com still 526 in live data (fixed in seed, needs Sync).
+- [ ] **Set up the Telegram bot** (Priority: High) (Agent: owner) — follow `workers/telegram-notify/README.md` (BotFather token, `wrangler deploy`, webhook, chat id, `VITE_NOTIFY_URL`).
+- [ ] **Deploy firestore.rules** (Priority: High) (Agent: owner) — `npx firebase deploy --only firestore:rules` so call requests keep their structured slot (until then they are saved as type "other" with the slot in the text).
+- [ ] **Sync seed → Firestore** (Priority: High) (Agent: owner) — Admin → Data Upload → Sync: applies the Ogent URL, PIM fix and IT Collaborator logo to the live site.
+
+### Plan — next tunings
+- [ ] **Availability in Settings** (Priority: Medium) (Agent: claude) — move booking days/hours/time zone from constants into Admin → Settings; add blocked dates (holidays, travel).
+- [ ] **Hide booked slots** (Priority: Medium) (Agent: claude) — needs a public, minimal `busy_slots` collection written by the owner on confirm (the inbox itself must stay owner-only).
+- [ ] **Telegram actions** (Priority: Medium) (Agent: claude) — inline Confirm/Decline buttons in the notification; requires the Worker to write Firestore through a service account (REST + OAuth JWT). Also a daily digest of unanswered inquiries.
+- [ ] **Email confirmation to the visitor** (Priority: Medium) (Agent: triage) — automatic acknowledgement via a transactional provider (Resend / Brevo free tier) from the same Worker.
+- [ ] **Per-project pages** (Priority: Low) (Agent: claude) — `/projects/<slug>` routes with OG tags so a single project can be shared; the dialog content is the starting point.
+- [ ] **Admin quality** (Priority: Medium) (Agent: claude) — drag-to-reorder project priority, bulk feature/unfeature, preview a card before saving, Playwright E2E for login → CRUD → sync.
+- [ ] **Analytics on conversions** (Priority: Low) (Agent: claude) — GA events for "book a call" opened/submitted and CV downloads.
+
 ### Design polish 2026-12-23
 - [x] **Unified section headers** — shared `ui/section-header.tsx` (eyebrow + title + gradient accent) on Experience, Skills, Projects, Roadmap, Testimonials, Contact; fixes the gradient text cropping the descenders of "Upcoming Projects".
 - [x] **Hero** — aligned to the 6xl grid shared with the nav and sections, compact availability badge (note hidden on mobile, contrast fixed in dark), emoji badges replaced with icons, floating emoji tech chips and hover-scale gimmicks removed.
