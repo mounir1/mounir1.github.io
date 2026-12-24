@@ -170,8 +170,10 @@ src/
    `Promise.all([import("firebase/firestore"), getDb()])`: the SDK import in
    that pair is not gated, so the ~200 kB chunk raced the hero again
    (2026-12-24: fixing it took mobile Lighthouse 73 → 91, LCP 5.4 → 2.7 s).
-   gtag.js and AdSense use the same signal via `window.afterAppPaint` in
-   index.html; window `load` is too early because lazy route chunks are not
+   gtag.js uses the same signal via `window.afterAppPaint` in index.html. AdSense
+   (verification only; the site shows no ads) is verified by the
+   `google-adsense-account` meta tag and its script loads only after the first
+   scroll/tap/key, then afterAppPaint. For afterAppPaint, window `load` is too early because lazy route chunks are not
    part of it. Verify with `node scripts/measure-critical-path.mjs` (asserts
    no `firebase-vendor` `modulepreload`).
 
