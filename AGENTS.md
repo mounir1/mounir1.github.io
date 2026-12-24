@@ -17,7 +17,10 @@ npm run build        # Production build -> dist/
 npm run type-check   # TypeScript validation (tsc --build tsconfig.json)
 npm run lint         # ESLint check
 npm run lint:fix     # ESLint auto-fix
-npm test             # Vitest suite (jsdom + Testing Library), 191 tests
+npm test             # Vitest suite (jsdom + Testing Library), ~250 tests
+npm run test:rules   # Firestore rules against the emulator (needs Java 21; port 8187)
+npm run test:e2e     # Browser smoke tests of dist/ (run a build first; puppeteer-core + installed Chrome)
+node scripts/check-links.mjs # Probe every link in the live Firestore data
 npm run test:coverage # Vitest with v8 coverage (lib/hooks/data)
 npm run perf:critical-path # Sizes the first-paint bundle; fails if firebase-vendor is on it
 npm run assets:images # Regenerate profile.webp, og-image.jpg, brand marks and project card images (see decision 11)
@@ -29,6 +32,15 @@ npm run finalize     # Release gate: required files + type-check + lint + tests
 ```
 
 **Always run before committing:** `npm run lint && npm run type-check && npm test && npm run build`
+(then `npm run test:e2e` and `node scripts/measure-critical-path.mjs`). `tsc --build`
+caches: when a test file's types matter, also run `npx tsc -p tsconfig.app.json --noEmit`
+(a cached build once passed locally and failed CI).
+
+**npm on this machine:** the global npm 12 does not support Node 24.6. `npm install`
+exits 5 with no message and `npm run` can hang. Run the tools directly
+(`npx eslint .`, `npx tsc …`, `npx vitest run`, `npx vite build`) and install with an
+npm 11 CLI (`npm pack npm@11`, then `node package/bin/npm-cli.js install`) until Node is
+upgraded to ≥ 24.15.
 (or `npm run finalize` for the first three).
 
 ## Pushing from this machine (port 22 is blocked)
@@ -62,8 +74,15 @@ gh pr create --repo mounir1/mounir1.github.io --base main --head <branch> ...
 |----------|------|---------|---------|
 | **CI** | `.github/workflows/ci.yml` | push/PR to `main` or `master` | Lint + type-check + build quality gate |
 | **Deploy** | `.github/workflows/deploy.yml` | `workflow_run` on CI success (main only) | Build + deploy to GitHub Pages (`gh-pages` branch) |
+| **Link health** | `.github/workflows/link-check.yml` | Mondays 06:17 UTC + manual | `scripts/check-links.mjs` on live data; a failure emails the owner |
 
-**Pipeline flow:** `push` → CI (lint+type+build) → [if `main` & CI green] → Deploy to Pages
+**Pipeline flow:** `push` → CI (lint, type-check, unit tests, Firestore rules tests, build, e2e smoke tests) → [if `main` & CI green] → Deploy to Pages
+
+**Telegram notifier** (`workers/telegram-notify`, Cloudflare Worker, deployed separately with
+`npx wrangler deploy`): live at `portfolio-telegram-notify.mounir-webdev.workers.dev`, bot
+@mabportfoliobot. The site posts to it via `VITE_NOTIFY_URL`. Its token, chat id and webhook
+secret are Worker secrets only; never put them in the repo or in Firestore. Admin → Settings
+shows its status and sends a test ping.
 
 Dependabot runs weekly (see `.github/dependabot.yml`) — groups Radix/ESLint/types, blocks major bumps of react/firebase/vite.
 

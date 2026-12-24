@@ -77,7 +77,12 @@ export function parsePayload(raw: unknown): NotifyPayload | null {
   };
 }
 
-export function formatNotification(p: NotifyPayload): string {
+/** "24 Dec, 14:05" in the owner's time zone (Algiers, no DST). */
+export function receivedAt(now: Date): string {
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Algiers" }).format(now);
+}
+
+export function formatNotification(p: NotifyPayload, now: Date = new Date()): string {
   if (p.kind === "test") return "🔔 <b>Test notification</b>\n\nSent from Admin → Settings. Messages and call requests will arrive here like this.";
   const lines: string[] = [];
   lines.push(p.kind === "appointment" ? "📅 <b>New call request</b>" : `✉️ <b>New message</b> · ${escapeHtml(TYPE_LABELS[p.type] ?? p.type)}`);
@@ -88,7 +93,7 @@ export function formatNotification(p: NotifyPayload): string {
   if (p.phone) lines.push(`📞 ${escapeHtml(p.phone)}`);
   if (p.budget) lines.push(`💰 ${escapeHtml(p.budget)}`);
   lines.push("", `<b>${escapeHtml(p.subject)}</b>`, escapeHtml(p.message));
-  if (p.page && p.page !== "/") lines.push("", `<i>Sent from ${escapeHtml(p.page)}</i>`);
+  lines.push("", `<i>Received ${receivedAt(now)} (Algiers)${p.page && p.page !== "/" ? ` · from ${escapeHtml(p.page)}` : ""}</i>`);
   return lines.join("\n").slice(0, 4000);
 }
 

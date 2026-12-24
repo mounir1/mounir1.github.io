@@ -48,6 +48,14 @@ describe("payload", () => {
   });
 });
 
+describe("received time", () => {
+  it("stamps notifications in Algiers time", () => {
+    const p = parsePayload({ name: "Jane", email: "jane@example.com", message: "Hello", page: "/projects/nava-pms/" })!;
+    const text = formatNotification(p, new Date("2026-12-24T13:05:00Z"));
+    expect(text).toContain("Received 24 Dec, 14:05 (Algiers) · from /projects/nava-pms/");
+  });
+});
+
 describe("POST /notify", () => {
   it("forwards to Telegram with an inbox button", async () => {
     const fetcher = vi.fn(async () => new Response("{}", { status: 200 }));

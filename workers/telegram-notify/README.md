@@ -14,6 +14,17 @@ Telegram ──webhook /telegram──▶ Worker   (/start, /id, /status, /help)
 If the Worker is down or not configured, nothing breaks: the message is still
 saved and shows in Admin → Inbox & Calls.
 
+## Current deployment
+
+Live since 2026-12-24: `https://portfolio-telegram-notify.mounir-webdev.workers.dev`, bot
+@mabportfoliobot (groups disabled), webhook registered, `VITE_NOTIFY_URL` set in
+`.env.production`. Check it with `curl <worker>/` (`{"ok":true,"configured":true}`) or the
+Telegram card in Admin → Settings.
+
+**Rotating the token:** `/revoke` in @BotFather, then
+`npx wrangler secret put TELEGRAM_BOT_TOKEN` and run `scripts/set-webhook.mjs` again with the
+same webhook secret. Secrets piped in on Windows may carry a trailing CRLF; the Worker trims them.
+
 ## One-time setup (about 10 minutes)
 
 1. **Create the bot.** In Telegram, message [@BotFather](https://t.me/BotFather),
