@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { formatTarget, isTargetPast, targetEnd } from "@/lib/roadmap";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -193,10 +194,17 @@ export function UpcomingTab() {
                       <Badge key={t} variant="outline" className="text-xs">{t}</Badge>
                     ))}
                     {project.targetDate && (
-                      <span className="text-xs text-muted-foreground flex items-center gap-1">
-                        <Calendar className="h-3 w-3" />
-                        {new Date(project.targetDate).toLocaleDateString("en-US", { year: "numeric", month: "short" })}
-                      </span>
+                      isTargetPast(project.targetDate) ? (
+                        <span className="text-xs text-amber-500 flex items-center gap-1" title="Hidden on the public page until you set a new target">
+                          <Calendar className="h-3 w-3" />
+                          {formatTarget(project.targetDate)} passed — update it
+                        </span>
+                      ) : (
+                        <span className="text-xs text-muted-foreground flex items-center gap-1">
+                          <Calendar className="h-3 w-3" />
+                          {formatTarget(project.targetDate)}
+                        </span>
+                      )
                     )}
                     {project.estimatedDuration && (
                       <span className="text-xs text-muted-foreground">⏱ {project.estimatedDuration}</span>
@@ -298,12 +306,18 @@ export function UpcomingTab() {
 
               {/* Target Date */}
               <div className="space-y-1.5">
-                <Label>Target Date</Label>
+                <Label htmlFor="upcoming-target">Target</Label>
                 <Input
-                  type="date"
+                  id="upcoming-target"
+                  placeholder="2027-Q2, 2027-06 or 2027-06-30"
                   value={form.targetDate ?? ""}
                   onChange={e => setF("targetDate", e.target.value)}
                 />
+                <p className="text-xs text-muted-foreground">
+                  {form.targetDate && targetEnd(form.targetDate) === null
+                    ? "Shown as typed; use a quarter, month or date so it can expire."
+                    : "Hidden on the site once the period has passed."}
+                </p>
               </div>
 
               {/* Estimated Duration */}

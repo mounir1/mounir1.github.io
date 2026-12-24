@@ -169,6 +169,19 @@ describe("keyboard and screen readers", () => {
     await page.close();
   });
 
+  it("highlights the nav item of the section in view, after lazy sections mount", async () => {
+    const { page } = await openPage(browser);
+    await page.goto(`${BASE}/`, { waitUntil: "load" });
+    const current = () => page.evaluate(() => document.querySelector('nav [aria-current="location"]')?.textContent?.trim() ?? "");
+    for (const [id, label] of [["projects", "Projects"], ["skills", "Skills"], ["contact", "Contact"]]) {
+      // Wait for the real section (not the placeholder) before scrolling to it.
+      await until(() => page.evaluate((id) => !!document.querySelector(`#${id} h2`), id), 20_000);
+      await page.evaluate((id) => document.getElementById(id)!.scrollIntoView({ behavior: "instant" }), id);
+      expect(await until(() => current().then((c) => (c === label ? c : null)), 5_000)).toBe(label);
+    }
+    await page.close();
+  });
+
   it("marks the active project filter and returns focus after the details dialog", async () => {
     const { page } = await openPage(browser);
     await page.goto(`${BASE}/#projects`, { waitUntil: "load" });

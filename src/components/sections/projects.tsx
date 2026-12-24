@@ -63,6 +63,11 @@ export const Projects = () => {
   // Seed data renders at once; skeletons only when there is truly nothing yet.
   const showSkeleton = loading && projects.length === 0;
   const CATEGORIES = useCategoryFilters(projects);
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const p of projects) counts.set(p.category, (counts.get(p.category) ?? 0) + 1);
+    return counts;
+  }, [projects]);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
   const [showAll, setShowAll] = useState(false);
@@ -158,20 +163,32 @@ export const Projects = () => {
           </div>
 
           {/* Category Pills */}
-          <div className="flex flex-wrap gap-2 justify-center" role="group" aria-label="Filter by category">
+          {/* Phones: one swipeable row (11 wrapped pills pushed the first
+              project below the fold); sm and up: wrapped and centred. */}
+          <div
+            className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 [mask-image:linear-gradient(to_right,transparent,#000_1.5rem,#000_calc(100%-1.5rem),transparent)] sm:[mask-image:none]"
+            role="group"
+            aria-label="Filter by category"
+          >
             {CATEGORIES.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 aria-pressed={activeCategory === cat}
                 onClick={() => setActiveCategory(cat)}
-                className={`px-4 py-1.5 rounded-full text-sm font-medium border transition-all duration-200 ${
+                className={`relative shrink-0 whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-medium border transition-all duration-200 ${
                   activeCategory === cat
                     ? "bg-primary text-primary-foreground border-primary shadow-glow"
                     : "bg-card/50 text-muted-foreground border-border/50 hover:border-primary/40 hover:text-foreground"
                 }`}
               >
                 {cat}
+                {cat !== "All" && categoryCounts.get(cat) ? (
+                  <span className="ml-1.5 text-xs tabular-nums opacity-70">
+                    <span className="sr-only">, </span>
+                    {categoryCounts.get(cat)}
+                  </span>
+                ) : null}
               </button>
             ))}
           </div>

@@ -6,6 +6,7 @@ import { useUpcoming } from "@/hooks/useUpcoming";
 import { Github, Clock, Rocket, Lightbulb, Code2, ExternalLink } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { SectionHeader } from "@/components/ui/section-header";
+import { formatTarget, isTargetPast } from "@/lib/roadmap";
 
 // ─── Status Config ────────────────────────────────────────────────────────────
 const STATUS_CONFIG = {
@@ -140,11 +141,12 @@ function UpcomingCard({
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <StatusIcon className="h-3 w-3" />
               <span>{project.category}</span>
-              {project.targetDate && (
+              {/* A target that has already passed is hidden rather than shown stale. */}
+              {project.targetDate && !isTargetPast(project.targetDate) && (
                 <>
                   <span className="text-border">·</span>
                   <Clock className="h-3 w-3" />
-                  <span>{project.targetDate}</span>
+                  <span>Target {formatTarget(project.targetDate)}</span>
                 </>
               )}
             </div>
@@ -255,7 +257,7 @@ export function Upcoming() {
               {ideas > 0 && (
                 <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm bg-muted/80 text-muted-foreground border border-border">
                   <span className="w-2 h-2 rounded-full bg-muted-foreground/50" />
-                  {ideas} Ideas / R&D
+                  {ideas} {ideas === 1 ? "Idea" : "Ideas"} / R&D
                 </span>
               )}
             </div>
