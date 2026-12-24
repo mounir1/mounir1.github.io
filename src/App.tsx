@@ -11,9 +11,11 @@ import { lazy, Suspense } from "react";
 // Home is the landing route for almost every visit: imported eagerly so its
 // code loads with the entry instead of as a second round trip.
 import Index from "./pages/Index";
+import { preloadProjectPage } from "./lib/route-preload";
 const Admin    = lazy(() => import("./pages/Admin"));
 const NotFound = lazy(() => import("./pages/NotFound"));
-const ProjectPage = lazy(() => import("./pages/ProjectPage"));
+// main.tsx starts this before mounting on /projects/* (lib/route-preload.ts).
+const ProjectPage = lazy(preloadProjectPage);
 
 // ── Lightweight full-screen loading skeleton ──────────────────────────────────
 function PageLoader() {

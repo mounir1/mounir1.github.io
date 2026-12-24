@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
+import { preloadProjectPage } from './lib/route-preload';
 import './index.css';
 import { ErrorBoundary } from './components/ui/error-boundary';
 import { isServiceWorkerDisableRequested, purgeServiceWorker } from './utils/sw-registration';
@@ -31,8 +32,21 @@ if (typeof window !== 'undefined') {
 }
 
 // ── Mount ─────────────────────────────────────────────────────────────────────
-createRoot(document.getElementById('root')!).render(
-  <ErrorBoundary>
-    <App />
-  </ErrorBoundary>
-);
+const mount = () =>
+  createRoot(document.getElementById('root')!).render(
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
+  );
+
+// A static project page (dist/projects/<slug>/index.html) already shows its
+// content as plain HTML. Mounting before the route chunk is in would swap it
+// for the Suspense spinner, and the real text would paint only after a second
+// round trip (LCP 3.4 s on mobile). The chunk is modulepreloaded, so waiting
+// for it costs almost nothing; if it fails, mount anyway and let the router
+// show its error state.
+if (typeof window !== 'undefined' && window.location.pathname.startsWith('/projects/')) {
+  void preloadProjectPage().then(mount, mount);
+} else {
+  mount();
+}
