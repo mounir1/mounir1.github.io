@@ -267,7 +267,8 @@ const metaDescription = (text: string) => {
  * same app bundle (React then renders the /projects/:slug route), but its own
  * title, description, canonical, social tags, JSON-LD and crawler text.
  */
-export function buildProjectPages(baseHtml: string): Array<{ path: string; html: string }> {
+export function buildProjectPages(baseHtml: string, preloadChunks: string[] = []): Array<{ path: string; html: string }> {
+  const preloads = preloadChunks.map((f) => `    <link rel="modulepreload" crossorigin href="/${f}">`).join("\n");
   return visibleProjects().map((p) => {
     const path = projectPath(p.title);
     const url = `${SITE.url}${path}`;
@@ -297,6 +298,7 @@ export function buildProjectPages(baseHtml: string): Array<{ path: string; html:
     html = html.replace(/\s*<link rel="preload" as="image" href="\/profile\.webp"[^>]*>/, "");
     html = sub(html, /<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">\n${projectJsonLd(p)}\n    </script>`);
     html = sub(html, /<main id="seo-fallback"[\s\S]*?<\/main>/, projectFallback(p));
+    if (preloads) html = html.replace("</head>", () => `${preloads}\n  </head>`);
     return { path, html };
   });
 }

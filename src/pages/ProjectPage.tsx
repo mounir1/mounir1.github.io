@@ -28,9 +28,9 @@ export default function ProjectPage() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [slug]);
-  useEffect(() => {
-    if (project) markAppPainted();
-  }, [project]);
+  // Signal on mount even without a match: the skeleton is the first paint, and
+  // Firestore (which may still hold a project the seed lacks) waits for it.
+  useEffect(() => markAppPainted(), []);
 
   if (!project && !loading) return <NotFound />;
 

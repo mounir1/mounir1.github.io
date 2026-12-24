@@ -12,8 +12,17 @@ import { buildJsonLd, buildLlmsTxt, buildProjectPages, buildSitemap, fillRegion,
  */
 function seoPlugin(): Plugin {
   let outDir = "dist";
+  // ProjectPage is a lazy route: on a direct visit its chunk would only be
+  // requested after the entry runs. The static project pages preload it.
+  let projectPageChunks: string[] = [];
   return {
     name: "portfolio-seo",
+    generateBundle(_options, bundle) {
+      const page = Object.values(bundle).find(
+        (c) => c.type === "chunk" && c.facadeModuleId?.replace(/\\/g, "/").endsWith("/src/pages/ProjectPage.tsx"),
+      );
+      if (page && page.type === "chunk") projectPageChunks = [page.fileName, ...page.imports];
+    },
     configResolved(config) {
       outDir = path.resolve(config.root, config.build.outDir);
     },
@@ -26,7 +35,8 @@ function seoPlugin(): Plugin {
       // Static per-project pages: GitHub Pages serves them with 200, so each
       // project is indexable with its own title, description and preview.
       const base = readFileSync(path.join(outDir, "index.html"), "utf8");
-      for (const page of buildProjectPages(base)) {
+      const preloads = projectPageChunks.filter((f) => !base.includes(f));
+      for (const page of buildProjectPages(base, preloads)) {
         const dir = path.join(outDir, page.path);
         mkdirSync(dir, { recursive: true });
         writeFileSync(path.join(dir, "index.html"), page.html);

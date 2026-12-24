@@ -60,6 +60,8 @@ function ProjectSkeleton() {
 
 export const Projects = () => {
   const { projects, featured, others, loading } = useProjects();
+  // Seed data renders at once; skeletons only when there is truly nothing yet.
+  const showSkeleton = loading && projects.length === 0;
   const CATEGORIES = useCategoryFilters(projects);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
@@ -190,14 +192,14 @@ export const Projects = () => {
         </div>
 
         {/* Loading State */}
-        {loading && (
+        {showSkeleton && (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
             {[...Array(6)].map((_, i) => <ProjectSkeleton key={i} />)}
           </div>
         )}
 
         {/* No results */}
-        {!loading && totalVisible === 0 && (
+        {!showSkeleton && totalVisible === 0 && (
           <div className="text-center py-20 text-muted-foreground">
             <div className="text-5xl mb-4">🔍</div>
             <p className="text-lg font-medium">No projects found</p>
@@ -209,7 +211,7 @@ export const Projects = () => {
         )}
 
         {/* Featured Projects */}
-        {!loading && shownFeatured.length > 0 && (
+        {!showSkeleton && shownFeatured.length > 0 && (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
             {shownFeatured.map((project, index) => (
               <Reveal key={project.id} delay={(index % 3) * 90} className="h-full">
@@ -344,7 +346,7 @@ export const Projects = () => {
         )}
 
         {/* Other Projects */}
-        {!loading && restOthers.length > 0 && (
+        {!showSkeleton && restOthers.length > 0 && (
           <div className="space-y-8">
             <div className="text-center">
               <h3 className="text-2xl font-semibold tracking-tight">More Projects</h3>

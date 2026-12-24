@@ -153,12 +153,18 @@ export const DEFAULT_PROJECT: Omit<ProjectInput, 'title' | 'description' | 'cate
  * ever see non-disabled projects.
  */
 export function useProjects(adminMode = false) {
-  // Local fallback resolved during lazy state init — no synchronous setState
-  // in the effect (react-hooks/set-state-in-effect) and no empty-state flash.
+  // Initial state, resolved during lazy init (no setState in the effect):
+  // - public views start from the seed, sorted like live data, so they render
+  //   at once. Firestore is deliberately loaded only after the page has
+  //   painted (lib/firestore-client), and a project page needs its content to
+  //   paint at all. The live snapshot replaces it with the same synced data.
+  // - the admin starts empty while Firebase is on: seed rows carry phantom
+  //   `local-*` ids that edits could not write to.
   const [projects, setProjects] = useState<Project[]>(() => {
-    if (isFirebaseEnabled) return [];
+    if (isFirebaseEnabled && adminMode) return [];
     const local = initialProjects.map((project, index) => ({ id: `local-${index}`, ...project }));
-    return adminMode ? local : local.filter(p => !p.disabled);
+    const visible = adminMode ? local : local.filter(p => !p.disabled);
+    return visible.sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
   });
   const [loading, setLoading] = useState(isFirebaseEnabled);
   const [error, setError] = useState<string | null>(null);
