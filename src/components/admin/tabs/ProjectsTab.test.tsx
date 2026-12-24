@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 
 const mocks = vi.hoisted(() => ({
   toast: vi.fn(),
-  updateDoc: vi.fn(async () => undefined),
+  updateDoc: vi.fn(async (_ref: unknown, _data: unknown) => undefined),
   moveToTrash: vi.fn(async () => "t"),
   logAdminEvent: vi.fn(),
   confirm: vi.fn(async () => true),
