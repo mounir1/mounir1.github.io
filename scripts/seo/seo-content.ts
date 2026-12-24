@@ -267,6 +267,27 @@ const metaDescription = (text: string) => {
  * same app bundle (React then renders the /projects/:slug route), but its own
  * title, description, canonical, social tags, JSON-LD and crawler text.
  */
+/**
+ * dist/admin/index.html: the app shell at /admin, so GitHub Pages answers 200
+ * instead of 404 + the 404.html redirect hop. Never indexed (robots.txt also
+ * disallows /admin), and none of the home page's SEO payload: no JSON-LD, no
+ * crawler fallback, no profile-photo preload.
+ */
+export function buildAdminPage(baseHtml: string): string {
+  const sub = (html: string, re: RegExp, value: string) => {
+    if (!re.test(html)) throw new Error(`admin page template is missing ${re}`);
+    return html.replace(re, () => value);
+  };
+  let html = baseHtml;
+  html = sub(html, /<title>[^<]*<\/title>/, `<title>Admin — ${SITE.name}</title>`);
+  html = sub(html, /<meta name="robots" content="[^"]*">/, '<meta name="robots" content="noindex, nofollow">');
+  html = sub(html, /<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${SITE.url}/admin">`);
+  html = sub(html, /\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/, "");
+  html = sub(html, /<main id="seo-fallback"[\s\S]*?<\/main>/, "");
+  html = html.replace(/\s*<link rel="preload" as="image" href="\/profile\.webp"[^>]*>/, "");
+  return html;
+}
+
 export function buildProjectPages(baseHtml: string, preloadChunks: string[] = []): Array<{ path: string; html: string }> {
   const preloads = preloadChunks.map((f) => `    <link rel="modulepreload" crossorigin href="/${f}">`).join("\n");
   return visibleProjects().map((p) => {

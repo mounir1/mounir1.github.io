@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildJsonLd, buildLlmsTxt, buildProjectPages, buildSitemap, fillRegion, renderFallbackHtml } from "./seo-content";
+import { buildAdminPage, buildJsonLd, buildLlmsTxt, buildProjectPages, buildSitemap, fillRegion, renderFallbackHtml } from "./seo-content";
 
 describe("seo content", () => {
   it("emits valid JSON-LD that cannot close its script tag", () => {
@@ -54,6 +54,15 @@ describe("project pages", () => {
       expect(desc.length).toBeLessThanOrEqual(160);
     }
     expect(projectSlug("Nava PMS — Hospitality Property Management Front-End")).toBe("nava-pms");
+  });
+
+  it("writes a noindex admin shell without the home page's SEO payload", () => {
+    const html = buildAdminPage(base.replace("<title>x</title>", '<title>x</title><meta name="robots" content="index, follow">'));
+    expect(html).toContain("<title>Admin — Mounir Abderrahmani</title>");
+    expect(html).toContain('<meta name="robots" content="noindex, nofollow">');
+    expect(html).not.toMatch(/application\/ld\+json|seo-fallback|\/profile\.webp/);
+    expect(html).toContain('<div id="root">');
+    expect(() => buildAdminPage("<html></html>")).toThrow(/missing/);
   });
 
   it("fails loudly when the template loses a tag it rewrites", () => {

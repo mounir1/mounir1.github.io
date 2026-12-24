@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { mkdirSync, readFileSync, writeFileSync } from "fs";
 import type { Plugin } from "vite";
-import { buildJsonLd, buildLlmsTxt, buildProjectPages, buildSitemap, fillRegion, renderFallbackHtml } from "./scripts/seo/seo-content";
+import { buildAdminPage, buildJsonLd, buildLlmsTxt, buildProjectPages, buildSitemap, fillRegion, renderFallbackHtml } from "./scripts/seo/seo-content";
 
 /**
  * Generates the SEO surface from src/data: the crawler fallback inside #root,
@@ -41,6 +41,8 @@ function seoPlugin(): Plugin {
         mkdirSync(dir, { recursive: true });
         writeFileSync(path.join(dir, "index.html"), page.html);
       }
+      mkdirSync(path.join(outDir, "admin"), { recursive: true });
+      writeFileSync(path.join(outDir, "admin", "index.html"), buildAdminPage(base));
     },
   };
 }
