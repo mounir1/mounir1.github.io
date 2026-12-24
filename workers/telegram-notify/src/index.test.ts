@@ -127,6 +127,19 @@ describe("bot commands", () => {
     expect(formatNotification(p!)).toContain("Test notification");
   });
 
+  it("accepts secrets stored with a trailing newline", async () => {
+    const fetcher = vi.fn(async () => new Response("{}"));
+    const req = new Request("https://w.example/telegram", {
+      method: "POST",
+      headers: { "X-Telegram-Bot-Api-Secret-Token": "s3cret" },
+      body: JSON.stringify({ message: { chat: { id: 42, type: "private" }, text: "/status" } }),
+    });
+    const res = await handle(req, { ...env, TELEGRAM_WEBHOOK_SECRET: "s3cret\r\n", TELEGRAM_CHAT_ID: "42\r\n" }, fetcher as unknown as typeof fetch);
+    expect(res.status).toBe(200);
+    const body = JSON.parse(String((fetcher.mock.calls[0] as unknown as [string, RequestInit])[1].body));
+    expect(body.text).toContain("running");
+  });
+
   it("requires the webhook secret", async () => {
     const req = (secret?: string) =>
       new Request("https://w.example/telegram", {

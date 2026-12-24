@@ -17,7 +17,7 @@ Long-form history and rationale stay in `ROADMAP.md`; this file is the actionabl
 - [x] **Animation fixes** — hero "ring" rotated the whole square (the tilted slab behind the photo); now a clipped 2px rotating border. Floating cards use reduced-motion-aware classes. Section headers, experience entries and project cards fade in once on scroll (`ui/reveal.tsx`).
 - [x] **Project details dialog** — every card opens the long description, highlights, challenges/solutions, role/duration/team, full stack and all links.
 - [x] **Link audit** — 40 live + 25 seed URLs checked: ogent.hotech.systems now redirects to ogent.hotech.app (seed updated); pim.technostationery.com still 526 in live data (fixed in seed, needs Sync).
-- [ ] **Set up the Telegram bot** (Priority: High) (Agent: owner) — follow `workers/telegram-notify/README.md` (BotFather token, `wrangler deploy`, webhook, chat id, `VITE_NOTIFY_URL`).
+- [x] **Set up the Telegram bot** — done 2026-12-24: @mabportfoliobot, Worker `portfolio-telegram-notify.mounir-webdev.workers.dev` (secrets set, webhook registered), `VITE_NOTIFY_URL` in `.env.production`, Admin → Settings shows status + test button. Owner follow-up: BotFather `/revoke` (token was shared in chat) then `wrangler secret put TELEGRAM_BOT_TOKEN`; `/setjoingroups` → Disable.
 - [ ] **Deploy firestore.rules** (Priority: High) (Agent: owner) — `npx firebase deploy --only firestore:rules` so call requests keep their structured slot (until then they are saved as type "other" with the slot in the text).
 - [ ] **Sync seed → Firestore** (Priority: High) (Agent: owner) — Admin → Data Upload → Sync: applies the Ogent URL, PIM fix and IT Collaborator logo to the live site.
 

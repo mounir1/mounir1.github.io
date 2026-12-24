@@ -233,7 +233,22 @@ async function handleWebhook(req: Request, env: Env, fetcher: typeof fetch): Pro
   return new Response("ok");
 }
 
-export async function handle(req: Request, env: Env, fetcher: typeof fetch = fetch): Promise<Response> {
+/**
+ * Secrets set by piping into `wrangler secret put` can pick up a trailing
+ * newline (Windows shells add CRLF). URLs and Telegram ignore it, an exact
+ * header comparison does not, so normalise every secret once.
+ */
+export function cleanEnv(env: Env): Env {
+  return {
+    ...env,
+    TELEGRAM_BOT_TOKEN: (env.TELEGRAM_BOT_TOKEN ?? "").trim(),
+    TELEGRAM_CHAT_ID: (env.TELEGRAM_CHAT_ID ?? "").trim(),
+    TELEGRAM_WEBHOOK_SECRET: env.TELEGRAM_WEBHOOK_SECRET?.trim(),
+  };
+}
+
+export async function handle(req: Request, rawEnv: Env, fetcher: typeof fetch = fetch): Promise<Response> {
+  const env = cleanEnv(rawEnv);
   const { pathname } = new URL(req.url);
   if (pathname === "/notify") {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(allowedOrigin(req, env)) });
