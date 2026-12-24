@@ -1,0 +1,136 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { Browser } from "puppeteer-core";
+import { BASE, clickWhenReady, launch, openPage, sleep, until } from "./browser";
+
+let browser: Browser;
+beforeAll(async () => {
+  browser = await launch();
+});
+afterAll(async () => {
+  await browser?.close();
+});
+
+const head = () => ({
+  title: document.title,
+  canonical: document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href,
+  description: document.querySelector<HTMLMetaElement>('meta[name="description"]')?.content,
+});
+
+describe("home", () => {
+  it("renders the hero with one h1, valid JSON-LD and no errors", async () => {
+    const { page, errors } = await openPage(browser);
+    await page.goto(`${BASE}/`, { waitUntil: "load" });
+    await until(() => page.evaluate(() => !document.getElementById("seo-fallback")));
+    const info = await page.evaluate(() => ({
+      h1: [...document.querySelectorAll("h1")].map((h) => h.textContent ?? ""),
+      jsonLd: document.querySelector('script[type="application/ld+json"]')?.textContent ?? "",
+    }));
+    expect(info.h1).toHaveLength(1);
+    expect(info.h1[0]).toMatch(/Mounir/);
+    const ld = JSON.parse(info.jsonLd);
+    expect(ld["@graph"].map((g: { "@type": string }) => g["@type"])).toEqual(["ProfilePage", "Person", "ItemList"]);
+    expect(await page.evaluate(head)).toMatchObject({ canonical: `https://mounir1.github.io/` });
+    await sleep(500);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it("serves crawler text before JavaScript runs", async () => {
+    const page = await browser.newPage();
+    await page.setJavaScriptEnabled(false);
+    await page.goto(`${BASE}/`, { waitUntil: "load" });
+    const words = await page.evaluate(() => document.getElementById("seo-fallback")?.innerText.split(/\s+/).length ?? 0);
+    expect(words).toBeGreaterThan(500);
+    await page.close();
+  });
+});
+
+describe("booking", () => {
+  it("opens the call form from the hero and offers days and times", async () => {
+    const { page, errors } = await openPage(browser);
+    await page.goto(`${BASE}/`, { waitUntil: "load" });
+    const [book] = await until(() => page.$$('xpath/.//button[contains(., "book a 30-minute call")]').then((b) => (b.length ? b : null)));
+    await book.evaluate((b) => (b as HTMLButtonElement).click());
+    await until(() => page.$("#cf-date"), 15_000);
+    expect(await page.$eval('button[aria-pressed="true"]', (b) => b.textContent)).toMatch(/Book a Call/);
+
+    await clickWhenReady(page, "#cf-date");
+    const days = await until(async () => {
+      const o = await page.$$('[role="option"]');
+      return o.length > 0 ? o : null;
+    });
+    expect(days.length).toBeGreaterThan(10);
+    await days[1].click();
+    await clickWhenReady(page, "#cf-slot");
+    const slots = await until(async () => {
+      const o = await page.$$('[role="option"]');
+      return o.length > 0 ? o : null;
+    });
+    await slots[0].click();
+    await page.type("#cf-name", "E2E Test");
+    await page.type("#cf-email", "e2e@example.com");
+    await page.type("#cf-message", "Smoke test, not submitted.");
+    // Never submit: this build talks to the production Firestore.
+    expect(await page.$eval("#book button[type=submit]", (b) => (b as HTMLButtonElement).disabled)).toBe(false);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+});
+
+describe("project pages", () => {
+  it("serves a static page per project that the app then renders", async () => {
+    // Status straight from the server (a service worker may answer the browser).
+    expect((await fetch(`${BASE}/projects/quickkeep/`)).status).toBe(200);
+    const { page, errors } = await openPage(browser);
+    await page.goto(`${BASE}/projects/quickkeep/`, { waitUntil: "load" });
+    const h1 = await until(() => page.evaluate(() => document.querySelector("main h1, article h1")?.textContent ?? ""));
+    expect(h1).toMatch(/^QuickKeep/);
+    expect(await page.evaluate(head)).toMatchObject({ canonical: "https://mounir1.github.io/projects/quickkeep/" });
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it("navigates to the next project and back home with the right head tags", async () => {
+    const { page } = await openPage(browser);
+    await page.goto(`${BASE}/projects/quickkeep/`, { waitUntil: "load" });
+    const [next] = await until(() => page.$$('xpath/.//a[contains(., "Next project")]').then((a) => (a.length ? a : null)));
+    await next.click();
+    await until(() =>
+      page.evaluate(() => !/quickkeep/.test(document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href ?? "quickkeep")),
+    );
+    const nextHead = await page.evaluate(head);
+    expect(nextHead.canonical).toMatch(/\/projects\/[a-z0-9-]+\/$/);
+    expect(nextHead.canonical).not.toMatch(/quickkeep/);
+
+    const [all] = await page.$$('xpath/.//a[contains(., "All projects")]');
+    await all.click();
+    await until(() => page.evaluate(() => location.pathname === "/"));
+    await until(() =>
+      page.evaluate(() => document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href === "https://mounir1.github.io/"),
+    );
+    const homeHead = await page.evaluate(head);
+    expect(homeHead.canonical).toBe("https://mounir1.github.io/");
+    expect(homeHead.title).toMatch(/^Mounir Abderrahmani/);
+    await page.close();
+  });
+
+  it("shows a noindex 404 for an unknown project", async () => {
+    const { page } = await openPage(browser);
+    await page.goto(`${BASE}/projects/does-not-exist/`, { waitUntil: "load" });
+    const text = await until(() => page.evaluate(() => document.querySelector("h1")?.textContent ?? ""), 20_000);
+    expect(text).toMatch(/does not exist/);
+    expect(await page.evaluate(() => !!document.querySelector('meta[name="robots"][content="noindex"]'))).toBe(true);
+    await page.close();
+  });
+});
+
+describe("admin", () => {
+  it("shows the sign-in screen when signed out", async () => {
+    const { page, errors } = await openPage(browser);
+    await page.goto(`${BASE}/admin#messages`, { waitUntil: "load" });
+    const text = await until(() => page.evaluate(() => (/Admin Access/.test(document.body.innerText) ? document.body.innerText : "")), 20_000);
+    expect(text).toMatch(/Continue with Google/);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+});

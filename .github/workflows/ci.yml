@@ -67,6 +67,14 @@ jobs:
         env:
           NODE_ENV: production
 
+      # Real-browser smoke tests of the built site (home, booking form up to
+      # submit, project pages, 404, admin sign-in). Uses the runner's Chrome;
+      # analytics and ads are blocked, nothing is ever submitted.
+      - name: E2E smoke tests
+        run: npm run test:e2e
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+
       - name: Upload build artifact
         if: always()
         uses: actions/upload-artifact@v4
