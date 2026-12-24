@@ -1,0 +1,28 @@
+name: Link health
+
+# Weekly check of every link visitors can click (live Firestore data). A
+# failed scheduled run emails the repo owner; the run summary lists what broke.
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    name: Check project and profile links
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check links
+        run: node scripts/check-links.mjs
