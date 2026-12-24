@@ -43,7 +43,7 @@ export default function ProjectPage() {
           </Link>
           <nav className="flex items-center gap-2">
             <Button variant="ghost" size="sm" asChild>
-              <Link to="/#projects">
+              <Link to="/#projects" viewTransition>
                 <ArrowLeft className="mr-1.5 h-4 w-4" aria-hidden="true" /> All projects
               </Link>
             </Button>
@@ -121,6 +121,7 @@ export default function ProjectPage() {
             {next && next.id !== project.id && (
               <Link
                 to={projectPath(next.title)}
+                viewTransition
                 className="group flex items-center justify-between gap-4 rounded-2xl border border-border/60 p-5 transition-colors hover:border-primary/40"
               >
                 <span>

@@ -124,6 +124,17 @@ describe("project pages", () => {
   });
 });
 
+describe("blog", () => {
+  it("shows a noindex 404 for an unknown post", async () => {
+    const { page } = await openPage(browser);
+    await page.goto(`${BASE}/blog/does-not-exist/`, { waitUntil: "load" });
+    const text = await until(() => page.evaluate(() => (/does not exist/.test(document.querySelector("h1")?.textContent ?? "") ? "yes" : "")), 20_000);
+    expect(text).toBe("yes");
+    expect(await page.evaluate(() => document.querySelector('meta[name="robots"]')?.getAttribute("content"))).toBe("noindex");
+    await page.close();
+  });
+});
+
 describe("admin", () => {
   it("shows the sign-in screen when signed out", async () => {
     const { page, errors } = await openPage(browser);

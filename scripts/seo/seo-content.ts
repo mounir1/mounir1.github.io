@@ -168,7 +168,7 @@ export function buildLlmsTxt(): string {
   return lines.join("\n");
 }
 
-export function buildSitemap(lastmod: string): string {
+export function buildSitemap(lastmod: string, extraPaths: string[] = []): string {
   const url = (loc: string, priority: string, freq: string) => `  <url>
     <loc>${loc}</loc>
     <lastmod>${lastmod}</lastmod>
@@ -179,7 +179,11 @@ export function buildSitemap(lastmod: string): string {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- Generated at build time (vite.config.ts → scripts/seo). The home page
        plus one static page per visible project; Google ignores #fragments. -->
-${[url(`${SITE.url}/`, "1.0", "weekly"), ...visibleProjects().map((p) => url(`${SITE.url}${projectPath(p.title)}`, "0.7", "monthly"))].join("\n")}
+${[
+  url(`${SITE.url}/`, "1.0", "weekly"),
+  ...visibleProjects().map((p) => url(`${SITE.url}${projectPath(p.title)}`, "0.7", "monthly")),
+  ...extraPaths.map((p) => url(`${SITE.url}${p}`, "0.6", "monthly")),
+].join("\n")}
 </urlset>
 `;
 }

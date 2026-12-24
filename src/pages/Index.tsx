@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect } from "react";
 import { markAppPainted } from "@/lib/app-painted";
+import { startSpotlight } from "@/lib/spotlight";
 import { HOME_META, setPageMeta } from "@/lib/page-meta";
 import { DeferredSection, revealAllWhenIdle, scrollToHashWhenReady } from "@/components/ui/deferred-section";
 // ── Above-fold: loaded eagerly (critical render path) ─────────────────────────
@@ -16,6 +17,7 @@ const Projects     = lazy(() => import("@/components/sections/projects").then(m 
 const Upcoming     = lazy(() => import("@/components/sections/upcoming").then(m => ({ default: m.Upcoming })));
 const Testimonials = lazy(() => import("@/components/sections/testimonials").then(m => ({ default: m.Testimonials })));
 const Contact      = lazy(() => import("@/components/sections/contact").then(m => ({ default: m.Contact })));
+const Blog         = lazy(() => import("@/components/sections/blog").then(m => ({ default: m.Blog })));
 
 // ─── Section Error Boundary (lightweight inline version) ─────────────────────
 import React from "react";
@@ -140,6 +142,7 @@ const Index = () => {
   useEffect(() => markAppPainted(), []);
   useEffect(() => revealAllWhenIdle(), []);
   useEffect(() => scrollToHashWhenReady(), []);
+  useEffect(() => startSpotlight(), []);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -150,6 +153,12 @@ const Index = () => {
         Skip to content
       </a>
       <Navigation />
+
+      {settings.features.maintenanceMode && (
+        <div role="status" className="fixed inset-x-0 bottom-4 z-50 mx-auto w-[calc(100%-2rem)] max-w-xl rounded-xl border border-orange-500/30 bg-background/95 px-4 py-3 text-center text-sm text-foreground shadow-large backdrop-blur">
+          🛠️ {settings.features.maintenanceMessage?.trim() || "The site is being updated. Some content may change shortly."}
+        </div>
+      )}
 
       <main id="main" tabIndex={-1} className="outline-none">
         {/* ── Above fold: Hero loads eagerly ───────────────────────────────── */}
@@ -189,6 +198,16 @@ const Index = () => {
             </Suspense>
           </DeferredSection>
         </SectionErrorBoundary>
+
+        {/* No DeferredSection/skeleton: the section renders nothing until a
+            post is published, and a 70vh placeholder would collapse. */}
+        {settings.features.showBlog && (
+          <SectionErrorBoundary name="Blog">
+            <Suspense fallback={null}>
+              <Blog />
+            </Suspense>
+          </SectionErrorBoundary>
+        )}
 
         {settings.features.showTestimonials && (
           <SectionErrorBoundary name="Testimonials">

@@ -16,6 +16,7 @@ const Admin    = lazy(() => import("./pages/Admin"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 // main.tsx starts this before mounting on /projects/* (lib/route-preload.ts).
 const ProjectPage = lazy(preloadProjectPage);
+const BlogPost = lazy(() => import("./pages/BlogPost"));
 
 // ── Lightweight full-screen loading skeleton ──────────────────────────────────
 function PageLoader() {
@@ -57,6 +58,7 @@ const App = () => (
                 <Route path="/"      element={<Index />} />
                 <Route path="/admin" element={<Admin />} />
                 <Route path="/projects/:slug" element={<ProjectPage />} />
+                <Route path="/blog/:slug" element={<BlogPost />} />
                 <Route path="*"      element={<NotFound />} />
               </Routes>
             </Suspense>

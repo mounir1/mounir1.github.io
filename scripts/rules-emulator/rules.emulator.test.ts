@@ -111,6 +111,25 @@ describe.skipIf(!enabled)("firestore.rules (emulator)", () => {
     });
   });
 
+  describe("blog posts", () => {
+    const post = (extra: Record<string, unknown> = {}) => ({ title: "Hello", slug: "hello", published: true, content: "x", ...extra });
+    it("shows visitors published posts only and keeps drafts private", async () => {
+      await assertSucceeds(setDoc(doc(owner(), "posts/p1"), post()));
+      await assertSucceeds(setDoc(doc(owner(), "posts/p2"), post({ slug: "draft", published: false })));
+      const { query, where } = await import("firebase/firestore");
+      await assertSucceeds(getDocs(query(collection(visitor(), "posts"), where("published", "==", true))));
+      await assertFails(getDocs(collection(visitor(), "posts")));
+      await assertSucceeds(getDoc(doc(visitor(), "posts/p1")));
+      await assertFails(getDoc(doc(visitor(), "posts/p2")));
+      await assertSucceeds(getDocs(collection(owner(), "posts")));
+    });
+    it("lets only the owner write, with a valid slug", async () => {
+      await assertFails(setDoc(doc(visitor(), "posts/p3"), post()));
+      await assertFails(setDoc(doc(owner(), "posts/p4"), post({ slug: "Bad Slug!" })));
+      await assertFails(setDoc(doc(owner(), "posts/p5"), post({ published: "yes" })));
+    });
+  });
+
   describe("admin collections", () => {
     it("hides trash and the activity log from everyone but the owner", async () => {
       for (const name of ["admin_trash", "admin_events"]) {

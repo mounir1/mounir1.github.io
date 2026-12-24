@@ -280,3 +280,42 @@
     border: 1px solid hsl(var(--border) / 0.5);
   }
 }
+
+/* Pointer spotlight (src/lib/spotlight.ts writes --mx/--my). Paint only: the
+   glow is a pseudo-element behind the content that fades in on hover. */
+@layer components {
+  .spotlight {
+    position: relative;
+    isolation: isolate;
+  }
+  .spotlight::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), hsl(var(--primary) / 0.12), transparent 60%);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .spotlight:hover::before {
+      opacity: 1;
+    }
+  }
+}
+
+/* Route cross-fade for <Link viewTransition> (Chrome, Edge, Safari 18+);
+   other browsers simply navigate. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.22s;
+  animation-timing-function: ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}

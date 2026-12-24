@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { ChevronRight, Download, MapPin, Calendar, CalendarClock, Code2, Github as GithubIcon } from "lucide-react";
 import { requestBookCall } from "@/lib/book-call";
 import { useSettings } from "@/hooks/useSettings";
+import { CountUp } from "@/components/ui/count-up";
 import { useEffect, useRef, useState } from "react";
 
 // ─── Availability config ──────────────────────────────────────────────────────
@@ -201,8 +202,9 @@ export const Hero = () => {
         {/* ── Left: Text Content ── */}
         <div className="text-center lg:text-left space-y-8">
 
-          {/* Availability badge */}
-          <div className="flex justify-center lg:justify-start">
+          {/* Availability badge: hidden via visibility, not removed, so turning
+              it off (settings arrive after first paint) never shifts the hero. */}
+          <div className={`flex justify-center lg:justify-start ${settings.features.showAvailabilityBanner === false ? "invisible" : ""}`} aria-hidden={settings.features.showAvailabilityBanner === false || undefined}>
             <Badge
               className={`${availability.badgeClass} text-xs font-medium px-3 py-1 flex items-center gap-2 hover:bg-transparent`}
               title={personalInfo.availabilityNote || undefined}
@@ -283,14 +285,14 @@ export const Hero = () => {
           <div className="flex items-center gap-6 pt-8 justify-center lg:justify-start flex-wrap">
             <div className="text-center">
               <div className="text-2xl font-bold text-primary">
-                {heroStats.yearsExperience}+
+                <CountUp value={Number(heroStats.yearsExperience)} suffix="+" />
               </div>
               <div className="text-sm text-muted-foreground">Years</div>
             </div>
             <div className="w-px h-12 bg-border" />
             <div className="text-center">
               <div className="text-2xl font-bold text-primary">
-                {heroStats.projectsCompleted}+
+                <CountUp value={Number(heroStats.projectsCompleted)} suffix="+" />
               </div>
               <div className="text-sm text-muted-foreground">Projects</div>
             </div>

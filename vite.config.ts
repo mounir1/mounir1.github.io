@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { mkdirSync, readFileSync, writeFileSync } from "fs";
 import type { Plugin } from "vite";
+import { buildPostPages, fetchPublishedPosts } from "./scripts/seo/blog-pages";
 import { buildAdminPage, buildJsonLd, buildLlmsTxt, buildProjectPages, buildSitemap, fillRegion, renderFallbackHtml } from "./scripts/seo/seo-content";
 
 /**
@@ -29,14 +30,28 @@ function seoPlugin(): Plugin {
     transformIndexHtml(html) {
       return fillRegion(fillRegion(html, "jsonld", buildJsonLd()), "fallback", renderFallbackHtml());
     },
-    closeBundle() {
-      writeFileSync(path.join(outDir, "llms.txt"), buildLlmsTxt());
-      writeFileSync(path.join(outDir, "sitemap.xml"), buildSitemap(new Date().toISOString().slice(0, 10)));
+    async closeBundle() {
+      // Published blog posts (public Firestore read; [] when offline).
+      const posts = process.env.SEO_SKIP_BLOG === "1" ? [] : await fetchPublishedPosts();
+      const postsTxt = posts.length
+        ? `\n## Writing\n\n${posts.map((p) => `- [${p.title}](https://mounir1.github.io/blog/${p.slug}/): ${p.excerpt}`).join("\n")}\n`
+        : "";
+      writeFileSync(path.join(outDir, "llms.txt"), buildLlmsTxt() + postsTxt);
+      writeFileSync(
+        path.join(outDir, "sitemap.xml"),
+        buildSitemap(new Date().toISOString().slice(0, 10), posts.map((p) => `/blog/${p.slug}/`)),
+      );
       // Static per-project pages: GitHub Pages serves them with 200, so each
       // project is indexable with its own title, description and preview.
       const base = readFileSync(path.join(outDir, "index.html"), "utf8");
       const preloads = projectPageChunks.filter((f) => !base.includes(f));
       for (const page of buildProjectPages(base, preloads)) {
+        const dir = path.join(outDir, page.path);
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(path.join(dir, "index.html"), page.html);
+      }
+      const baseForPosts = readFileSync(path.join(outDir, "index.html"), "utf8");
+      for (const page of buildPostPages(baseForPosts, posts)) {
         const dir = path.join(outDir, page.path);
         mkdirSync(dir, { recursive: true });
         writeFileSync(path.join(dir, "index.html"), page.html);

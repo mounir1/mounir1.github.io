@@ -97,6 +97,17 @@ service cloud.firestore {
       allow create, update, delete: if isOwner();
     }
 
+    // Blog: visitors may read published posts only (the public query filters
+    // on published == true, which these rules require). Drafts stay private.
+    match /posts/{docId} {
+      allow read: if resource.data.published == true || isOwner();
+      allow create, update: if isOwner()
+        && request.resource.data.title is string && request.resource.data.title.size() > 0
+        && request.resource.data.slug is string && request.resource.data.slug.matches('^[a-z0-9-]{1,80}$')
+        && request.resource.data.published is bool;
+      allow delete: if isOwner();
+    }
+
     // Links — public read (portfolio footer links)
     match /links/{docId} {
       allow read: if true;

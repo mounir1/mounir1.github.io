@@ -18,6 +18,7 @@ import { ProjectsTab } from "@/components/admin/tabs/ProjectsTab";
 import { ExperienceTab } from "@/components/admin/tabs/ExperienceTab";
 import { SkillsTab } from "@/components/admin/tabs/SkillsTab";
 import { TestimonialsTab } from "@/components/admin/tabs/TestimonialsTab";
+import { BlogTab } from "@/components/admin/tabs/BlogTab";
 import { LinksTab } from "@/components/admin/tabs/LinksTab";
 import { UpcomingTab } from "@/components/admin/tabs/UpcomingTab";
 import { MessagesTab } from "@/components/admin/tabs/MessagesTab";
@@ -32,7 +33,7 @@ import { setNoindex } from "@/lib/page-meta";
 
 import {
   BarChart3, Database, Briefcase, Wrench, MessageSquareQuote,
-  Link, Clock, Mail, Settings, Upload, LogOut, ExternalLink,
+  Link, Clock, Mail, Settings, Upload, LogOut, ExternalLink, Newspaper,
   User as UserIcon,
 } from "lucide-react";
 
@@ -44,6 +45,7 @@ const TAB_ITEMS = [
   { id: "experience",    label: "Experience",    icon: Briefcase,           shortLabel: "Experience" },
   { id: "skills",        label: "Skills",        icon: Wrench,              shortLabel: "Skills" },
   { id: "testimonials",  label: "Testimonials",  icon: MessageSquareQuote,  shortLabel: "Reviews" },
+  { id: "blog",          label: "Blog",          icon: Newspaper,           shortLabel: "Blog" },
   { id: "links",         label: "Links",         icon: Link,                shortLabel: "Links" },
   { id: "upcoming",      label: "Upcoming",      icon: Clock,               shortLabel: "Upcoming" },
   { id: "messages",      label: "Inbox & Calls", icon: Mail,                shortLabel: "Inbox" },
@@ -363,6 +365,10 @@ function AdminShell({ user, auth }: { user: User; auth: Auth }) {
 
           <TabsContent value="testimonials">
             <TestimonialsTab />
+          </TabsContent>
+
+          <TabsContent value="blog">
+            <BlogTab />
           </TabsContent>
 
           <TabsContent value="links">

@@ -218,7 +218,7 @@ export const Projects = () => {
             {shownFeatured.map((project, index) => (
               <Reveal key={project.id} delay={(index % 3) * 90} className="h-full">
               <Card
-                className="group flex h-full flex-col overflow-hidden border border-border/50 bg-card/50 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-large"
+                className="spotlight group flex h-full flex-col overflow-hidden border border-border/50 bg-card/50 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-large"
               >
                 {/* Image */}
                 <div className="relative overflow-hidden">

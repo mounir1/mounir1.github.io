@@ -493,30 +493,39 @@ export function SettingsTab() {
           <CardContent>
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {([
-                { key: "showTestimonials", label: "Testimonials Section" },
-                { key: "showContactForm", label: "Contact Form" },
-                { key: "showAvailabilityBanner", label: "Availability Banner" },
-                { key: "showBlog", label: "Blog Section" },
-                { key: "showServices", label: "Services Section" },
-                { key: "showEducation", label: "Education Section" },
-                { key: "showCertifications", label: "Certifications" },
-                { key: "maintenanceMode", label: "Maintenance Mode" },
-              ] as const).map(({ key, label }) => (
-                <div
-                  key={key}
-                  className={`flex items-center justify-between p-4 rounded-xl border transition-colors ${
-                    s.features[key]
-                      ? "bg-primary/5 border-primary/20"
+                { key: "showTestimonials", label: "Testimonials Section", hint: "" },
+                { key: "showContactForm", label: "Contact Form", hint: "" },
+                { key: "showAvailabilityBanner", label: "Availability Badge", hint: "The badge above your name in the hero" },
+                { key: "showBlog", label: "Blog Section", hint: "Shows once a post is published (Blog tab)" },
+                { key: "maintenanceMode", label: "Maintenance Banner", hint: "Shows the message below at the top of the site" },
+                // No public section exists for these yet: shown, but not switchable.
+                { key: "showServices", label: "Services Section", hint: "Not built yet" },
+                { key: "showEducation", label: "Education Section", hint: "Not built yet" },
+                { key: "showCertifications", label: "Certifications", hint: "Not built yet" },
+              ] as const).map(({ key, label, hint }) => {
+                const unbuilt = hint === "Not built yet";
+                return (
+                  <div
+                    key={key}
+                    className={`flex items-center justify-between gap-3 p-4 rounded-xl border transition-colors ${
+                      unbuilt ? "bg-muted/10 border-dashed border-border/40 opacity-60"
+                      : s.features[key] ? "bg-primary/5 border-primary/20"
                       : "bg-muted/20 border-border/40"
-                  }`}
-                >
-                  <Label className="cursor-pointer font-medium text-sm">{label}</Label>
-                  <Switch
-                    checked={s.features[key]}
-                    onCheckedChange={(v) => handleFeatureToggle(key, label, v)}
-                  />
-                </div>
-              ))}
+                    }`}
+                  >
+                    <Label htmlFor={`flag-${key}`} className={`font-medium text-sm ${unbuilt ? "" : "cursor-pointer"}`}>
+                      {label}
+                      {hint && <span className="mt-0.5 block text-xs font-normal text-muted-foreground">{hint}</span>}
+                    </Label>
+                    <Switch
+                      id={`flag-${key}`}
+                      checked={!unbuilt && s.features[key]}
+                      disabled={unbuilt}
+                      onCheckedChange={(v) => handleFeatureToggle(key, label, v)}
+                    />
+                  </div>
+                );
+              })}
             </div>
 
             {s.features.maintenanceMode && (

@@ -152,6 +152,7 @@ export function ProjectDetails({ project, onClose }: { project: Project | null; 
             <ProjectBody project={project} />
             <Link
               to={projectPath(project.title)}
+              viewTransition
               className="inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
             >
               <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" /> Open as a page (shareable link)
