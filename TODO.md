@@ -11,6 +11,8 @@ Long-form history and rationale stay in `ROADMAP.md`; this file is the actionabl
 
 ### Blog, flags, motion 2026-12-24
 - [x] **Blog** — the Settings switch had no blog behind it. Now: `posts` collection (public reads published only; rules deployed + emulator tests), Admin → Blog editor (Markdown subset, preview, publish/draft, Trash), home "Writing" section once a post is published, `/blog/:slug` page (reading progress, BlogPosting JSON-LD, read next), static `dist/blog/<slug>/` pages + sitemap/llms.txt entries generated at build from published posts.
+- [x] **Nav highlight, roadmap dates, mobile filters** — nav highlight was frozen on Home (observer bound to replaced placeholders); passed roadmap targets now hidden publicly and flagged in admin (was "Invalid Date"); category pills are one swipeable row on phones with counts; progress line + back-to-top.
+- [ ] **Set new roadmap targets** (Priority: Medium) (Agent: owner) — all four Upcoming items had targets in 2025-Q3..2026-Q2; Admin → Upcoming marks them "passed — update it" (format 2027-Q2, 2027-06 or 2027-06-30).
 - [ ] **Write the first post** (Priority: Medium) (Agent: owner) — the section stays hidden until one is published; redeploy afterwards so its static page and sitemap entry exist.
 - [x] **Feature flags** — Availability badge and Maintenance banner now work; Services/Education/Certifications marked "Not built yet" and disabled.
 - [x] **Motion** — pointer spotlight on project/blog cards, count-up hero stats, View Transitions between pages; all CSS/rAF only, off with reduced motion. Live mobile Lighthouse after: home 93, project 96.
