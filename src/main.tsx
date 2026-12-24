@@ -45,7 +45,13 @@ const mount = () =>
 // round trip (LCP 3.4 s on mobile). The chunk is modulepreloaded, so waiting
 // for it costs almost nothing; if it fails, mount anyway and let the router
 // show its error state.
-if (typeof window !== 'undefined' && window.location.pathname.startsWith('/projects/')) {
+// Only when this document IS a static project page: an unknown slug arrives
+// via 404.html -> the home document with the path restored, and holding that
+// back would show the home page's static content until the chunk loads.
+const isStaticProjectPage =
+  typeof document !== 'undefined' &&
+  /\/projects\/[^/]+\/$/.test(document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href ?? '');
+if (isStaticProjectPage) {
   void preloadProjectPage().then(mount, mount);
 } else {
   mount();
