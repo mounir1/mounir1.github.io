@@ -74,7 +74,7 @@ export default function BlogPost() {
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-3xl items-center justify-between gap-4 px-6">
-          <Link to="/" className="font-semibold tracking-tight hover:text-primary">Mounir Abderrahmani</Link>
+          <Link to="/" className="whitespace-nowrap font-semibold tracking-tight hover:text-primary">Mounir<span className="hidden sm:inline"> Abderrahmani</span></Link>
           <nav className="flex items-center gap-2">
             <Button variant="ghost" size="sm" asChild>
               <Link to="/#blog" viewTransition><ArrowLeft className="mr-1.5 h-4 w-4" aria-hidden="true" /> All posts</Link>

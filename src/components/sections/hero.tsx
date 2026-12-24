@@ -6,6 +6,7 @@ import { requestBookCall } from "@/lib/book-call";
 import { useSettings } from "@/hooks/useSettings";
 import { CountUp } from "@/components/ui/count-up";
 import { useEffect, useRef, useState } from "react";
+import { scrollBehavior } from "@/lib/scroll";
 
 // ─── Availability config ──────────────────────────────────────────────────────
 const AVAILABILITY_CONFIG = {
@@ -255,7 +256,7 @@ export const Hero = () => {
             <Button
               size="lg"
               className="text-base px-8 shadow-glow hover:shadow-large transition-shadow duration-300"
-              onClick={() => document.querySelector("#projects")?.scrollIntoView({ behavior: "smooth" })}
+              onClick={() => document.querySelector("#projects")?.scrollIntoView({ behavior: scrollBehavior() })}
             >
               <span>View My Work</span>
               <ChevronRight className="ml-2 h-5 w-5" />

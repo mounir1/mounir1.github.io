@@ -1266,7 +1266,7 @@ export const initialProjects: ProjectInput[] = [
     description:
       "Installable personal workspace for notes, tasks, checklists, projects and tickets. React 19 + Vite 8 + Tailwind v4 on Firebase Auth/Firestore: works with no connection, rehydrates from a local cache, and stays in sync across tabs and devices through Firestore onSnapshot listeners.",
     longDescription:
-      "A self-directed workspace app built around one requirement — it must not stop working when the network does. Local cache hydrates the UI instantly on cold start, Firestore onSnapshot listeners propagate changes in real time, and vite-plugin-pwa (Workbox) precaches the shell so the app is installable and usable offline. On top of that: priorities, due dates, reminders, sections, tags and per-project progress derived from linked tasks; full CRUD with soft-delete across notes, lists, docs and tickets; and workspace collaboration through invites, a member roster and share links (VIEW / COMMENT / EDIT / FULL). The seed pipeline reads the TODO.md files across C:\\projects and upserts deterministic seed_* documents, so the workspace starts populated and re-running it is idempotent. Firestore rules are covered by a dedicated emulator-backed rules suite.",
+      "A self-directed workspace app built around one requirement — it must not stop working when the network does. Local cache hydrates the UI instantly on cold start, Firestore onSnapshot listeners propagate changes in real time, and vite-plugin-pwa (Workbox) precaches the shell so the app is installable and usable offline. On top of that: priorities, due dates, reminders, sections, tags and per-project progress derived from linked tasks; full CRUD with soft-delete across notes, lists, docs and tickets; and workspace collaboration through invites, a member roster and share links (VIEW / COMMENT / EDIT / FULL). An import pipeline turns plain-text project to-do lists into tasks and reference notes, and running it again updates rather than duplicates. Firestore security rules are covered by a dedicated emulator-backed test suite.",
     category: "Web Application",
     status: "active",
     achievements: [
@@ -1274,9 +1274,9 @@ export const initialProjects: ProjectInput[] = [
       "Offline-first architecture — cached shell and local hydration, no blank screen on cold start",
       "Real-time multi-device sync via Firestore onSnapshot with no polling",
       "Workspace collaboration: invites, member roster and tiered share links (VIEW/COMMENT/EDIT/FULL)",
-      "Idempotent seed pipeline that upserts project TODO.md files as tasks and reference notes",
+      "Repeatable import of plain-text to-do lists as tasks and notes: re-runs update, never duplicate",
       "Firestore rules covered by emulator-backed rules tests alongside unit tests",
-      "PWA installability via vite-plugin-pwa with explicit ad slots and Core Web Vitals guards",
+      "Installable PWA (vite-plugin-pwa) with layout space reserved up front, so pages do not shift as they load",
     ],
     technologies: [
       "React 19", "TypeScript", "Vite 8", "Tailwind CSS v4", "Firebase", "Firestore", "vite-plugin-pwa", "Vitest",
@@ -1319,7 +1319,7 @@ export const initialProjects: ProjectInput[] = [
     ],
     solutions: [
       "Local cache hydrates first paint; onSnapshot reconciles once the listener attaches",
-      "Deterministic seed_* ids make re-seeding an upsert rather than a duplicate insert",
+      "Stable document ids make a repeated import an update rather than a duplicate",
       "Emulator-backed rules tests run separately from the fast unit suite",
     ],
     teamSize: 1,

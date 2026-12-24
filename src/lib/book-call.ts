@@ -1,5 +1,6 @@
 import { revealAllSections } from "@/components/ui/deferred-section";
 import { track } from "@/lib/track";
+import { scrollBehavior } from "@/lib/scroll";
 
 /**
  * "Book a call" entry points (hero button, the shareable /#book link) select the
@@ -24,7 +25,7 @@ export function requestBookCall(source = "unknown"): void {
   const tryScroll = () => {
     const target = document.getElementById("book");
     if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      target.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
       return;
     }
     if (Date.now() - started < 4000) setTimeout(tryScroll, 120);

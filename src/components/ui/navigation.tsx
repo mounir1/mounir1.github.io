@@ -5,6 +5,7 @@ import { useState, useEffect, useRef } from "react";
 import { Logo } from "@/components/ui/logo";
 import { useSettings } from "@/hooks/useSettings";
 import { revealAllSections } from "@/components/ui/deferred-section";
+import { scrollBehavior } from "@/lib/scroll";
 
 // ─── Section IDs tracked for active highlighting ──────────────────────────────
 // In page order. "blog" and "testimonials" exist only when those sections render.
@@ -89,7 +90,7 @@ export const Navigation = () => {
     setActiveId(href.slice(1));
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
-        document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
+        document.querySelector(href)?.scrollIntoView({ behavior: scrollBehavior() });
       }),
     );
   };

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, CalendarClock } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarClock, ExternalLink, Github } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useProjects } from "@/hooks/useProjects";
@@ -38,8 +38,8 @@ export default function ProjectPage() {
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-4 px-6">
-          <Link to="/" className="font-semibold tracking-tight hover:text-primary">
-            Mounir Abderrahmani
+          <Link to="/" className="whitespace-nowrap font-semibold tracking-tight hover:text-primary">
+            Mounir<span className="hidden sm:inline"> Abderrahmani</span>
           </Link>
           <nav className="flex items-center gap-2">
             <Button variant="ghost" size="sm" asChild>
@@ -47,9 +47,10 @@ export default function ProjectPage() {
                 <ArrowLeft className="mr-1.5 h-4 w-4" aria-hidden="true" /> All projects
               </Link>
             </Button>
-            <Button size="sm" asChild className="hidden sm:inline-flex">
-              <Link to="/#book">
-                <CalendarClock className="mr-1.5 h-4 w-4" aria-hidden="true" /> Book a call
+            <Button size="sm" asChild>
+              <Link to="/#book" aria-label="Book a call">
+                <CalendarClock className="h-4 w-4 sm:mr-1.5" aria-hidden="true" />
+                <span className="hidden sm:inline">Book a call</span>
               </Link>
             </Button>
           </nav>
@@ -89,6 +90,25 @@ export default function ProjectPage() {
                     <Badge variant="outline" className="text-muted-foreground">{STATUS_LABELS[project.status]}</Badge>
                   )}
                 </div>
+                {/* The project's own links, above the fold (they were only at the very bottom). */}
+                {(project.liveUrl || project.githubUrl) && (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {project.liveUrl && (
+                      <Button size="sm" asChild>
+                        <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
+                          <ExternalLink className="mr-1.5 h-4 w-4" aria-hidden="true" /> Visit live site
+                        </a>
+                      </Button>
+                    )}
+                    {project.githubUrl && (
+                      <Button size="sm" variant="outline" asChild>
+                        <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
+                          <Github className="mr-1.5 h-4 w-4" aria-hidden="true" /> Source
+                        </a>
+                      </Button>
+                    )}
+                  </div>
+                )}
               </div>
             </header>
 
