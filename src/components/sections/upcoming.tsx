@@ -278,7 +278,14 @@ export function Upcoming() {
         {/* Footer note */}
         {!loading && (
           <p className="text-center text-xs text-muted-foreground/60 pt-2">
-            Roadmap updated {new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" })} · Subject to change based on priorities
+            {/* The newest real edit, not today's month (which always looked fresh). */}
+            {(() => {
+              const last = Math.max(0, ...upcoming.map((p) => p.updatedAt || 0));
+              return last > 0
+                ? `Roadmap updated ${new Date(last).toLocaleDateString("en-US", { month: "long", year: "numeric" })} · `
+                : "";
+            })()}
+            Subject to change based on priorities
           </p>
         )}
       </div>
