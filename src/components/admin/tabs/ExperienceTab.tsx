@@ -14,6 +14,7 @@ import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useExperience, type Experience, type ExperienceInput, EXPERIENCE_COLLECTION } from "@/hooks/useExperience";
+import { logAdminEvent } from "@/lib/admin-events";
 import { useToast } from "@/hooks/use-toast";
 import { db, isFirebaseEnabled } from "@/lib/firebase";
 import { sanitizeDoc } from "@/utils/firestore-write";
@@ -113,6 +114,7 @@ export function ExperienceTab() {
       }
       setOpen(false);
       toast({ title: editId ? "Experience updated" : "Experience added", description: form.title });
+      logAdminEvent(editId ? "content.updated" : "content.created", `${editId ? "Edited" : "Added"} experience "${form.title}"`, EXPERIENCE_COLLECTION, editId ?? undefined);
     } catch (e) {
       console.error(e);
       toast({ title: "Failed to save experience", description: String(e), variant: "destructive" });

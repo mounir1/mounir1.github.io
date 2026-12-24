@@ -482,6 +482,7 @@ export function ProjectsTab() {
       }));
       setAddOpen(false);
       toast({ title: "Project added", description: data.title });
+      logAdminEvent("content.created", `Added project "${data.title}"`, PROJECTS_COLLECTION);
     } catch (e) {
       console.error("Failed to add project:", e);
       toast({ title: "Failed to add project", description: String(e), variant: "destructive" });
@@ -499,6 +500,7 @@ export function ProjectsTab() {
       );
       setEditProject(null);
       toast({ title: "Project updated", description: data.title });
+      logAdminEvent("content.updated", `Edited project "${data.title}"`, PROJECTS_COLLECTION, editProject.id);
     } catch (e) {
       console.error("Failed to update project:", e);
       toast({ title: "Failed to update project", description: String(e), variant: "destructive" });

@@ -48,19 +48,19 @@ Audit basis: `pages/Admin.tsx`, all `components/admin/**`, `firestore.rules`. Or
 - [ ] **Command palette** (Priority: Low) (Agent: claude) — Ctrl+K search across projects, experience, skills, messages; jump to edit.
 
 #### Phase 3 — events & actions
-- [ ] **Event log** (Priority: High) (Agent: claude) — `admin_events` collection (owner write/read): `{ type, entity, entityId, summary, before?, after?, at }` written by every admin action (created / updated / deleted / featured / synced / call confirmed…). Activity feed on Overview with filters; "restore this version" from `before`. Visitor events (message.created, appointment.requested) are read from `contact_messages`, not written by visitors. — Started 2026-12-23: `src/lib/admin-events.ts`, written on delete/restore/purge/sync/reseed/call actions, feed on Overview. Open: create/update events, filters, restore-from-before.
+- [ ] **Event log** (Priority: High) (Agent: claude) — `admin_events` collection (owner write/read): `{ type, entity, entityId, summary, before?, after?, at }` written by every admin action (created / updated / deleted / featured / synced / call confirmed…). Activity feed on Overview with filters; "restore this version" from `before`. Visitor events (message.created, appointment.requested) are read from `contact_messages`, not written by visitors. — Started 2026-12-23: `src/lib/admin-events.ts`, written on delete/restore/purge/sync/reseed/call actions, feed on Overview. 2026-12-24: create/update events from every tab (projects, experience, skills, testimonials, links, settings) and All/Content/Bookings/Data filters on the feed. Open: restore-from-before (needs `before` snapshots).
 - [ ] **Telegram two-way actions** (Priority: High) (Agent: claude) — inline Confirm / Propose / Decline buttons on call notifications and Archive / Spam on messages; the Worker updates Firestore via a service account (REST + signed JWT) and writes an event. Commands: /today, /calls, /inbox. Depends on: bot set up, Phase 0.
 - [ ] **Automations (trigger → action)** (Priority: Medium) (Agent: claude) — Worker Cron Triggers, toggled in Settings → Automations:
   - appointment.confirmed → Telegram reminder 24 h and 1 h before; .ics to the visitor
   - message unanswered > 24 h → Telegram nudge; daily 09:00 digest
   - spam signals (honeypot, repeat sender, link-stuffed text) → auto-mark spam
-  - weekly link check → Telegram alert on failures
+  - weekly link check → Telegram alert on failures — 2026-12-24: `scripts/check-links.mjs` + `.github/workflows/link-check.yml` (Mondays; a failed run emails the owner). Open: Telegram alert once the bot exists.
   - content changed → reminder to Sync / regenerate the CV
 - [ ] **Visitor auto-acknowledgement** (Priority: Medium) (Agent: triage) — email the visitor on submit (Resend/Brevo free tier, from the Worker); pick provider + sender domain first.
 
 #### Phase 4 — quality
 - [x] **Rules tests** (Priority: High) (Agent: claude) — emulator tests for `isOwner` (verified vs unverified), appointment validation and `admin_events`. — Done 2026-12-23: `npm run test:rules` (emulator, 10 tests), in CI since 2026-12-24 (the 12-23 workflow edit had silently not applied).
-- [ ] **Playwright E2E for admin** (Priority: Medium) (Agent: claude) — login (emulator), CRUD, sync, inbox actions, confirm-call flow.
+- [ ] **Playwright E2E for admin** (Priority: Medium) (Agent: claude) — 2026-12-24: public smoke suite exists (`e2e/`, puppeteer-core, runs in CI after Build); admin flows still need an emulator-backed signed-in session. Planned: login (emulator), CRUD, sync, inbox actions, confirm-call flow.
 - [ ] **Error reporting** (Priority: Low) (Agent: triage) — admin failures to `admin_events` (type `error`) as a free first step.
 
 ### Design polish 2026-12-23

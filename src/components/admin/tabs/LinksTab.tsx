@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { GuardedDialogContent as DialogContent } from "@/components/admin/guarded-dialog";
 import { useLinks, type PortfolioLink, type PortfolioLinkInput } from "@/hooks/useLinks";
+import { logAdminEvent } from "@/lib/admin-events";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Trash2, ExternalLink, Link, Loader2, RefreshCw, Download, Edit } from "lucide-react";
 
@@ -135,6 +136,7 @@ export function LinksTab() {
       setAddForm({ ...EMPTY_LINK });
       setAddOpen(false);
       toast({ title: "Link added", description: addForm.label });
+      logAdminEvent("content.created", `Added link "${addForm.label}"`, LINKS_COLLECTION);
     } catch (e) {
       toast({ title: "Failed to add link", description: String(e), variant: "destructive" });
     } finally { setSaving(false); }
@@ -148,6 +150,7 @@ export function LinksTab() {
       await updateLink(editId, editForm);
       setEditOpen(false);
       toast({ title: "Link updated", description: editForm.label });
+      logAdminEvent("content.updated", `Edited link "${editForm.label}"`, LINKS_COLLECTION, editId);
     } catch (e) {
       toast({ title: "Failed to update link", description: String(e), variant: "destructive" });
     } finally { setSaving(false); }

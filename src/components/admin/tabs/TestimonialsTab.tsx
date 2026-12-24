@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { GuardedDialogContent as DialogContent } from "@/components/admin/guarded-dialog";
 import { useTestimonials, DEFAULT_TESTIMONIAL, type Testimonial, type TestimonialInput } from "@/hooks/useTestimonials";
+import { logAdminEvent } from "@/lib/admin-events";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Edit, Trash2, Eye, EyeOff, Star, MessageSquare, ExternalLink, Loader2, Download } from "lucide-react";
 
@@ -96,6 +97,7 @@ export function TestimonialsTab() {
       else await addTestimonial(form);
       setOpen(false);
       toast({ title: editId ? "Testimonial updated" : "Testimonial added", description: form.author });
+      logAdminEvent(editId ? "content.updated" : "content.created", `${editId ? "Edited" : "Added"} testimonial from ${form.author}`, TESTIMONIALS_COLLECTION, editId ?? undefined);
     } catch (e) {
       console.error("Failed to save testimonial:", e);
       toast({ title: "Failed to save testimonial", description: String(e), variant: "destructive" });

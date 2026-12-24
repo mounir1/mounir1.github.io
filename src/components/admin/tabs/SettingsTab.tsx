@@ -9,6 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useSettings, type SiteSettings, type AvailabilityStatus } from "@/hooks/useSettings";
+import { logAdminEvent } from "@/lib/admin-events";
 import { useToast } from "@/hooks/use-toast";
 import {
   Settings, User, Globe, BarChart3, Zap, Save, Loader2,
@@ -80,6 +81,7 @@ export function SettingsTab() {
       await saveSettings(draft);
       setSaved(true);
       toast({ title: "Settings saved", description: "Changes are live on the site." });
+      logAdminEvent("content.updated", "Saved site settings", "settings");
       setTimeout(() => setSaved(false), 3000);
     } catch (e) {
       console.error("Failed to save settings:", e);

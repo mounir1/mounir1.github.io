@@ -15,6 +15,7 @@ import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useSkills, type Skill, type SkillInput, type SkillCategory, SKILLS_COLLECTION } from "@/hooks/useSkills";
+import { logAdminEvent } from "@/lib/admin-events";
 import { useToast } from "@/hooks/use-toast";
 import { db, isFirebaseEnabled } from "@/lib/firebase";
 import { sanitizeDoc } from "@/utils/firestore-write";
@@ -123,6 +124,7 @@ export function SkillsTab() {
       }
       setOpen(false);
       toast({ title: editId ? "Skill updated" : "Skill added", description: form.name });
+      logAdminEvent(editId ? "content.updated" : "content.created", `${editId ? "Edited" : "Added"} skill "${form.name}"`, SKILLS_COLLECTION, editId ?? undefined);
     } catch (e) {
       console.error(e);
       toast({ title: "Failed to save skill", description: String(e), variant: "destructive" });

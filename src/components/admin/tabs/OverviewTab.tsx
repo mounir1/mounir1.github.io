@@ -6,11 +6,11 @@ import {
   ExternalLink, TrendingUp, Settings, Star, Eye, Mail,
   MessageSquare, Activity, AlertTriangle, CheckCircle2, CalendarClock,
 } from "lucide-react";
-import { useAdminEvents } from "@/lib/admin-events";
+import { EVENT_GROUP_LABELS, eventGroup, useAdminEvents, type AdminEventGroup } from "@/lib/admin-events";
 import { useProjects } from "@/hooks/useProjects";
 import { useContactMessages } from "@/hooks/useContactMessages";
 import { useTestimonials } from "@/hooks/useTestimonials";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 interface OverviewTabProps {
   onNavigate: (tab: string) => void;
@@ -20,7 +20,13 @@ export function OverviewTab({ onNavigate }: OverviewTabProps) {
   const { projects }                     = useProjects(true); // admin: include hidden projects in dashboard counts
   const { messages, unreadCount, pendingAppointments } = useContactMessages();
   const { testimonials, featured: featuredTestimonials } = useTestimonials(true);
-  const { events, available: eventsAvailable } = useAdminEvents(10);
+  // Load more than is shown so a filter still has something to list.
+  const { events, available: eventsAvailable } = useAdminEvents(40);
+  const [eventFilter, setEventFilter] = useState<AdminEventGroup | "all">("all");
+  const shownEvents = useMemo(
+    () => events.filter((e) => eventFilter === "all" || eventGroup(e.type) === eventFilter).slice(0, 10),
+    [events, eventFilter],
+  );
 
   const stats = useMemo(() => ({
     total:         projects.length,
@@ -176,15 +182,33 @@ export function OverviewTab({ onNavigate }: OverviewTabProps) {
               <Activity className="h-4 w-4" />
               Recent activity
             </CardTitle>
+            {eventsAvailable && events.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 pt-1" role="group" aria-label="Filter activity">
+                {(["all", ...Object.keys(EVENT_GROUP_LABELS)] as (AdminEventGroup | "all")[]).map((g) => (
+                  <Button
+                    key={g}
+                    size="sm"
+                    variant={eventFilter === g ? "default" : "outline"}
+                    className="h-7 px-2.5 text-xs"
+                    aria-pressed={eventFilter === g}
+                    onClick={() => setEventFilter(g)}
+                  >
+                    {g === "all" ? "All" : EVENT_GROUP_LABELS[g]}
+                  </Button>
+                ))}
+              </div>
+            )}
           </CardHeader>
           <CardContent>
             {!eventsAvailable ? (
               <p className="text-sm text-muted-foreground">Deploy firestore.rules to start the activity log.</p>
             ) : events.length === 0 ? (
               <p className="text-sm text-muted-foreground">No activity recorded yet.</p>
+            ) : shownEvents.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Nothing in this category among the latest {events.length} events.</p>
             ) : (
               <ol className="space-y-3">
-                {events.map((e) => (
+                {shownEvents.map((e) => (
                   <li key={e.id} className="flex gap-3 text-sm">
                     <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
                     <span className="min-w-0">

@@ -23,6 +23,21 @@ export type AdminEventType =
   | "appointment.completed"
   | "message.status";
 
+export type AdminEventGroup = "content" | "bookings" | "data";
+
+export const EVENT_GROUP_LABELS: Record<AdminEventGroup, string> = {
+  content: "Content",
+  bookings: "Bookings",
+  data: "Data",
+};
+
+/** Which feed filter an event belongs to. Unknown types count as content. */
+export function eventGroup(type: string): AdminEventGroup {
+  if (type.startsWith("appointment.") || type.startsWith("message.")) return "bookings";
+  if (type.startsWith("data.")) return "data";
+  return "content";
+}
+
 export interface AdminEvent {
   id: string;
   type: AdminEventType;
