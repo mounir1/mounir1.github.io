@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect } from "react";
+import { HOME_META, setPageMeta } from "@/lib/page-meta";
 import { DeferredSection, revealAllWhenIdle, scrollToHashWhenReady } from "@/components/ui/deferred-section";
 // ── Above-fold: loaded eagerly (critical render path) ─────────────────────────
 import { Navigation } from "@/components/ui/navigation";
@@ -134,6 +135,7 @@ const Index = () => {
   const hasFirebaseLinks = links.filter((l) => l.active).length > 0;
 
   // Below-fold sections mount as they near the viewport; the rest once idle.
+  useEffect(() => setPageMeta(HOME_META), []);
   useEffect(() => revealAllWhenIdle(), []);
   useEffect(() => scrollToHashWhenReady(), []);
 

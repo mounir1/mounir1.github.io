@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildJsonLd, buildLlmsTxt, buildSitemap, fillRegion, renderFallbackHtml } from "./seo-content";
+import { buildJsonLd, buildLlmsTxt, buildProjectPages, buildSitemap, fillRegion, renderFallbackHtml } from "./seo-content";
 
 describe("seo content", () => {
   it("emits valid JSON-LD that cannot close its script tag", () => {
@@ -26,5 +26,42 @@ describe("seo content", () => {
   it("replaces a marked region including its markers, and fails loudly without one", () => {
     expect(fillRegion("a<!--seo:x-->old<!--/seo:x-->b", "x", "$1new")).toBe("a$1newb");
     expect(() => fillRegion("nothing", "x", "y")).toThrow(/seo:x/);
+  });
+});
+
+describe("project pages", () => {
+  const base = `<html><head><title>x</title><meta name="description" content="d"><link rel="canonical" href="c">
+    <link rel="preload" as="image" href="/profile.webp" type="image/webp" fetchpriority="high">
+    <meta property="og:type" content="profile"><meta property="profile:first_name" content="M">
+    <meta property="og:url" content="u"><meta property="og:title" content="t"><meta property="og:description" content="d">
+    <meta property="og:image" content="i"><meta property="og:image:width" content="1200">
+    <meta name="twitter:url" content="u"><meta name="twitter:title" content="t"><meta name="twitter:description" content="d"><meta name="twitter:image" content="i">
+    <script type="application/ld+json">{}</script></head><body><div id="root"><main id="seo-fallback">home</main></div></body></html>`;
+
+  it("writes one page per visible project with unique slugs and its own head", async () => {
+    const { projectSlug } = await import("../../src/lib/project-slug");
+    const pages = buildProjectPages(base);
+    expect(pages.length).toBeGreaterThan(10);
+    expect(new Set(pages.map((p) => p.path)).size).toBe(pages.length);
+    for (const { path, html } of pages) {
+      expect(path).toMatch(/^\/projects\/[a-z0-9-]+\/$/);
+      expect(html).toContain(`<link rel="canonical" href="https://mounir1.github.io${path}">`);
+      expect(html).not.toMatch(/profile:|og:image:width|\/profile\.webp/);
+      expect(html.match(/<h1/g)).toHaveLength(1);
+      const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]);
+      expect(ld["@graph"][0]["@type"]).toBe("CreativeWork");
+      const desc = html.match(/name="description" content="([^"]*)"/)![1];
+      expect(desc.length).toBeLessThanOrEqual(160);
+    }
+    expect(projectSlug("Nava PMS — Hospitality Property Management Front-End")).toBe("nava-pms");
+  });
+
+  it("fails loudly when the template loses a tag it rewrites", () => {
+    expect(() => buildProjectPages("<html></html>")).toThrow(/missing/);
+  });
+
+  it("lists every project page in the sitemap", () => {
+    const sm = buildSitemap("2026-12-24");
+    expect(sm.match(/<loc>/g)!.length).toBe(buildProjectPages(base).length + 1);
   });
 });

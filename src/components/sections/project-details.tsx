@@ -3,15 +3,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, Github, PlayCircle, BookOpen, Calendar, Users, Briefcase } from "lucide-react";
 import type { Project } from "@/hooks/useProjects";
-
-const STATUS_LABELS: Record<string, string> = {
-  active: "Live",
-  completed: "Completed",
-  "in-development": "In development",
-  "in-progress": "In progress",
-  maintenance: "Maintenance",
-  archived: "Archived",
-};
+import { Link } from "react-router-dom";
+import { Maximize2 } from "lucide-react";
+import { projectPath } from "@/lib/project-slug";
+import { STATUS_LABELS } from "@/lib/project-display";
 
 function List({ title, items }: { title: string; items?: string[] }) {
   if (!items?.length) return null;
@@ -27,6 +22,84 @@ function List({ title, items }: { title: string; items?: string[] }) {
         ))}
       </ul>
     </section>
+  );
+}
+
+/** Facts, highlights, stack and links: shared by the dialog and the project page. */
+export function ProjectBody({ project }: { project: Project }) {
+  return (
+    <>
+      {(project.role || project.duration || project.teamSize || project.clientInfo?.isPublic) && (
+        <dl className="grid gap-3 rounded-xl border border-border/60 bg-muted/20 p-4 text-sm sm:grid-cols-3">
+          {project.role && (
+            <div>
+              <dt className="flex items-center gap-1.5 text-xs text-muted-foreground"><Briefcase className="h-3.5 w-3.5" /> Role</dt>
+              <dd className="mt-0.5 font-medium">{project.role}</dd>
+            </div>
+          )}
+          {project.duration && (
+            <div>
+              <dt className="flex items-center gap-1.5 text-xs text-muted-foreground"><Calendar className="h-3.5 w-3.5" /> Duration</dt>
+              <dd className="mt-0.5 font-medium">{project.duration}</dd>
+            </div>
+          )}
+          {project.teamSize ? (
+            <div>
+              <dt className="flex items-center gap-1.5 text-xs text-muted-foreground"><Users className="h-3.5 w-3.5" /> Team</dt>
+              <dd className="mt-0.5 font-medium">{project.teamSize === 1 ? "Solo" : `${project.teamSize} people`}</dd>
+            </div>
+          ) : null}
+          {project.clientInfo?.isPublic && (
+            <div>
+              <dt className="text-xs text-muted-foreground">Client</dt>
+              <dd className="mt-0.5 font-medium">{project.clientInfo.name}</dd>
+            </div>
+          )}
+        </dl>
+      )}
+
+      <List title="Highlights" items={project.achievements} />
+      <div className="grid gap-6 md:grid-cols-2">
+        <List title="Challenges" items={project.challenges} />
+        <List title="Solutions" items={project.solutions} />
+      </div>
+
+      {project.technologies?.length > 0 && (
+        <section className="space-y-2.5">
+          <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Stack</h3>
+          <div className="flex flex-wrap gap-1.5">
+            {project.technologies.map((t) => (
+              <span key={t} className="rounded-md bg-muted/60 px-2 py-1 text-xs font-medium text-muted-foreground">{t}</span>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {(project.liveUrl || project.githubUrl || project.demoUrl || project.caseStudyUrl) && (
+        <div className="flex flex-wrap gap-2 border-t border-border/60 pt-5">
+          {project.liveUrl && (
+            <Button asChild>
+              <a href={project.liveUrl} target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-2 h-4 w-4" /> Visit live site</a>
+            </Button>
+          )}
+          {project.demoUrl && (
+            <Button variant="outline" asChild>
+              <a href={project.demoUrl} target="_blank" rel="noopener noreferrer"><PlayCircle className="mr-2 h-4 w-4" /> Demo</a>
+            </Button>
+          )}
+          {project.githubUrl && (
+            <Button variant="outline" asChild>
+              <a href={project.githubUrl} target="_blank" rel="noopener noreferrer"><Github className="mr-2 h-4 w-4" /> Source code</a>
+            </Button>
+          )}
+          {project.caseStudyUrl && project.caseStudyUrl !== project.liveUrl && (
+            <Button variant="ghost" asChild>
+              <a href={project.caseStudyUrl} target="_blank" rel="noopener noreferrer"><BookOpen className="mr-2 h-4 w-4" /> Related site</a>
+            </Button>
+          )}
+        </div>
+      )}
+    </>
   );
 }
 
@@ -61,76 +134,13 @@ export function ProjectDetails({ project, onClose }: { project: Project | null; 
               {project.longDescription || project.description}
             </DialogDescription>
 
-            {(project.role || project.duration || project.teamSize || project.clientInfo?.isPublic) && (
-              <dl className="grid gap-3 rounded-xl border border-border/60 bg-muted/20 p-4 text-sm sm:grid-cols-3">
-                {project.role && (
-                  <div>
-                    <dt className="flex items-center gap-1.5 text-xs text-muted-foreground"><Briefcase className="h-3.5 w-3.5" /> Role</dt>
-                    <dd className="mt-0.5 font-medium">{project.role}</dd>
-                  </div>
-                )}
-                {project.duration && (
-                  <div>
-                    <dt className="flex items-center gap-1.5 text-xs text-muted-foreground"><Calendar className="h-3.5 w-3.5" /> Duration</dt>
-                    <dd className="mt-0.5 font-medium">{project.duration}</dd>
-                  </div>
-                )}
-                {project.teamSize ? (
-                  <div>
-                    <dt className="flex items-center gap-1.5 text-xs text-muted-foreground"><Users className="h-3.5 w-3.5" /> Team</dt>
-                    <dd className="mt-0.5 font-medium">{project.teamSize === 1 ? "Solo" : `${project.teamSize} people`}</dd>
-                  </div>
-                ) : null}
-                {project.clientInfo?.isPublic && (
-                  <div>
-                    <dt className="text-xs text-muted-foreground">Client</dt>
-                    <dd className="mt-0.5 font-medium">{project.clientInfo.name}</dd>
-                  </div>
-                )}
-              </dl>
-            )}
-
-            <List title="Highlights" items={project.achievements} />
-            <div className="grid gap-6 md:grid-cols-2">
-              <List title="Challenges" items={project.challenges} />
-              <List title="Solutions" items={project.solutions} />
-            </div>
-
-            {project.technologies?.length > 0 && (
-              <section className="space-y-2.5">
-                <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Stack</h3>
-                <div className="flex flex-wrap gap-1.5">
-                  {project.technologies.map((t) => (
-                    <span key={t} className="rounded-md bg-muted/60 px-2 py-1 text-xs font-medium text-muted-foreground">{t}</span>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {(project.liveUrl || project.githubUrl || project.demoUrl || project.caseStudyUrl) && (
-              <div className="flex flex-wrap gap-2 border-t border-border/60 pt-5">
-                {project.liveUrl && (
-                  <Button asChild>
-                    <a href={project.liveUrl} target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-2 h-4 w-4" /> Visit live site</a>
-                  </Button>
-                )}
-                {project.demoUrl && (
-                  <Button variant="outline" asChild>
-                    <a href={project.demoUrl} target="_blank" rel="noopener noreferrer"><PlayCircle className="mr-2 h-4 w-4" /> Demo</a>
-                  </Button>
-                )}
-                {project.githubUrl && (
-                  <Button variant="outline" asChild>
-                    <a href={project.githubUrl} target="_blank" rel="noopener noreferrer"><Github className="mr-2 h-4 w-4" /> Source code</a>
-                  </Button>
-                )}
-                {project.caseStudyUrl && project.caseStudyUrl !== project.liveUrl && (
-                  <Button variant="ghost" asChild>
-                    <a href={project.caseStudyUrl} target="_blank" rel="noopener noreferrer"><BookOpen className="mr-2 h-4 w-4" /> Related site</a>
-                  </Button>
-                )}
-              </div>
-            )}
+            <ProjectBody project={project} />
+            <Link
+              to={projectPath(project.title)}
+              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+            >
+              <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" /> Open as a page (shareable link)
+            </Link>
           </div>
         </DialogContent>
       )}

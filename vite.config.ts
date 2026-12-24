@@ -1,9 +1,9 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
-import { writeFileSync } from "fs";
+import { mkdirSync, readFileSync, writeFileSync } from "fs";
 import type { Plugin } from "vite";
-import { buildJsonLd, buildLlmsTxt, buildSitemap, fillRegion, renderFallbackHtml } from "./scripts/seo/seo-content";
+import { buildJsonLd, buildLlmsTxt, buildProjectPages, buildSitemap, fillRegion, renderFallbackHtml } from "./scripts/seo/seo-content";
 
 /**
  * Generates the SEO surface from src/data: the crawler fallback inside #root,
@@ -23,6 +23,14 @@ function seoPlugin(): Plugin {
     closeBundle() {
       writeFileSync(path.join(outDir, "llms.txt"), buildLlmsTxt());
       writeFileSync(path.join(outDir, "sitemap.xml"), buildSitemap(new Date().toISOString().slice(0, 10)));
+      // Static per-project pages: GitHub Pages serves them with 200, so each
+      // project is indexable with its own title, description and preview.
+      const base = readFileSync(path.join(outDir, "index.html"), "utf8");
+      for (const page of buildProjectPages(base)) {
+        const dir = path.join(outDir, page.path);
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(path.join(dir, "index.html"), page.html);
+      }
     },
   };
 }

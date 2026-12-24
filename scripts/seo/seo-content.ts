@@ -10,6 +10,7 @@
 import { initialProjects } from "../../src/data/initial-projects";
 import { initialExperience } from "../../src/data/initial-experience";
 import { initialSkills } from "../../src/data/initial-skills";
+import { projectPath } from "../../src/lib/project-slug";
 
 export const SITE = {
   url: "https://mounir1.github.io",
@@ -51,8 +52,8 @@ export function renderFallbackHtml(): string {
   const proj = projects
     .map((p) => {
       const url = publicUrl(p);
-      const title = url ? `<a href="${esc(url)}">${esc(p.title)}</a>` : esc(p.title);
-      return `<li>${title} — ${esc(p.description)}</li>`;
+      const live = url ? ` (<a href="${esc(url)}">${p.liveUrl ? "live site" : "source"}</a>)` : "";
+      return `<li><a href="${projectPath(p.title)}">${esc(p.title)}</a> — ${esc(p.description)}${live}</li>`;
     })
     .join("\n        ");
 
@@ -155,7 +156,7 @@ export function buildLlmsTxt(): string {
     "",
     ...projects.map((p) => {
       const url = publicUrl(p);
-      return url ? `- [${p.title}](${url}): ${p.description}` : `- ${p.title}: ${p.description}`;
+      return `- [${p.title}](${SITE.url}${projectPath(p.title)}): ${p.description}${url ? ` Live: ${url}` : ""}`;
     }),
     "",
     "## Profiles",
@@ -168,16 +169,17 @@ export function buildLlmsTxt(): string {
 }
 
 export function buildSitemap(lastmod: string): string {
+  const url = (loc: string, priority: string, freq: string) => `  <url>
+    <loc>${loc}</loc>
+    <lastmod>${lastmod}</lastmod>
+    <changefreq>${freq}</changefreq>
+    <priority>${priority}</priority>
+  </url>`;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <!-- Generated at build time (vite.config.ts → scripts/seo). Single-page site:
-       only the canonical URL; Google ignores #fragments. -->
-  <url>
-    <loc>${SITE.url}/</loc>
-    <lastmod>${lastmod}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
+  <!-- Generated at build time (vite.config.ts → scripts/seo). The home page
+       plus one static page per visible project; Google ignores #fragments. -->
+${[url(`${SITE.url}/`, "1.0", "weekly"), ...visibleProjects().map((p) => url(`${SITE.url}${projectPath(p.title)}`, "0.7", "monthly"))].join("\n")}
 </urlset>
 `;
 }
@@ -191,4 +193,110 @@ export function fillRegion(html: string, name: string, content: string): string 
   const re = new RegExp(`<!--seo:${name}-->[\\s\\S]*?<!--/seo:${name}-->`);
   if (!re.test(html)) throw new Error(`index.html is missing the <!--seo:${name}--> region`);
   return html.replace(re, () => content);
+}
+
+type SeedProject = (typeof initialProjects)[number];
+
+const absolute = (src: string) => (src.startsWith("http") ? src : `${SITE.url}${src.startsWith("/") ? "" : "/"}${src}`);
+
+function projectJsonLd(p: SeedProject): string {
+  const path = projectPath(p.title);
+  const url = publicUrl(p);
+  const graph = [
+    {
+      "@type": "CreativeWork",
+      "@id": `${SITE.url}${path}#work`,
+      name: p.title,
+      headline: p.title,
+      description: p.longDescription || p.description,
+      url: `${SITE.url}${path}`,
+      ...(p.image ? { image: absolute(p.image) } : {}),
+      genre: p.category,
+      keywords: (p.technologies ?? []).join(", "),
+      ...(p.startDate ? { dateCreated: p.startDate } : {}),
+      ...(url ? { sameAs: url } : {}),
+      creator: { "@type": "Person", "@id": `${SITE.url}/#person`, name: SITE.name, url: SITE.url },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE.url}/` },
+        { "@type": "ListItem", position: 2, name: "Projects", item: `${SITE.url}/#projects` },
+        { "@type": "ListItem", position: 3, name: p.title, item: `${SITE.url}${path}` },
+      ],
+    },
+  ];
+  return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }, null, 2).replace(/</g, "\\u003c");
+}
+
+function projectFallback(p: SeedProject): string {
+  const list = (title: string, items?: string[]) =>
+    items?.length ? `<h2>${title}</h2>\n      <ul>${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : "";
+  const links = [
+    p.liveUrl && `<a href="${esc(p.liveUrl)}">Live site</a>`,
+    p.githubUrl && `<a href="${esc(p.githubUrl)}">Source code</a>`,
+    `<a href="${SITE.url}/#projects">All projects</a>`,
+    `<a href="${SITE.url}/#book">Book a call</a>`,
+  ].filter(Boolean);
+  const facts = [p.role && `Role: ${esc(p.role)}`, p.duration && `Duration: ${esc(p.duration)}`, `Category: ${esc(p.category)}`]
+    .filter(Boolean)
+    .join(" · ");
+  return `<main id="seo-fallback" style="max-width:52rem;margin:0 auto;padding:2.5rem 1.25rem;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.65;">
+      <p><a href="${SITE.url}/">${esc(SITE.name)}</a> › Projects</p>
+      <h1 style="font-size:1.9rem;margin:0 0 .5rem;">${esc(p.title)}</h1>
+      <p>${facts}</p>
+      <p>${esc(p.longDescription || p.description)}</p>
+      ${list("Highlights", p.achievements)}
+      ${list("Challenges", p.challenges)}
+      ${list("Solutions", p.solutions)}
+      <h2>Stack</h2>
+      <p>${(p.technologies ?? []).map(esc).join(" · ")}</p>
+      <p>${links.join(" · ")}</p>
+    </main>`;
+}
+
+const metaDescription = (text: string) => {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= 155) return clean;
+  const cut = clean.slice(0, 154);
+  return `${cut.slice(0, cut.lastIndexOf(" "))}…`;
+};
+
+/**
+ * One static HTML file per visible project, derived from the built home page:
+ * same app bundle (React then renders the /projects/:slug route), but its own
+ * title, description, canonical, social tags, JSON-LD and crawler text.
+ */
+export function buildProjectPages(baseHtml: string): Array<{ path: string; html: string }> {
+  return visibleProjects().map((p) => {
+    const path = projectPath(p.title);
+    const url = `${SITE.url}${path}`;
+    const title = esc(`${p.title} — ${SITE.name}`);
+    const desc = esc(metaDescription(p.description));
+    const image = p.image ? absolute(p.image) : SITE.image;
+    const sub = (html: string, re: RegExp, value: string) => {
+      if (!re.test(html)) throw new Error(`project page template is missing ${re}`);
+      return html.replace(re, () => value);
+    };
+    let html = baseHtml;
+    html = sub(html, /<title>[^<]*<\/title>/, `<title>${title}</title>`);
+    html = sub(html, /<meta name="description" content="[^"]*">/, `<meta name="description" content="${desc}">`);
+    html = sub(html, /<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url}">`);
+    html = sub(html, /<meta property="og:type" content="[^"]*">/, '<meta property="og:type" content="article">');
+    html = sub(html, /<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${url}">`);
+    html = sub(html, /<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${title}">`);
+    html = sub(html, /<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${desc}">`);
+    html = sub(html, /<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${image}">`);
+    html = sub(html, /<meta name="twitter:url" content="[^"]*">/, `<meta name="twitter:url" content="${url}">`);
+    html = sub(html, /<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${title}">`);
+    html = sub(html, /<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${desc}">`);
+    html = sub(html, /<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${image}">`);
+    // Profile-only tags and the home-page LCP preload do not belong on a project page.
+    html = html.replace(/\s*<meta property="profile:[^"]+" content="[^"]*">/g, "");
+    html = html.replace(/\s*<meta property="og:image:(width|height|alt|type)" content="[^"]*">/g, "");
+    html = html.replace(/\s*<link rel="preload" as="image" href="\/profile\.webp"[^>]*>/, "");
+    html = sub(html, /<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">\n${projectJsonLd(p)}\n    </script>`);
+    html = sub(html, /<main id="seo-fallback"[\s\S]*?<\/main>/, projectFallback(p));
+    return { path, html };
+  });
 }

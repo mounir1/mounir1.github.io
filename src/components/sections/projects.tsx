@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { FEATURED_LIMIT } from "@/lib/project-display";
 import { track } from "@/lib/track";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -28,9 +29,7 @@ function useCategoryFilters(projects: { category: string }[]): string[] {
   }, [projects]);
 }
 
-/** Larger cards are reserved for the strongest work; the rest go to the compact list. */
-import { FEATURED_LIMIT } from "@/lib/project-display";
-
+/** Only unusual states get a badge on cards; live/completed is the default. */
 const STATUS_LABELS: Record<string, string> = {
   "in-development": "In development",
   "in-progress": "In progress",

@@ -1,26 +1,42 @@
-import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
+import { Link } from "react-router-dom";
+import { ArrowLeft, FolderOpen, CalendarClock } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const NotFound = () => {
-  const location = useLocation();
-
   useEffect(() => {
-    console.error(
-      "404 Error: User attempted to access non-existent route:",
-      location.pathname
-    );
-  }, [location.pathname]);
+    const prev = document.title;
+    document.title = "Page not found — Mounir Abderrahmani";
+    // Keep this URL out of search results.
+    const robots = document.createElement("meta");
+    robots.name = "robots";
+    robots.content = "noindex";
+    document.head.appendChild(robots);
+    return () => {
+      document.title = prev;
+      robots.remove();
+    };
+  }, []);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">404</h1>
-        <p className="text-xl text-gray-600 mb-4">Oops! Page not found</p>
-        <a href="/" className="text-blue-500 hover:text-blue-700 underline">
-          Return to Home
-        </a>
+    <main className="flex min-h-screen items-center justify-center bg-background px-6 text-foreground">
+      <div className="max-w-md text-center">
+        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">404</p>
+        <h1 className="mt-3 text-3xl font-bold tracking-tight">This page does not exist</h1>
+        <p className="mt-3 text-muted-foreground">The link may be old or mistyped. These are a good place to start:</p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Button asChild>
+            <Link to="/"><ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" /> Home</Link>
+          </Button>
+          <Button variant="outline" asChild>
+            <Link to="/#projects"><FolderOpen className="mr-2 h-4 w-4" aria-hidden="true" /> Projects</Link>
+          </Button>
+          <Button variant="outline" asChild>
+            <Link to="/#book"><CalendarClock className="mr-2 h-4 w-4" aria-hidden="true" /> Book a call</Link>
+          </Button>
+        </div>
       </div>
-    </div>
+    </main>
   );
 };
 
