@@ -20,3 +20,24 @@ describe("page meta", () => {
     expect(document.head.querySelector('link[rel="canonical"]')!.getAttribute("href")).toBe("https://mounir1.github.io/projects/a/");
   });
 });
+
+describe("setNoindex", () => {
+  it("rewrites the existing robots tag and restores it", async () => {
+    const { setNoindex } = await import("./page-meta");
+    document.head.innerHTML = '<meta name="robots" content="index, follow">';
+    const restore = setNoindex();
+    expect(document.head.querySelectorAll('meta[name="robots"]')).toHaveLength(1);
+    expect(document.head.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe("noindex");
+    restore();
+    expect(document.head.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe("index, follow");
+  });
+
+  it("adds a tag when the page has none and removes it again", async () => {
+    const { setNoindex } = await import("./page-meta");
+    document.head.innerHTML = "";
+    const restore = setNoindex();
+    expect(document.head.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe("noindex");
+    restore();
+    expect(document.head.querySelector('meta[name="robots"]')).toBeNull();
+  });
+});

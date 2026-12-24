@@ -398,7 +398,7 @@ export const Hero = () => {
                   height={400}
                   loading="eager"
                   decoding="async"
-                  fetchPriority="high"
+                  {...{ fetchpriority: "high" }}
                   className="w-full max-w-lg object-cover aspect-square transition-transform duration-500 group-hover:scale-[1.03]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-primary/20 via-transparent to-transparent pointer-events-none" />

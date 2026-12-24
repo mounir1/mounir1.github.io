@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -104,6 +105,20 @@ export function ProjectBody({ project }: { project: Project }) {
 }
 
 export function ProjectDetails({ project, onClose }: { project: Project | null; onClose: () => void }) {
+  // Opened from code, not a Radix Trigger, so Radix has nowhere to return
+  // focus on close: remember the button that opened it and go back there.
+  const opener = useRef<HTMLElement | null>(null);
+  const isOpen = project !== null;
+  useEffect(() => {
+    if (isOpen) {
+      opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      return;
+    }
+    const el = opener.current;
+    opener.current = null;
+    if (el?.isConnected) requestAnimationFrame(() => el.focus({ preventScroll: true }));
+  }, [isOpen]);
+
   return (
     <Dialog open={project !== null} onOpenChange={(open) => !open && onClose()}>
       {project && (

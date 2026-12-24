@@ -14,6 +14,27 @@ export const HOME_META = {
   path: "/",
 };
 
+/**
+ * Keeps the current route out of search results. Rewrites the one robots tag
+ * from index.html (two conflicting tags are left to each crawler to resolve)
+ * and returns a function that restores it.
+ */
+export function setNoindex(): () => void {
+  let tag = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
+  const created = !tag;
+  if (!tag) {
+    tag = document.createElement("meta");
+    tag.name = "robots";
+    document.head.appendChild(tag);
+  }
+  const prev = tag.content;
+  tag.content = "noindex";
+  return () => {
+    if (created) tag.remove();
+    else tag.content = prev;
+  };
+}
+
 export function setPageMeta({ title, description, path }: { title: string; description: string; path: string }): void {
   document.title = title;
   document.head.querySelector('meta[name="description"]')?.setAttribute("content", description);

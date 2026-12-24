@@ -158,10 +158,12 @@ export const Projects = () => {
           </div>
 
           {/* Category Pills */}
-          <div className="flex flex-wrap gap-2 justify-center">
+          <div className="flex flex-wrap gap-2 justify-center" role="group" aria-label="Filter by category">
             {CATEGORIES.map((cat) => (
               <button
                 key={cat}
+                type="button"
+                aria-pressed={activeCategory === cat}
                 onClick={() => setActiveCategory(cat)}
                 className={`px-4 py-1.5 rounded-full text-sm font-medium border transition-all duration-200 ${
                   activeCategory === cat
@@ -177,8 +179,8 @@ export const Projects = () => {
           {/* Active filter indicator */}
           {hasFilters && (
             <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-              <Filter className="h-3.5 w-3.5" />
-              <span>
+              <Filter className="h-3.5 w-3.5" aria-hidden="true" />
+              <span role="status">
                 Showing {totalVisible} project{totalVisible !== 1 ? "s" : ""}
               </span>
               <button

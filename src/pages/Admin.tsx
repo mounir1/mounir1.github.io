@@ -28,6 +28,7 @@ import { ConfirmHost } from "@/components/admin/confirm";
 import { clearDirty, confirmDiscard, hasUnsavedChanges } from "@/components/admin/dirty-guard";
 import { useContactMessages } from "@/hooks/useContactMessages";
 import { OWNER_EMAIL, isOwnerUser } from "@/lib/owner";
+import { setNoindex } from "@/lib/page-meta";
 
 import {
   BarChart3, Database, Briefcase, Wrench, MessageSquareQuote,
@@ -116,7 +117,7 @@ function AdminUnavailable() {
       <Card className="max-w-lg w-full shadow-glow border-0">
         <CardHeader className="text-center">
           <img src="/mounir-icon.svg" alt="Admin" className="w-16 h-16 mx-auto mb-4 opacity-80" />
-          <CardTitle className="text-2xl">Admin Panel Unavailable</CardTitle>
+          <h1 className="text-2xl font-semibold leading-none tracking-tight">Admin Panel Unavailable</h1>
         </CardHeader>
         <CardContent className="text-center space-y-3">
           <p className="text-muted-foreground">
@@ -174,7 +175,7 @@ function AdminLogin({ auth }: { auth: Auth }) {
       <Card className="max-w-md w-full shadow-glow border-0">
         <CardHeader className="text-center">
           <img src="/mounir-icon.svg" alt="Admin" className="w-16 h-16 mx-auto mb-4 opacity-80" />
-          <CardTitle className="text-2xl">Admin Access</CardTitle>
+          <h1 className="text-2xl font-semibold leading-none tracking-tight">Admin Access</h1>
           <p className="text-muted-foreground">Sign in to manage your portfolio</p>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -408,6 +409,15 @@ function AdminShell({ user, auth }: { user: User; auth: Auth }) {
 // ─── Root Export ──────────────────────────────────────────────────────────────
 
 export default function Admin() {
+  useEffect(() => {
+    const prev = document.title;
+    document.title = "Admin — Mounir Abderrahmani";
+    const restoreRobots = setNoindex();
+    return () => {
+      document.title = prev;
+      restoreRobots();
+    };
+  }, []);
   const [user, setUser] = useState<User | null>(null);
   const [auth, setAuth] = useState<Auth | null>(null);
   // When Firebase is off there is nothing to check — start as "checked" (no setState in effect).

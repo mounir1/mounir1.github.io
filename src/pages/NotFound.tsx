@@ -3,20 +3,17 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, FolderOpen, CalendarClock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { markAppPainted } from "@/lib/app-painted";
+import { setNoindex } from "@/lib/page-meta";
 
 const NotFound = () => {
   useEffect(() => markAppPainted(), []);
   useEffect(() => {
     const prev = document.title;
     document.title = "Page not found — Mounir Abderrahmani";
-    // Keep this URL out of search results.
-    const robots = document.createElement("meta");
-    robots.name = "robots";
-    robots.content = "noindex";
-    document.head.appendChild(robots);
+    const restoreRobots = setNoindex();
     return () => {
       document.title = prev;
-      robots.remove();
+      restoreRobots();
     };
   }, []);
 

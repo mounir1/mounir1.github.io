@@ -52,7 +52,7 @@ describe("booking", () => {
     const [book] = await until(() => page.$$('xpath/.//button[contains(., "book a 30-minute call")]').then((b) => (b.length ? b : null)));
     await book.evaluate((b) => (b as HTMLButtonElement).click());
     await until(() => page.$("#cf-date"), 15_000);
-    expect(await page.$eval('button[aria-pressed="true"]', (b) => b.textContent)).toMatch(/Book a Call/);
+    expect(await page.$eval('#contact button[aria-pressed="true"]', (b) => b.textContent)).toMatch(/Book a Call/);
 
     await clickWhenReady(page, "#cf-date");
     const days = await until(async () => {
@@ -130,7 +130,53 @@ describe("admin", () => {
     await page.goto(`${BASE}/admin#messages`, { waitUntil: "load" });
     const text = await until(() => page.evaluate(() => (/Admin Access/.test(document.body.innerText) ? document.body.innerText : "")), 20_000);
     expect(text).toMatch(/Continue with Google/);
+    expect(await page.evaluate(() => document.querySelector("h1")?.textContent)).toBe("Admin Access");
+    expect(await page.evaluate(() => [...document.querySelectorAll('meta[name="robots"]')].map((m) => m.getAttribute("content")))).toEqual([
+      "noindex",
+    ]);
     expect(errors).toEqual([]);
+    await page.close();
+  });
+});
+
+describe("keyboard and screen readers", () => {
+  it("offers a skip link first, and the mobile menu reports and closes on Escape", async () => {
+    const { page } = await openPage(browser, { width: 375, height: 812 });
+    await page.goto(`${BASE}/`, { waitUntil: "load" });
+    await until(() => page.$('button[aria-controls="mobile-nav"]'));
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => document.activeElement?.textContent?.trim())).toBe("Skip to content");
+    await page.keyboard.press("Enter");
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe("main");
+
+    const toggle = 'button[aria-controls="mobile-nav"]';
+    await page.click(toggle);
+    expect(await page.$eval(toggle, (b) => [b.getAttribute("aria-expanded"), b.getAttribute("aria-label")])).toEqual(["true", "Close menu"]);
+    await page.keyboard.press("Escape");
+    await until(() => page.evaluate(() => !document.getElementById("mobile-nav")));
+    expect(await page.$eval(toggle, (b) => b.getAttribute("aria-expanded"))).toBe("false");
+    await page.close();
+  });
+
+  it("marks the active project filter and returns focus after the details dialog", async () => {
+    const { page } = await openPage(browser);
+    await page.goto(`${BASE}/#projects`, { waitUntil: "load" });
+    const group = '#projects [aria-label="Filter by category"]';
+    await until(() => page.$(`${group} button`), 20_000);
+    expect(await page.$eval(`${group} [aria-pressed="true"]`, (b) => b.textContent)).toBe("All");
+
+    const details = await until(() =>
+      page.$$('xpath/.//*[@id="projects"]//button[contains(., "Details")]').then((d) => (d.length ? d : null)),
+    );
+    await details[0].evaluate((b) => {
+      b.scrollIntoView({ block: "center" });
+      (b as HTMLButtonElement).focus();
+    });
+    await page.keyboard.press("Enter");
+    await until(() => page.$('[role="dialog"]'));
+    await page.keyboard.press("Escape");
+    await until(() => page.evaluate(() => !document.querySelector('[role="dialog"]')));
+    await until(() => page.evaluate(() => /Details/.test(document.activeElement?.textContent ?? "")));
     await page.close();
   });
 });

@@ -28,6 +28,14 @@ export const Navigation = () => {
   const [activeId, setActiveId] = useState("home");
   const observerRef = useRef<IntersectionObserver | null>(null);
 
+  // Escape closes the mobile menu.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setIsOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen]);
+
   // ── Scroll shadow ────────────────────────────────────────────────────────
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -156,7 +164,9 @@ export const Navigation = () => {
               size="sm"
               className="w-9 h-9 p-0"
               onClick={() => setIsOpen(!isOpen)}
-              aria-label="Toggle menu"
+              aria-label={isOpen ? "Close menu" : "Open menu"}
+              aria-expanded={isOpen}
+              aria-controls="mobile-nav"
             >
               {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </Button>
@@ -165,7 +175,7 @@ export const Navigation = () => {
 
         {/* Mobile Navigation */}
         {isOpen && (
-          <div className="md:hidden mt-4 pb-4 border-t border-border/50 animate-in slide-in-from-top-2 duration-200">
+          <div id="mobile-nav" className="md:hidden mt-4 pb-4 border-t border-border/50 animate-in slide-in-from-top-2 duration-200">
             <div className="flex flex-col space-y-1 pt-4">
               {NAV_ITEMS.map((item) => {
                 const isActive = activeId === item.href.slice(1);
@@ -173,6 +183,7 @@ export const Navigation = () => {
                   <button
                     key={item.label}
                     onClick={() => scrollToSection(item.href)}
+                    aria-current={isActive ? "location" : undefined}
                     className={`text-left font-medium py-2.5 px-3 rounded-lg transition-all duration-200 flex items-center gap-2 ${
                       isActive
                         ? "text-primary bg-primary/5"

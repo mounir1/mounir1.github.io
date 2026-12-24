@@ -143,9 +143,15 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground focus:shadow-lg"
+      >
+        Skip to content
+      </a>
       <Navigation />
 
-      <main>
+      <main id="main" tabIndex={-1} className="outline-none">
         {/* ── Above fold: Hero loads eagerly ───────────────────────────────── */}
         <SectionErrorBoundary name="Hero">
           <Hero />

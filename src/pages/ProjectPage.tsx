@@ -96,7 +96,7 @@ export default function ProjectPage() {
               // Fixed ratio reserves the space before the image arrives (no layout shift);
               // covers come in several ratios, so they are fitted, not cropped.
               <div className="aspect-[40/21] w-full overflow-hidden rounded-2xl border border-border/60 bg-muted/30">
-                <img src={project.image} alt={project.title} className="h-full w-full object-contain" fetchPriority="high" />
+                <img src={project.image} alt={project.title} className="h-full w-full object-contain" {...{ fetchpriority: "high" }} />
               </div>
             )}
 
