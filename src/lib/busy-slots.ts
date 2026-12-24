@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { isFirebaseEnabled } from "@/lib/firebase-config";
-import { getDb } from "@/lib/firestore-client";
+import { loadFirestore } from "@/lib/firestore-sdk";
 import type { Appointment, BusySlot } from "@/lib/appointments";
 
 /**
@@ -14,7 +14,7 @@ const BLOCKING = new Set(["confirmed", "rescheduled"]);
 
 export async function syncBusySlot(messageId: string, appt: Appointment): Promise<void> {
   if (!isFirebaseEnabled) return;
-  const [{ doc, setDoc, deleteDoc }, db] = await Promise.all([import("firebase/firestore"), getDb()]);
+  const [{ doc, setDoc, deleteDoc }, db] = await loadFirestore();
   const ref = doc(db, BUSY_COLLECTION, messageId);
   if (BLOCKING.has(appt.status) && appt.start > Date.now()) {
     await setDoc(ref, { start: appt.start, durationMinutes: appt.durationMinutes });
@@ -31,7 +31,7 @@ export function useBusySlots(enabled: boolean): BusySlot[] {
     let cancelled = false;
     void (async () => {
       try {
-        const [{ collection, getDocs, query, where }, db] = await Promise.all([import("firebase/firestore"), getDb()]);
+        const [{ collection, getDocs, query, where }, db] = await loadFirestore();
         const snap = await getDocs(query(collection(db, BUSY_COLLECTION), where("start", ">", Date.now())));
         if (!cancelled) setBusy(snap.docs.map((d) => d.data() as BusySlot));
       } catch {

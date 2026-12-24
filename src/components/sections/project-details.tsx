@@ -111,7 +111,7 @@ export function ProjectDetails({ project, onClose }: { project: Project | null; 
           <div className="flex items-center gap-4 border-b border-border/60 bg-gradient-to-br from-primary/10 via-card to-card p-6 pr-12">
             {project.logo && (
               <div className="flex h-14 w-24 shrink-0 items-center justify-center rounded-xl bg-white p-2 shadow-soft">
-                <img src={project.logo} alt="" className="max-h-full max-w-full object-contain" />
+                <img src={project.logo} alt="" width={80} height={40} className="h-full w-full object-contain" />
               </div>
             )}
             <DialogHeader className="space-y-2 text-left">

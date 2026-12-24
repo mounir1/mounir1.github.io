@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getDb } from "@/lib/firestore-client";
+import { loadFirestore } from "@/lib/firestore-sdk";
 import { sanitizeDoc } from "@/utils/firestore-write";
 
 /**
@@ -35,7 +35,7 @@ export interface AdminEvent {
 export function logAdminEvent(type: AdminEventType, summary: string, entity?: string, entityId?: string): void {
   void (async () => {
     try {
-      const [{ addDoc, collection }, db] = await Promise.all([import("firebase/firestore"), getDb()]);
+      const [{ addDoc, collection }, db] = await loadFirestore();
       await addDoc(collection(db, EVENTS_COLLECTION), sanitizeDoc({ type, summary: summary.slice(0, 300), entity, entityId, at: Date.now() }));
     } catch {
       // Rules not deployed yet, offline, etc. The action itself already succeeded.
@@ -51,10 +51,7 @@ export function useAdminEvents(max = 12) {
     let unsub: (() => void) | undefined;
     let cancelled = false;
     void (async () => {
-      const [{ collection, onSnapshot, query, orderBy, limit }, db] = await Promise.all([
-        import("firebase/firestore"),
-        getDb(),
-      ]);
+      const [{ collection, onSnapshot, query, orderBy, limit }, db] = await loadFirestore();
       if (cancelled) return;
       // Single-field orderBy uses the automatic index, so no composite index is needed.
       unsub = onSnapshot(

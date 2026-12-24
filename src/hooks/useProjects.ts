@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { isFirebaseEnabled } from "@/lib/firebase-config";
-import { getDb } from "@/lib/firestore-client";
+import { loadFirestore } from "@/lib/firestore-sdk";
 import { initialProjects } from "@/data/initial-projects";
 
 export type ProjectCategory = 
@@ -175,10 +175,7 @@ export function useProjects(adminMode = false) {
 
     void (async () => {
       try {
-        const [{ collection, onSnapshot }, db] = await Promise.all([
-          import("firebase/firestore"),
-          getDb(),
-        ]);
+        const [{ collection, onSnapshot }, db] = await loadFirestore();
         if (cancelled) return;
 
         // Index-free by design — fetch the whole collection (single-field

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { isFirebaseEnabled } from "@/lib/firebase-config";
-import { getDb } from "@/lib/firestore-client";
+import { loadFirestore } from "@/lib/firestore-sdk";
 import { initialExperience } from "@/data/initial-experience";
 
 export interface Experience {
@@ -84,10 +84,7 @@ export function useExperience(adminMode = false) {
 
     void (async () => {
       try {
-        const [{ collection, onSnapshot }, db] = await Promise.all([
-          import("firebase/firestore"),
-          getDb(),
-        ]);
+        const [{ collection, onSnapshot }, db] = await loadFirestore();
         if (cancelled) return;
 
         // Index-free by design: this collection's composite index was never

@@ -2,8 +2,10 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, FolderOpen, CalendarClock } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { markAppPainted } from "@/lib/app-painted";
 
 const NotFound = () => {
+  useEffect(() => markAppPainted(), []);
   useEffect(() => {
     const prev = document.title;
     document.title = "Page not found — Mounir Abderrahmani";

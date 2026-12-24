@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { syncBusySlot } from "@/lib/busy-slots";
 import { isFirebaseEnabled } from "@/lib/firebase-config";
-import { getDb } from "@/lib/firestore-client";
+import { loadFirestore } from "@/lib/firestore-sdk";
 import { sanitizeDoc } from "@/utils/firestore-write";
 import { appointmentSummary, type Appointment } from "@/lib/appointments";
 import { notifyOwner } from "@/lib/notify";
@@ -50,7 +50,7 @@ const isPermissionDenied = (err: unknown) =>
  */
 export async function submitContactMessage(data: ContactMessageInput): Promise<string | undefined> {
   if (!isFirebaseEnabled) return undefined;
-  const [{ addDoc, collection }, db] = await Promise.all([import("firebase/firestore"), getDb()]);
+  const [{ addDoc, collection }, db] = await loadFirestore();
   const col = collection(db, CONTACT_COLLECTION);
   const base = { status: "unread" as const, createdAt: Date.now() };
 
@@ -106,10 +106,7 @@ export function useContactMessages() {
 
     void (async () => {
       try {
-        const [{ collection, onSnapshot, doc: docRef, orderBy, query }, db] = await Promise.all([
-          import("firebase/firestore"),
-          getDb(),
-        ]);
+        const [{ collection, onSnapshot, doc: docRef, orderBy, query }, db] = await loadFirestore();
         if (cancelled) return;
 
         const q = query(collection(db, CONTACT_COLLECTION), orderBy("createdAt", "desc"));
@@ -132,10 +129,7 @@ export function useContactMessages() {
 
   const updateAppointment = async (id: string, current: Appointment, patch: Partial<Appointment>) => {
     if (!isFirebaseEnabled) return;
-    const [{ updateDoc, doc: docRef }, db] = await Promise.all([
-      import("firebase/firestore"),
-      getDb(),
-    ]);
+    const [{ updateDoc, doc: docRef }, db] = await loadFirestore();
     const next = { ...current, ...patch, updatedAt: Date.now() };
     await updateDoc(docRef(db, CONTACT_COLLECTION, id), sanitizeDoc({ appointment: next }));
     // Best effort: a failure here only means the slot stays visible to visitors.
@@ -144,37 +138,25 @@ export function useContactMessages() {
 
   const markRead = async (id: string) => {
     if (!isFirebaseEnabled) return;
-    const [{ updateDoc, doc: docRef }, db] = await Promise.all([
-      import("firebase/firestore"),
-      getDb(),
-    ]);
+    const [{ updateDoc, doc: docRef }, db] = await loadFirestore();
     return updateDoc(docRef(db, CONTACT_COLLECTION, id), { status: "read", readAt: Date.now() });
   };
 
   const markReplied = async (id: string) => {
     if (!isFirebaseEnabled) return;
-    const [{ updateDoc, doc: docRef }, db] = await Promise.all([
-      import("firebase/firestore"),
-      getDb(),
-    ]);
+    const [{ updateDoc, doc: docRef }, db] = await loadFirestore();
     return updateDoc(docRef(db, CONTACT_COLLECTION, id), { status: "replied", repliedAt: Date.now() });
   };
 
   const markStatus = async (id: string, status: MessageStatus) => {
     if (!isFirebaseEnabled) return;
-    const [{ updateDoc, doc: docRef }, db] = await Promise.all([
-      import("firebase/firestore"),
-      getDb(),
-    ]);
+    const [{ updateDoc, doc: docRef }, db] = await loadFirestore();
     return updateDoc(docRef(db, CONTACT_COLLECTION, id), { status });
   };
 
   const deleteMessage = async (id: string) => {
     if (!isFirebaseEnabled) return;
-    const [{ deleteDoc, doc: docRef }, db] = await Promise.all([
-      import("firebase/firestore"),
-      getDb(),
-    ]);
+    const [{ deleteDoc, doc: docRef }, db] = await loadFirestore();
     return deleteDoc(docRef(db, CONTACT_COLLECTION, id));
   };
 

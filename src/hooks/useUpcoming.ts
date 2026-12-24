@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { isFirebaseEnabled } from "@/lib/firebase-config";
-import { getDb } from "@/lib/firestore-client";
+import { loadFirestore } from "@/lib/firestore-sdk";
 import { sanitizeDoc } from "@/utils/firestore-write";
 
 export type UpcomingStatus = "idea" | "planned" | "in-development" | "beta" | "soon";
@@ -130,10 +130,7 @@ export function useUpcoming() {
 
     void (async () => {
       try {
-        const [{ collection, onSnapshot }, db] = await Promise.all([
-          import("firebase/firestore"),
-          getDb(),
-        ]);
+        const [{ collection, onSnapshot }, db] = await loadFirestore();
         if (cancelled) return;
 
         // Index-free by design — see useProjects for rationale (same silent
@@ -178,10 +175,7 @@ export function useUpcoming() {
    */
   const ensureSeeded = async () => {
     if (!isFirebaseEnabled) return;
-    const [{ collection, doc: docRef, getDocs, setDoc }, db] = await Promise.all([
-      import("firebase/firestore"),
-      getDb(),
-    ]);
+    const [{ collection, doc: docRef, getDocs, setDoc }, db] = await loadFirestore();
     const snap = await getDocs(collection(db, UPCOMING_COLLECTION));
     if (!snap.empty) return;
     const now = Date.now();
@@ -200,10 +194,7 @@ export function useUpcoming() {
       localStorage.setItem("portfolio_upcoming", JSON.stringify(updated));
       return;
     }
-    const [{ addDoc, collection }, db] = await Promise.all([
-      import("firebase/firestore"),
-      getDb(),
-    ]);
+    const [{ addDoc, collection }, db] = await loadFirestore();
     await ensureSeeded();
     await addDoc(collection(db, UPCOMING_COLLECTION), sanitizeDoc({
       ...data,
@@ -219,10 +210,7 @@ export function useUpcoming() {
       localStorage.setItem("portfolio_upcoming", JSON.stringify(updated));
       return;
     }
-    const [{ setDoc, doc: docRef }, db] = await Promise.all([
-      import("firebase/firestore"),
-      getDb(),
-    ]);
+    const [{ setDoc, doc: docRef }, db] = await loadFirestore();
     await ensureSeeded();
     // setDoc+merge is an upsert — never throws "No document to update".
     await setDoc(docRef(db, UPCOMING_COLLECTION, id), sanitizeDoc({ ...data, updatedAt: Date.now() }), { merge: true });
@@ -235,10 +223,7 @@ export function useUpcoming() {
       localStorage.setItem("portfolio_upcoming", JSON.stringify(updated));
       return;
     }
-    const [{ deleteDoc, doc: docRef }, db] = await Promise.all([
-      import("firebase/firestore"),
-      getDb(),
-    ]);
+    const [{ deleteDoc, doc: docRef }, db] = await loadFirestore();
     await ensureSeeded();
     await deleteDoc(docRef(db, UPCOMING_COLLECTION, id));
   };

@@ -5,14 +5,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <!-- Google Analytics. The dataLayer stub records the pageview immediately;
-         the 180 KB gtag.js is fetched after window load so it no longer competes
-         with the app's own JS, CSS and LCP image. Queued events are replayed. -->
+         gtag.js (~180 KB) is fetched only after the app has painted
+         (afterAppPaint) so it never competes with the app's own JS and the LCP
+         text. window load is too early: lazy route chunks are not part of it.
+         Queued events are replayed when gtag.js arrives. -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
       gtag('config', 'G-96R4Z44Y80');
-      window.addEventListener('load', function () {
+      // Runs cb once the app signals "painted" (src/lib/app-painted.ts) and the
+      // browser is idle; falls back to 6 s after load so it always runs.
+      window.afterAppPaint = function (cb) {
+        var done = false;
+        var go = function () {
+          if (done) return;
+          done = true;
+          if ('requestIdleCallback' in window) requestIdleCallback(cb, { timeout: 3000 });
+          else setTimeout(cb, 1500);
+        };
+        if (window.__appPainted) return go();
+        window.addEventListener('app:painted', go, { once: true });
+        window.addEventListener('load', function () { setTimeout(go, 6000); });
+      };
+      window.afterAppPaint(function () {
         var s = document.createElement('script');
         s.async = true;
         s.src = 'https://www.googletagmanager.com/gtag/js?id=G-96R4Z44Y80';
@@ -115,22 +131,18 @@
          origin: a DNS lookup, TLS handshake and ~100 kB of third-party JS on the
          critical path of every page view, for zero rendered output.
 
-         It now loads after `window.load` + an idle slot, so the portfolio's own
-         CSS, entry chunk and LCP image win the bandwidth race and the site keeps
-         the verification benefit. Googlebot renders JS, so the crawler still sees
+         It loads after the app has painted + an idle slot (window.afterAppPaint,
+         defined with the gtag stub above), so the portfolio's own CSS, JS and
+         LCP win the bandwidth race and the site keeps the verification benefit. Googlebot renders JS, so the crawler still sees
          the tag. If AdSense verification ever reports the snippet missing, restore
          the eager <script> in <head> — that is the only thing this deferral risks. -->
     <script>
-      window.addEventListener('load', function () {
-        var start = function () {
-          var s = document.createElement('script');
-          s.async = true;
-          s.crossOrigin = 'anonymous';
-          s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5481732981503859';
-          document.head.appendChild(s);
-        };
-        if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 5000 });
-        else setTimeout(start, 3000);
+      window.afterAppPaint(function () {
+        var s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5481732981503859';
+        document.head.appendChild(s);
       });
     </script>
   </head>

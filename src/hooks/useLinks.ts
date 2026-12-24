@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { isFirebaseEnabled } from "@/lib/firebase-config";
-import { getDb } from "@/lib/firestore-client";
+import { loadFirestore } from "@/lib/firestore-sdk";
 import { sanitizeDoc } from "@/utils/firestore-write";
 
 export interface PortfolioLink {
@@ -67,10 +67,7 @@ export function useLinks() {
 
     void (async () => {
       try {
-        const [{ collection, onSnapshot }, db] = await Promise.all([
-          import("firebase/firestore"),
-          getDb(),
-        ]);
+        const [{ collection, onSnapshot }, db] = await loadFirestore();
         if (cancelled) return;
 
         // Index-free by design — see useProjects for rationale. A single-field
@@ -123,10 +120,7 @@ export function useLinks() {
     // saves both saw an empty collection and both wrote every default.
     if (seedInFlight.current) return seedInFlight.current;
     seedInFlight.current = (async () => {
-      const [{ collection, doc: docRef, getDocs, setDoc }, db] = await Promise.all([
-        import("firebase/firestore"),
-        getDb(),
-      ]);
+      const [{ collection, doc: docRef, getDocs, setDoc }, db] = await loadFirestore();
       const snap = await getDocs(collection(db, LINKS_COLLECTION));
       if (!snap.empty) return;
       const now = Date.now();
@@ -151,10 +145,7 @@ export function useLinks() {
       localStorage.setItem("portfolio_links", JSON.stringify(updated));
       return;
     }
-    const [{ addDoc, collection }, db] = await Promise.all([
-      import("firebase/firestore"),
-      getDb(),
-    ]);
+    const [{ addDoc, collection }, db] = await loadFirestore();
     await ensureSeeded();
     await addDoc(collection(db, LINKS_COLLECTION), sanitizeDoc({
       ...data,
@@ -170,10 +161,7 @@ export function useLinks() {
       localStorage.setItem("portfolio_links", JSON.stringify(updated));
       return;
     }
-    const [{ doc: docRef, setDoc }, db] = await Promise.all([
-      import("firebase/firestore"),
-      getDb(),
-    ]);
+    const [{ doc: docRef, setDoc }, db] = await loadFirestore();
     await ensureSeeded();
     // setDoc+merge is an upsert — never throws "No document to update".
     await setDoc(docRef(db, LINKS_COLLECTION, id), sanitizeDoc({ ...data, updatedAt: Date.now() }), { merge: true });
@@ -186,10 +174,7 @@ export function useLinks() {
       localStorage.setItem("portfolio_links", JSON.stringify(updated));
       return;
     }
-    const [{ deleteDoc, doc: docRef }, db] = await Promise.all([
-      import("firebase/firestore"),
-      getDb(),
-    ]);
+    const [{ deleteDoc, doc: docRef }, db] = await loadFirestore();
     await ensureSeeded();
     await deleteDoc(docRef(db, LINKS_COLLECTION, id));
   };

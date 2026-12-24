@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getDb } from "@/lib/firestore-client";
+import { loadFirestore } from "@/lib/firestore-sdk";
 import { sanitizeDoc } from "@/utils/firestore-write";
 
 /**
@@ -29,7 +29,7 @@ const trashId = (collection: string, docId: string) => `${collection}__${docId}`
 const isPermissionDenied = (err: unknown) => (err as { code?: string })?.code === "permission-denied";
 
 export async function moveToTrash(collection: string, docId: string, label: string): Promise<string> {
-  const [{ doc, getDoc, setDoc, deleteDoc }, db] = await Promise.all([import("firebase/firestore"), getDb()]);
+  const [{ doc, getDoc, setDoc, deleteDoc }, db] = await loadFirestore();
   const snap = await getDoc(doc(db, collection, docId));
   if (!snap.exists()) throw new Error("Already deleted.");
   const id = trashId(collection, docId);
@@ -47,7 +47,7 @@ export async function moveToTrash(collection: string, docId: string, label: stri
 }
 
 export async function restoreFromTrash(id: string): Promise<void> {
-  const [{ doc, getDoc, setDoc, deleteDoc }, db] = await Promise.all([import("firebase/firestore"), getDb()]);
+  const [{ doc, getDoc, setDoc, deleteDoc }, db] = await loadFirestore();
   const snap = await getDoc(doc(db, TRASH_COLLECTION, id));
   if (!snap.exists()) throw new Error("Nothing to restore.");
   const entry = snap.data() as Omit<TrashEntry, "id">;
@@ -56,12 +56,12 @@ export async function restoreFromTrash(id: string): Promise<void> {
 }
 
 export async function purgeFromTrash(id: string): Promise<void> {
-  const [{ doc, deleteDoc }, db] = await Promise.all([import("firebase/firestore"), getDb()]);
+  const [{ doc, deleteDoc }, db] = await loadFirestore();
   await deleteDoc(doc(db, TRASH_COLLECTION, id));
 }
 
 export async function deletePermanently(collection: string, docId: string): Promise<void> {
-  const [{ doc, deleteDoc }, db] = await Promise.all([import("firebase/firestore"), getDb()]);
+  const [{ doc, deleteDoc }, db] = await loadFirestore();
   await deleteDoc(doc(db, collection, docId));
 }
 
@@ -73,7 +73,7 @@ export function useTrash() {
     let unsub: (() => void) | undefined;
     let cancelled = false;
     void (async () => {
-      const [{ collection, onSnapshot }, db] = await Promise.all([import("firebase/firestore"), getDb()]);
+      const [{ collection, onSnapshot }, db] = await loadFirestore();
       if (cancelled) return;
       unsub = onSnapshot(
         collection(db, TRASH_COLLECTION),

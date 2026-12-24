@@ -1,8 +1,8 @@
-import { getDb } from "@/lib/firestore-client";
+import { loadFirestore } from "@/lib/firestore-sdk";
 
 /** Downloads every document of the given collections as one JSON file, ids included. */
 export async function downloadBackup(collections: string[], label = "backup"): Promise<number> {
-  const [{ collection, getDocs }, db] = await Promise.all([import("firebase/firestore"), getDb()]);
+  const [{ collection, getDocs }, db] = await loadFirestore();
   const out: Record<string, Array<Record<string, unknown>>> = {};
   let total = 0;
   for (const name of collections) {

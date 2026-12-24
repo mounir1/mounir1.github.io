@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo } from "react";
 import { isFirebaseEnabled } from "@/lib/firebase-config";
-import { getDb } from "@/lib/firestore-client";
+import { loadFirestore } from "@/lib/firestore-sdk";
 import { sanitizeDoc } from "@/utils/firestore-write";
 import { initialTestimonials } from "@/data/initial-testimonials";
 
@@ -88,10 +88,7 @@ export function useTestimonials(adminMode = false) {
 
     void (async () => {
       try {
-        const [{ collection, onSnapshot }, db] = await Promise.all([
-          import("firebase/firestore"),
-          getDb(),
-        ]);
+        const [{ collection, onSnapshot }, db] = await loadFirestore();
         if (cancelled) return;
 
         // Index-free by design — see useProjects for rationale.
@@ -139,28 +136,19 @@ export function useTestimonials(adminMode = false) {
 
   const addTestimonial = async (data: TestimonialInput) => {
     if (!isFirebaseEnabled) { console.warn("Firebase not available"); return; }
-    const [{ addDoc, collection }, db] = await Promise.all([
-      import("firebase/firestore"),
-      getDb(),
-    ]);
+    const [{ addDoc, collection }, db] = await loadFirestore();
     return addDoc(collection(db, TESTIMONIALS_COLLECTION), sanitizeDoc({ ...data, createdAt: Date.now(), updatedAt: Date.now() }));
   };
 
   const updateTestimonial = async (id: string, data: Partial<TestimonialInput>) => {
     if (!isFirebaseEnabled) { console.warn("Firebase not available"); return; }
-    const [{ updateDoc, doc: docRef }, db] = await Promise.all([
-      import("firebase/firestore"),
-      getDb(),
-    ]);
+    const [{ updateDoc, doc: docRef }, db] = await loadFirestore();
     return updateDoc(docRef(db, TESTIMONIALS_COLLECTION, id), sanitizeDoc({ ...data, updatedAt: Date.now() }));
   };
 
   const deleteTestimonial = async (id: string) => {
     if (!isFirebaseEnabled) { console.warn("Firebase not available"); return; }
-    const [{ deleteDoc, doc: docRef }, db] = await Promise.all([
-      import("firebase/firestore"),
-      getDb(),
-    ]);
+    const [{ deleteDoc, doc: docRef }, db] = await loadFirestore();
     return deleteDoc(docRef(db, TESTIMONIALS_COLLECTION, id));
   };
 

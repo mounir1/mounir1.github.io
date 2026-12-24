@@ -232,7 +232,9 @@ export const Projects = () => {
                           <img
                             src={project.logo}
                             alt={`${project.title} logo`}
-                            className="max-h-full max-w-full object-contain"
+                            width={200}
+                            height={56}
+                            className="h-full w-full object-contain"
                             loading="lazy"
                             decoding="async"
                           />
@@ -370,7 +372,9 @@ export const Projects = () => {
                               <img
                                 src={project.logo}
                                 alt={`${project.title} logo`}
-                                className="max-h-full max-w-full object-contain"
+                                width={64}
+                                height={48}
+                                className="h-full w-full object-contain"
                                 loading="lazy"
                                 decoding="async"
                               />

@@ -2,6 +2,8 @@
 
 // Service Worker & analytics types
 interface Window {
+  __appPainted?: boolean;
+  afterAppPaint?: (cb: () => void) => void;
   gtag?: (...args: unknown[]) => void;
 }
 

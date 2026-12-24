@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { isFirebaseEnabled } from "@/lib/firebase-config";
-import { getDb } from "@/lib/firestore-client";
+import { loadFirestore } from "@/lib/firestore-sdk";
 import { stripUndefined } from "@/utils/firestore-write";
 
 export { stripUndefined };
@@ -148,10 +148,7 @@ export function useSettings() {
 
     void (async () => {
       try {
-        const [{ doc, onSnapshot }, db] = await Promise.all([
-          import("firebase/firestore"),
-          getDb(),
-        ]);
+        const [{ doc, onSnapshot }, db] = await loadFirestore();
         if (cancelled) return;
         unsubscribe = onSnapshot(
           doc(db, "settings", "site"),
@@ -182,10 +179,7 @@ export function useSettings() {
       ...data,
       updatedAt: Date.now(),
     };
-    const [{ setDoc, doc: docRef }, db] = await Promise.all([
-      import("firebase/firestore"),
-      getDb(),
-    ]);
+    const [{ setDoc, doc: docRef }, db] = await loadFirestore();
     await setDoc(docRef(db, "settings", "site"), stripUndefined(merged) as Record<string, unknown>, { merge: true });
   };
 

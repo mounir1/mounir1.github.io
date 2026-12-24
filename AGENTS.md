@@ -141,12 +141,18 @@ src/
      `import()`s `@/lib/firebase` on first use.
 
    This is safe because every hook renders seed data synchronously and only
-   *subscribes* inside an effect, so nothing needs a connection to paint. When
-   adding or editing a list hook, keep the `firebase/firestore` symbols inside
-   the effect's `await import(...)` alongside `getDb()` — moving one back to a
-   top-level import silently re-adds ~380 kB to first load. Verify with
-   `node scripts/measure-critical-path.mjs` (asserts no `firebase-vendor`
-   `modulepreload`).
+   *subscribes* inside an effect, so nothing needs a connection to paint. Reach
+   Firestore only through `const [{ …symbols }, db] = await loadFirestore()`
+   (`@/lib/firestore-sdk`): it awaits `getDb()` first, and `getDb()` waits
+   for the `app:painted` signal (`@/lib/app-painted`, fired by each public
+   page after its first paint) plus an idle slot. Never go back to
+   `Promise.all([import("firebase/firestore"), getDb()])`: the SDK import in
+   that pair is not gated, so the ~200 kB chunk raced the hero again
+   (2026-12-24: fixing it took mobile Lighthouse 73 → 91, LCP 5.4 → 2.7 s).
+   gtag.js and AdSense use the same signal via `window.afterAppPaint` in
+   index.html; window `load` is too early because lazy route chunks are not
+   part of it. Verify with `node scripts/measure-critical-path.mjs` (asserts
+   no `firebase-vendor` `modulepreload`).
 
 2. **Lazy-loaded sections** — Below-fold sections (Experience, Skills, Projects,
    etc.) use `React.lazy()` with per-section Error Boundaries for resilience.

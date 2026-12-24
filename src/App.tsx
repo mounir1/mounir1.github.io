@@ -8,7 +8,9 @@ import { UpdateNotification } from "@/components/ui/update-notification";
 import { lazy, Suspense } from "react";
 
 // ── Lazy-loaded pages (code-split at each route boundary) ─────────────────────
-const Index    = lazy(() => import("./pages/Index"));
+// Home is the landing route for almost every visit: imported eagerly so its
+// code loads with the entry instead of as a second round trip.
+import Index from "./pages/Index";
 const Admin    = lazy(() => import("./pages/Admin"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const ProjectPage = lazy(() => import("./pages/ProjectPage"));

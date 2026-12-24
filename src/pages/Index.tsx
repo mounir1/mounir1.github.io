@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect } from "react";
+import { markAppPainted } from "@/lib/app-painted";
 import { HOME_META, setPageMeta } from "@/lib/page-meta";
 import { DeferredSection, revealAllWhenIdle, scrollToHashWhenReady } from "@/components/ui/deferred-section";
 // ── Above-fold: loaded eagerly (critical render path) ─────────────────────────
@@ -136,6 +137,7 @@ const Index = () => {
 
   // Below-fold sections mount as they near the viewport; the rest once idle.
   useEffect(() => setPageMeta(HOME_META), []);
+  useEffect(() => markAppPainted(), []);
   useEffect(() => revealAllWhenIdle(), []);
   useEffect(() => scrollToHashWhenReady(), []);
 
@@ -277,7 +279,7 @@ const Index = () => {
                 &copy; {new Date().getFullYear()} {settings.personalInfo.name}
               </p>
             </div>
-            <p className="text-xs text-muted-foreground/70">
+            <p className="text-xs text-muted-foreground">
               Built with React, TypeScript &amp; Tailwind CSS
             </p>
           </div>

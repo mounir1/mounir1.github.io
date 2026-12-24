@@ -9,6 +9,7 @@ import { STATUS_LABELS } from "@/lib/project-display";
 import { projectPath, projectSlug } from "@/lib/project-slug";
 import NotFound from "@/pages/NotFound";
 import { setPageMeta } from "@/lib/page-meta";
+import { markAppPainted } from "@/lib/app-painted";
 
 export default function ProjectPage() {
   const { slug = "" } = useParams();
@@ -27,6 +28,9 @@ export default function ProjectPage() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [slug]);
+  useEffect(() => {
+    if (project) markAppPainted();
+  }, [project]);
 
   if (!project && !loading) return <NotFound />;
 
@@ -74,7 +78,7 @@ export default function ProjectPage() {
             <header className="flex flex-col gap-5 sm:flex-row sm:items-center">
               {project.logo && (
                 <div className="flex h-16 w-28 shrink-0 items-center justify-center rounded-xl bg-white p-2.5 shadow-soft">
-                  <img src={project.logo} alt="" className="max-h-full max-w-full object-contain" />
+                  <img src={project.logo} alt="" width={92} height={44} className="h-full w-full object-contain" />
                 </div>
               )}
               <div className="space-y-3">

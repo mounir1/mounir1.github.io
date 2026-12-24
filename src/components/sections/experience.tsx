@@ -15,7 +15,9 @@ function CompanyMark({ experience }: { experience: ExperienceEntry }) {
         <img
           src={experience.companyLogo}
           alt={`${experience.company} logo`}
-          className="max-h-full max-w-full object-contain"
+          width={64}
+          height={40}
+          className="h-full w-full object-contain"
           loading="lazy"
           decoding="async"
         />
