@@ -1,1 +1,0 @@
-import{N as r}from"./index-CcU3Ta0f.js";import{r as e}from"./query-vendor-CmfGPkhp.js";var s=e();function a({className:e,...a}){return(0,s.jsx)("div",{className:r("animate-pulse rounded-md bg-muted",e),...a})}export{a as t};
