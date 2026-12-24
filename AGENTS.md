@@ -262,14 +262,20 @@ src/
    than `'serviceWorker' in navigator` — the latter is `true` for a
    defined-but-`undefined` property. See `src/utils/sw-registration.test.ts`.
 
-10. **CV claims are guarded against seed-data drift** — `scripts/generate_cv.py`
-    restates portfolio facts as Python literals instead of reading the seed data
-    it is documented as generated from, and no build step runs Python.
+10. **CV claims are guarded against seed-data drift** — `scripts/generate-cv.mjs`
+    restates portfolio facts as literals instead of reading the seed data, and no
+    build step regenerates the PDF.
     `scripts/generate-cv-claims.test.ts` asserts the headline numbers appear in
     both files, that the four unverifiable pre-verification metrics stay absent,
     and that the PDF is the exact file `useSettings.resumeUrl` links to.
-Regenerating the PDF (`python3 scripts/generate_cv.py`) is still manual and
-   needs Python installed; the test makes forgetting it loud instead of silent.
+    Regenerate with `npm run cv` (or `node scripts/generate-cv.mjs`): it renders
+    HTML to a 2-page A4 PDF with the installed Chrome via puppeteer-core
+    (`CHROME_PATH` to override), so the text is selectable, the links work and no
+    Python is needed. Add `--html out.html` to keep the source for review. A
+    claim added to the CV must already be in `src/data/`; add its number to the
+    test's `claims` list. Headings carry no letter-spacing on purpose: spaced
+    capitals extract as "P R O F I L E" in ATS parsers. Still manual; the test
+    makes forgetting it loud instead of silent.
 
 11. **Binary assets live in `public/` and only in `public/`** — GitHub Pages
     serves `dist/`, and `dist/` copies `public/` verbatim, so a file at the repo
