@@ -82,7 +82,9 @@ gh pr create --repo mounir1/mounir1.github.io --base main --head <branch> ...
 `npx wrangler deploy`): live at `portfolio-telegram-notify.mounir-webdev.workers.dev`, bot
 @mabportfoliobot. The site posts to it via `VITE_NOTIFY_URL`. Its token, chat id and webhook
 secret are Worker secrets only; never put them in the repo or in Firestore. Admin → Settings
-shows its status and sends a test ping.
+shows its status and sends a test ping. Two crons run in the Worker: a reminder 1 h before each
+confirmed call (every 15 min) and an 08:00 Algiers digest, both read from the public `busy_slots`
+mirror (start + length only), so the Worker holds no Firebase credentials.
 
 Dependabot runs weekly (see `.github/dependabot.yml`) — groups Radix/ESLint/types, blocks major bumps of react/firebase/vite.
 

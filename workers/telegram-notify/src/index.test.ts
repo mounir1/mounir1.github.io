@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { commandReply, escapeHtml, formatNotification, handle, parsePayload, type Env } from "./index";
+import { commandReply, digestText, dueReminders, escapeHtml, formatNotification, handle, parsePayload, runScheduled, DIGEST_CRON, REMINDER_CRON, type Env } from "./index";
 
 const env: Env = {
   TELEGRAM_BOT_TOKEN: "123:abc",
@@ -159,5 +159,42 @@ describe("bot commands", () => {
     expect((await handle(req(), env, fetcher as unknown as typeof fetch)).status).toBe(401);
     expect((await handle(req("s3cret"), env, fetcher as unknown as typeof fetch)).status).toBe(200);
     expect(fetcher).toHaveBeenCalledOnce();
+  });
+});
+
+describe("scheduled reminders", () => {
+  const at = (iso: string) => new Date(iso).getTime();
+  const slot = (id: string, iso: string, durationMinutes = 30) => ({ id, start: at(iso), durationMinutes });
+
+  it("reminds once, in the 15-minute run 45-60 minutes before the call", () => {
+    const call = slot("a", "2026-12-24T14:00:00Z");
+    expect(dueReminders([call], at("2026-12-24T13:00:00Z"))).toHaveLength(1); // exactly 60 min
+    expect(dueReminders([call], at("2026-12-24T12:45:00Z"))).toHaveLength(0); // 75 min
+    expect(dueReminders([call], at("2026-12-24T13:15:00Z"))).toHaveLength(0); // 45 min
+  });
+
+  it("lists today's remaining calls in Algiers time, or nothing", () => {
+    const now = at("2026-12-24T07:00:00Z"); // 08:00 in Algiers
+    const text = digestText([slot("b", "2026-12-24T15:30:00Z", 60), slot("a", "2026-12-24T09:00:00Z"), slot("c", "2026-12-25T09:00:00Z")], now);
+    expect(text).toContain("Today: 2 calls");
+    expect(text!.indexOf("10:00")).toBeLessThan(text!.indexOf("16:30"));
+    expect(text).toContain("16:30 · 60 min");
+    expect(digestText([slot("c", "2026-12-25T09:00:00Z")], now)).toBeNull();
+  });
+
+  it("reads busy_slots over public REST and sends through Telegram", async () => {
+    const calls: string[] = [];
+    const fetcher = vi.fn(async (url: string | URL | Request) => {
+      calls.push(String(url));
+      if (String(url).includes("firestore.googleapis.com")) {
+        return new Response(JSON.stringify({ documents: [{ name: "x/busy_slots/m1", fields: { start: { integerValue: String(at("2026-12-24T14:00:00Z")) }, durationMinutes: { integerValue: "30" } } }] }));
+      }
+      return new Response("{}");
+    });
+    const sent = await runScheduled(REMINDER_CRON, env, at("2026-12-24T13:00:00Z"), fetcher as unknown as typeof fetch);
+    expect(sent).toBe(1);
+    expect(calls[0]).toContain("/projects/mounircvapp/databases/(default)/documents/busy_slots");
+    expect(calls[1]).toContain("/sendMessage");
+    expect(await runScheduled(DIGEST_CRON, env, at("2026-12-24T16:00:00Z"), fetcher as unknown as typeof fetch)).toBe(0);
   });
 });

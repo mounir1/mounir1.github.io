@@ -6,6 +6,7 @@ compatibility_date = "2026-12-01"
 # Comma-separated origins allowed to call POST /notify.
 ALLOWED_ORIGINS = "https://mounir1.github.io,http://localhost:8080,http://127.0.0.1:8080"
 ADMIN_URL = "https://mounir1.github.io/admin#messages"
+FIREBASE_PROJECT_ID = "mounircvapp"
 
 # Secrets (never commit them):
 #   npx wrangler secret put TELEGRAM_BOT_TOKEN       # from @BotFather
@@ -17,3 +18,8 @@ ADMIN_URL = "https://mounir1.github.io/admin#messages"
 name = "LIMITER"
 namespace_id = "1001"
 simple = { limit = 5, period = 60 }
+
+# Call reminders 1 h before (every 15 min) and the 08:00 Algiers digest.
+# Keep in sync with REMINDER_CRON / DIGEST_CRON in src/index.ts.
+[triggers]
+crons = ["*/15 * * * *", "0 7 * * *"]

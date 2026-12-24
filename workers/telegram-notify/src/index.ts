@@ -18,6 +18,7 @@ export interface Env {
   TELEGRAM_WEBHOOK_SECRET?: string;
   ALLOWED_ORIGINS?: string;
   ADMIN_URL?: string;
+  FIREBASE_PROJECT_ID?: string;
   LIMITER?: { limit(opts: { key: string }): Promise<{ success: boolean }> };
 }
 
@@ -268,6 +269,78 @@ export async function handle(req: Request, rawEnv: Env, fetcher: typeof fetch = 
   return new Response("not found", { status: 404 });
 }
 
+// ── Scheduled: call reminders and the morning digest ────────────────────────
+// Reads the public busy_slots mirror (start + length of confirmed calls, no
+// visitor data), so the Worker needs no Firebase credentials.
+
+export interface BusySlot {
+  id: string;
+  start: number;
+  durationMinutes: number;
+}
+
+export const REMINDER_CRON = "*/15 * * * *";
+export const DIGEST_CRON = "0 7 * * *"; // 08:00 in Algiers (UTC+1, no DST)
+
+export async function fetchBusySlots(env: Env, fetcher: typeof fetch = fetch): Promise<BusySlot[]> {
+  const project = env.FIREBASE_PROJECT_ID ?? "mounircvapp";
+  const res = await fetcher(`https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents/busy_slots?pageSize=300`);
+  if (!res.ok) throw new Error(`busy_slots: HTTP ${res.status}`);
+  const j = (await res.json()) as { documents?: { name: string; fields?: Record<string, { integerValue?: string; doubleValue?: number }> }[] };
+  const num = (v?: { integerValue?: string; doubleValue?: number }) => Number(v?.integerValue ?? v?.doubleValue ?? NaN);
+  return (j.documents ?? [])
+    .map((d) => ({ id: d.name.split("/").pop() ?? "", start: num(d.fields?.start), durationMinutes: num(d.fields?.durationMinutes) || 30 }))
+    .filter((s) => Number.isFinite(s.start));
+}
+
+const algiersTime = (ms: number) =>
+  new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Algiers" }).format(new Date(ms));
+const algiersDay = (ms: number) =>
+  new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Africa/Algiers" }).format(new Date(ms));
+
+/**
+ * Calls starting in (45, 60] minutes. With a 15-minute cron each call falls in
+ * exactly one run's window, so no state is needed to avoid duplicates.
+ */
+export function dueReminders(slots: BusySlot[], now: number): BusySlot[] {
+  return slots.filter((s) => {
+    const mins = (s.start - now) / 60_000;
+    return mins > 45 && mins <= 60;
+  });
+}
+
+export function reminderText(s: BusySlot): string {
+  return `⏰ <b>Call in 1 hour</b>\n\n${algiersTime(s.start)} (Algiers) · ${s.durationMinutes} min\nDetails and the visitor's contact are in your inbox.`;
+}
+
+/** Today's calls (Algiers day) still ahead, earliest first; null when there are none. */
+export function digestText(slots: BusySlot[], now: number): string | null {
+  const today = algiersDay(now);
+  const todays = slots.filter((s) => s.start > now && algiersDay(s.start) === today).sort((a, b) => a.start - b.start);
+  if (!todays.length) return null;
+  const lines = todays.map((s) => `• ${algiersTime(s.start)} · ${s.durationMinutes} min`);
+  return `☀️ <b>Today: ${todays.length} call${todays.length > 1 ? "s" : ""}</b>\n\n${lines.join("\n")}`;
+}
+
+export async function runScheduled(cron: string, rawEnv: Env, now = Date.now(), fetcher: typeof fetch = fetch): Promise<number> {
+  const env = cleanEnv(rawEnv);
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return 0;
+  const slots = await fetchBusySlots(env, fetcher);
+  const admin = env.ADMIN_URL ?? `${SITE}/admin#messages`;
+  const button = [{ text: "Open inbox", url: admin }];
+  if (cron === DIGEST_CRON) {
+    const text = digestText(slots, now);
+    if (text) await sendTelegram(env, env.TELEGRAM_CHAT_ID, text, button, fetcher);
+    return text ? 1 : 0;
+  }
+  const due = dueReminders(slots, now);
+  for (const s of due) await sendTelegram(env, env.TELEGRAM_CHAT_ID, reminderText(s), button, fetcher);
+  return due.length;
+}
+
 export default {
   fetch: (req: Request, env: Env) => handle(req, env),
+  scheduled: (event: { cron: string }, env: Env, ctx: { waitUntil(p: Promise<unknown>): void }) => {
+    ctx.waitUntil(runScheduled(event.cron, env));
+  },
 };

@@ -21,6 +21,11 @@ Live since 2026-12-24: `https://portfolio-telegram-notify.mounir-webdev.workers.
 `.env.production`. Check it with `curl <worker>/` (`{"ok":true,"configured":true}`) or the
 Telegram card in Admin → Settings.
 
+**Scheduled messages** (`[triggers]` in wrangler.toml): every 15 minutes the Worker reads
+the public `busy_slots` collection and sends "Call in 1 hour" for calls starting 45–60 min
+later; at 07:00 UTC (08:00 Algiers) it sends the day's remaining calls, or nothing. No visitor
+data leaves Firestore: `busy_slots` holds only start and length; details stay in the inbox.
+
 **Rotating the token:** `/revoke` in @BotFather, then
 `npx wrangler secret put TELEGRAM_BOT_TOKEN` and run `scripts/set-webhook.mjs` again with the
 same webhook secret. Secrets piped in on Windows may carry a trailing CRLF; the Worker trims them.

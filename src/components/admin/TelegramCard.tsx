@@ -11,7 +11,7 @@ const STATUS: Record<NotifierStatus | "checking", { label: string; tone: string;
   ready: {
     label: "Connected",
     tone: "bg-green-500/15 text-green-700 border-green-500/30",
-    help: "Every contact message and call request is sent to your Telegram chat.",
+    help: "Every contact message and call request is sent to your Telegram chat, plus a reminder 1 hour before each confirmed call and a summary of the day's calls at 08:00.",
   },
   "missing-secrets": {
     label: "Needs setup",
