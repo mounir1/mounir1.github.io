@@ -24,6 +24,7 @@
     "test:coverage": "vitest run --coverage",
     "prepare": "husky",
     "test:rules": "npx -y firebase-tools@15 emulators:exec --only firestore --project demo-portfolio-rules \"vitest run scripts/rules-emulator\"",
+    "cv": "node scripts/generate-cv.mjs",
     "test:e2e": "vitest run --config vitest.e2e.config.ts"
   },
   "lint-staged": {
