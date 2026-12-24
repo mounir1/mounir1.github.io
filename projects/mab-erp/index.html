@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" itemscope itemtype="https://schema.org/Person">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Google Analytics. The dataLayer stub records the pageview immediately;
+         gtag.js (~180 KB) is fetched only after the app has painted
+         (afterAppPaint) so it never competes with the app's own JS and the LCP
+         text. window load is too early: lazy route chunks are not part of it.
+         Queued events are replayed when gtag.js arrives. -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-96R4Z44Y80');
+      // Runs cb once the app signals "painted" (src/lib/app-painted.ts) and the
+      // browser is idle; falls back to 6 s after load so it always runs.
+      window.afterAppPaint = function (cb) {
+        var done = false;
+        var go = function () {
+          if (done) return;
+          done = true;
+          if ('requestIdleCallback' in window) requestIdleCallback(cb, { timeout: 3000 });
+          else setTimeout(cb, 1500);
+        };
+        if (window.__appPainted) return go();
+        window.addEventListener('app:painted', go, { once: true });
+        window.addEventListener('load', function () { setTimeout(go, 6000); });
+      };
+      window.afterAppPaint(function () {
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-96R4Z44Y80';
+        document.head.appendChild(s);
+      });
+    </script>
+
+    <!-- Primary Meta Tags -->
+    <title>Mab ERP — Algerian Enterprise Resource Planning (Founder) — Mounir Abderrahmani</title>
+    <meta name="description" content="Founder project: a complete ERP for Algerian businesses built with Go + Vue 3 and shipped as a single self-contained binary — the only external…">
+    <meta name="author" content="Mounir Abderrahmani">
+    <meta name="keywords" content="Mounir Abderrahmani, Senior Full Stack Developer, React Expert, Node.js Developer, TypeScript Developer, Magento Developer, Firebase Expert, ERP Integration, Web Developer Algeria">
+
+    <!-- SEO -->
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+
+    <!-- Google Search Console verification — token issued 2026-10-07 for the
+         mounir1.github.io property. Verified in search.google.com/search-console. -->
+    <meta name="google-site-verification" content="kxMPNfpAe9TOJsGv7L1KD-63oueutiC3V-HLN_vyeIs">
+
+    <!-- Canonical -->
+    <link rel="canonical" href="https://mounir1.github.io/projects/mab-erp/">
+
+    <!-- LCP image. The hero avatar is the largest contentful paint on both
+         form factors, but it is rendered by React inside a lazy section tree,
+         so the browser would not discover it until after the JS has executed.
+         Preloading it here starts the request in parallel with the CSS and the
+         entry chunk instead of after them. ~12 KB — cheap enough to be worth
+         it unconditionally. -->
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mounir1.github.io/projects/mab-erp/">
+    <meta property="og:title" content="Mab ERP — Algerian Enterprise Resource Planning (Founder) — Mounir Abderrahmani">
+    <meta property="og:description" content="Founder project: a complete ERP for Algerian businesses built with Go + Vue 3 and shipped as a single self-contained binary — the only external…">
+    <meta property="og:image" content="https://mounir1.github.io/og-image.jpg">
+    <meta property="og:site_name" content="Mounir Abderrahmani Portfolio">
+    <meta property="og:locale" content="en_US">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://mounir1.github.io/projects/mab-erp/">
+    <meta name="twitter:title" content="Mab ERP — Algerian Enterprise Resource Planning (Founder) — Mounir Abderrahmani">
+    <meta name="twitter:description" content="Founder project: a complete ERP for Algerian businesses built with Go + Vue 3 and shipped as a single self-contained binary — the only external…">
+    <meta name="twitter:image" content="https://mounir1.github.io/og-image.jpg">
+    <meta name="twitter:creator" content="@mounir1badi">
+    <meta name="twitter:site" content="@mounir1badi">
+
+    <!-- Schema.org structured data — generated from src/data at build time
+         (scripts/seo/seo-content.ts). Edit the seed data, not this block. -->
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CreativeWork",
+      "@id": "https://mounir1.github.io/projects/mab-erp/#work",
+      "name": "Mab ERP — Algerian Enterprise Resource Planning (Founder)",
+      "headline": "Mab ERP — Algerian Enterprise Resource Planning (Founder)",
+      "description": "Mab ERP is a full Enterprise Resource Planning system engineered for the Algerian market and distributed as one executable — the Vue 3 single-page app is embedded into the Go binary via go:embed, so deployment is a single binary plus PostgreSQL. It ships 19 modules: Accounting (Algerian SCF chart of accounts, journal entries, fixed assets with linear/diminishing depreciation, bank reconciliation, trial balance, balance sheet, income statement, budgets, cost centers), HR & Payroll (employees, departments, attendance, leave, payroll with IRG brackets and CNAS 9%/26% contributions, G29 export), Sales & CRM (leads, Kanban pipeline, quotations, sales orders, TVA/stamp-tax invoices, customer aging), Purchase (suppliers, RFQs, purchase orders with approval workflow, goods receipts, 3-way matching, supplier evaluations), Inventory (items with CMUP/FIFO valuation, warehouses, stock levels, movements, counts), Manufacturing (BOM, work centers, manufacturing orders with MRP, auto purchase suggestions), Projects (tasks, timesheets, budget vs actual), Treasury (cash, bank accounts, cheques with deposit/bounce, payments, cash position), Tax (G50 monthly TVA declarations, VAT register), Assets, Budgeting, Fleet, Helpdesk, Maintenance and Quality, plus rule-based Workflow approvals, Reports/BI, and multi-company settings. Built on raw SQL via pgx (zero ORM) with transactional integrity on invoices, payroll, and stock movements, JWT auth (access + refresh tokens), and a Vue 3 + Tailwind SPA with a Ctrl+K command palette.",
+      "url": "https://mounir1.github.io/projects/mab-erp/",
+      "genre": "Enterprise Integration",
+      "keywords": "Go, Vue 3, TypeScript, Vite, Tailwind CSS, PostgreSQL, pgx/v5, JWT, go:embed, Docker, docker-compose",
+      "dateCreated": "2026-08-01",
+      "creator": {
+        "@type": "Person",
+        "@id": "https://mounir1.github.io/#person",
+        "name": "Mounir Abderrahmani",
+        "url": "https://mounir1.github.io"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://mounir1.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Projects",
+          "item": "https://mounir1.github.io/#projects"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Mab ERP — Algerian Enterprise Resource Planning (Founder)",
+          "item": "https://mounir1.github.io/projects/mab-erp/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+
+    <!-- Mobile -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Mounir Abderrahmani">
+    <meta name="theme-color" content="#0ea5e9">
+
+    <!-- No Google Fonts are used (the stack is system-ui/JetBrains with a
+         local fallback), so the two font preconnects that used to sit here were
+         pure handshake cost — a DNS lookup, TCP and TLS to two hosts whose
+         bytes nothing on the page ever requests. Deleted. -->
+    <!-- Preconnect -->
+    <link rel="preconnect" href="https://www.googletagmanager.com">
+    <link rel="dns-prefetch" href="https://firebase.googleapis.com">
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/svg+xml" href="/mounir-icon.svg">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon-180x180.png">
+    <link rel="manifest" href="/site.webmanifest">
+
+    <!-- hreflang -->
+    <link rel="alternate" hreflang="en" href="https://mounir1.github.io/">
+    <link rel="alternate" hreflang="x-default" href="https://mounir1.github.io/">
+
+    <!-- Social -->
+    <link rel="me" href="https://github.com/mounir1">
+    <link rel="me" href="https://linkedin.com/in/mounir1badi">
+  <!-- AdSense verification snippet.
+         Submitted in AdSense as both mounir1.github.io and mounircvapp.web.app.
+
+         This is deliberately NOT an eager script tag in head. Nothing on the site
+         serves ads (no adsbygoogle ins element, no adsbygoogle push call, auto-ads
+         off — that protects CLS and avoids accidental clicks near nav/controls),
+         and the account was not approved, so this tag only ever paid for an extra
+         origin: a DNS lookup, TLS handshake and ~100 kB of third-party JS on the
+         critical path of every page view, for zero rendered output.
+
+         It loads after the app has painted + an idle slot (window.afterAppPaint,
+         defined with the gtag stub above), so the portfolio's own CSS, JS and
+         LCP win the bandwidth race and the site keeps the verification benefit. Googlebot renders JS, so the crawler still sees
+         the tag. If AdSense verification ever reports the snippet missing, restore
+         the eager <script> in <head> — that is the only thing this deferral risks. -->
+    <script>
+      window.afterAppPaint(function () {
+        var s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5481732981503859';
+        document.head.appendChild(s);
+      });
+    </script>
+    <script type="module" crossorigin src="/assets/js/index-DIkQxWPQ.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/js/rolldown-runtime-BkTYQBJ3.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/icons-vendor-CnD7qd-1.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/misc-vendor-Din7J5jW.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/react-vendor-b7toykpg.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/dist-DhJPAZo6.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/query-vendor-czgHG3UA.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/dist-DqKgAjcq.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/dist-C2BFNjw_.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/utils-vendor-CeXI006p.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/router-vendor-BYMG7VAa.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/theming-vendor-yJIcH_Uz.js">
+    <link rel="stylesheet" crossorigin href="/assets/css/index-3k0lyAFJ.css">
+      <link rel="modulepreload" crossorigin href="/assets/js/ProjectPage-Rg6iwqvZ.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/dialog-29YAKeC0.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/project-details-B0ZwZQ0T.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/NotFound-DlbfqLdN.js">
+  </head>
+
+  <body>
+    <!-- GitHub Pages SPA routing: restore path after 404.html redirect -->
+    <script>
+      (function () {
+        var r = sessionStorage.getItem('spa_redirect');
+        if (r) {
+          sessionStorage.removeItem('spa_redirect');
+          try {
+            var d = JSON.parse(r);
+            if (d.path && d.path !== '/') {
+              window.history.replaceState(null, '', d.path + (d.query || '') + (d.hash || ''));
+            }
+          } catch (e) {}
+        }
+      })();
+    </script>
+    <!--
+      Crawler-visible content.
+
+      This portfolio is a React SPA. Ad/search crawlers do NOT execute JavaScript,
+      so without static text here they see an empty page — the shape Google
+      disables ad serving on ("content that we cannot evaluate") and the shape that
+      trips "low value content" rejections.
+
+      It lives INSIDE #root, not beside it, and that placement is the whole point:
+      createRoot().render() clears the container's existing children, so React
+      replaces this markup in place. As a sibling of #root the app mounted *above*
+      it — pushing it down the page — and a 1200 ms timer then deleted it, pulling
+      everything back up: two layout shifts scored as CLS, plus a timer competing
+      with first paint. Both are gone. If React fails to mount the text simply
+      stays, which is the better failure mode for a crawler anyway.
+
+      Content mirrors the real portfolio sections and is factual — no invented
+      employers, credentials or metrics.
+    -->
+    <div id="root">
+    <main id="seo-fallback" style="max-width:52rem;margin:0 auto;padding:2.5rem 1.25rem;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.65;">
+      <p><a href="https://mounir1.github.io/">Mounir Abderrahmani</a> › Projects</p>
+      <h1 style="font-size:1.9rem;margin:0 0 .5rem;">Mab ERP — Algerian Enterprise Resource Planning (Founder)</h1>
+      <p>Role: Founder &amp; Lead Developer · Duration: Ongoing · Category: Enterprise Integration</p>
+      <p>Mab ERP is a full Enterprise Resource Planning system engineered for the Algerian market and distributed as one executable — the Vue 3 single-page app is embedded into the Go binary via go:embed, so deployment is a single binary plus PostgreSQL. It ships 19 modules: Accounting (Algerian SCF chart of accounts, journal entries, fixed assets with linear/diminishing depreciation, bank reconciliation, trial balance, balance sheet, income statement, budgets, cost centers), HR &amp; Payroll (employees, departments, attendance, leave, payroll with IRG brackets and CNAS 9%/26% contributions, G29 export), Sales &amp; CRM (leads, Kanban pipeline, quotations, sales orders, TVA/stamp-tax invoices, customer aging), Purchase (suppliers, RFQs, purchase orders with approval workflow, goods receipts, 3-way matching, supplier evaluations), Inventory (items with CMUP/FIFO valuation, warehouses, stock levels, movements, counts), Manufacturing (BOM, work centers, manufacturing orders with MRP, auto purchase suggestions), Projects (tasks, timesheets, budget vs actual), Treasury (cash, bank accounts, cheques with deposit/bounce, payments, cash position), Tax (G50 monthly TVA declarations, VAT register), Assets, Budgeting, Fleet, Helpdesk, Maintenance and Quality, plus rule-based Workflow approvals, Reports/BI, and multi-company settings. Built on raw SQL via pgx (zero ORM) with transactional integrity on invoices, payroll, and stock movements, JWT auth (access + refresh tokens), and a Vue 3 + Tailwind SPA with a Ctrl+K command palette.</p>
+      <h2>Highlights</h2>
+      <ul><li>Complete 19-module ERP: Accounting, HR/Payroll, Sales/CRM, Purchase, Inventory, Manufacturing, Projects, Treasury, Tax, Assets, Budgeting, Fleet, Helpdesk, Maintenance, Quality, Workflow, Reports, Dashboard, Settings</li><li>Single-binary deployment: Vue 3 SPA embedded in the Go executable via go:embed — only PostgreSQL required</li><li>Native Algerian compliance: SCF chart of accounts, IRG payroll brackets, CNAS 9%/26%, TVA 19%, G50/G29 declarations</li><li>100+ REST API endpoints with JWT auth (access + refresh tokens)</li><li>Zero-ORM data layer on pgx/v5 raw SQL with transactional integrity on critical operations</li><li>Vue 3 + TypeScript + Tailwind SPA with Ctrl+K command palette and real-time approval badges</li><li>Docker Compose + multi-stage Dockerfile for one-command production startup</li></ul>
+      <h2>Challenges</h2>
+      <ul><li>Modeling Algerian fiscal and legal requirements (SCF, IRG, CNAS, G50/G29) in a general ERP data model</li><li>Packing a full ERP front-end plus API into a single deployable artifact</li><li>Keeping complex financial transactions atomic (invoices, payroll, stock movements)</li></ul>
+      <h2>Solutions</h2>
+      <ul><li>Pre-loaded Algerian compliance data: SCF chart of accounts, IRG brackets, CNAS rates</li><li>go:embed bundles the Vue 3 SPA into the Go binary — one executable, no external web server</li><li>Raw SQL with pgx/v5 inside single PostgreSQL transactions for critical operations</li></ul>
+      <h2>Stack</h2>
+      <p>Go · Vue 3 · TypeScript · Vite · Tailwind CSS · PostgreSQL · pgx/v5 · JWT · go:embed · Docker · docker-compose</p>
+      <p><a href="https://mounir1.github.io/#projects">All projects</a> · <a href="https://mounir1.github.io/#book">Book a call</a></p>
+    </main>
+    </div>
+
+    <!-- Vite injects the correct hashed asset paths at build time -->
+  </body>
+</html>

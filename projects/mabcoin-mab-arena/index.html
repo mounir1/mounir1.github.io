@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en" itemscope itemtype="https://schema.org/Person">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Google Analytics. The dataLayer stub records the pageview immediately;
+         gtag.js (~180 KB) is fetched only after the app has painted
+         (afterAppPaint) so it never competes with the app's own JS and the LCP
+         text. window load is too early: lazy route chunks are not part of it.
+         Queued events are replayed when gtag.js arrives. -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-96R4Z44Y80');
+      // Runs cb once the app signals "painted" (src/lib/app-painted.ts) and the
+      // browser is idle; falls back to 6 s after load so it always runs.
+      window.afterAppPaint = function (cb) {
+        var done = false;
+        var go = function () {
+          if (done) return;
+          done = true;
+          if ('requestIdleCallback' in window) requestIdleCallback(cb, { timeout: 3000 });
+          else setTimeout(cb, 1500);
+        };
+        if (window.__appPainted) return go();
+        window.addEventListener('app:painted', go, { once: true });
+        window.addEventListener('load', function () { setTimeout(go, 6000); });
+      };
+      window.afterAppPaint(function () {
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-96R4Z44Y80';
+        document.head.appendChild(s);
+      });
+    </script>
+
+    <!-- Primary Meta Tags -->
+    <title>MabCoin / Mab Arena — Reasoning-Rating Platform (Founder) — Mounir Abderrahmani</title>
+    <meta name="description" content="Founder project: an edge-native platform for capturing and rating human reasoning sessions. Cloudflare Workers + Hono + D1 multi-tenant backend, a remote…">
+    <meta name="author" content="Mounir Abderrahmani">
+    <meta name="keywords" content="Mounir Abderrahmani, Senior Full Stack Developer, React Expert, Node.js Developer, TypeScript Developer, Magento Developer, Firebase Expert, ERP Integration, Web Developer Algeria">
+
+    <!-- SEO -->
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+
+    <!-- Google Search Console verification — token issued 2026-10-07 for the
+         mounir1.github.io property. Verified in search.google.com/search-console. -->
+    <meta name="google-site-verification" content="kxMPNfpAe9TOJsGv7L1KD-63oueutiC3V-HLN_vyeIs">
+
+    <!-- Canonical -->
+    <link rel="canonical" href="https://mounir1.github.io/projects/mabcoin-mab-arena/">
+
+    <!-- LCP image. The hero avatar is the largest contentful paint on both
+         form factors, but it is rendered by React inside a lazy section tree,
+         so the browser would not discover it until after the JS has executed.
+         Preloading it here starts the request in parallel with the CSS and the
+         entry chunk instead of after them. ~12 KB — cheap enough to be worth
+         it unconditionally. -->
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mounir1.github.io/projects/mabcoin-mab-arena/">
+    <meta property="og:title" content="MabCoin / Mab Arena — Reasoning-Rating Platform (Founder) — Mounir Abderrahmani">
+    <meta property="og:description" content="Founder project: an edge-native platform for capturing and rating human reasoning sessions. Cloudflare Workers + Hono + D1 multi-tenant backend, a remote…">
+    <meta property="og:image" content="https://mounir1.github.io/og-image.jpg">
+    <meta property="og:site_name" content="Mounir Abderrahmani Portfolio">
+    <meta property="og:locale" content="en_US">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://mounir1.github.io/projects/mabcoin-mab-arena/">
+    <meta name="twitter:title" content="MabCoin / Mab Arena — Reasoning-Rating Platform (Founder) — Mounir Abderrahmani">
+    <meta name="twitter:description" content="Founder project: an edge-native platform for capturing and rating human reasoning sessions. Cloudflare Workers + Hono + D1 multi-tenant backend, a remote…">
+    <meta name="twitter:image" content="https://mounir1.github.io/og-image.jpg">
+    <meta name="twitter:creator" content="@mounir1badi">
+    <meta name="twitter:site" content="@mounir1badi">
+
+    <!-- Schema.org structured data — generated from src/data at build time
+         (scripts/seo/seo-content.ts). Edit the seed data, not this block. -->
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CreativeWork",
+      "@id": "https://mounir1.github.io/projects/mabcoin-mab-arena/#work",
+      "name": "MabCoin / Mab Arena — Reasoning-Rating Platform (Founder)",
+      "headline": "MabCoin / Mab Arena — Reasoning-Rating Platform (Founder)",
+      "description": "MabCoin is a founder-stage platform built on a Proof-of-Thought concept: capture the full reasoning process (timeline, context, decisions) behind a piece of work — not just the final answer — and rate it with a multidimensional, evidence-based skill score. The implemented foundation is a single Cloudflare Worker (Hono + TypeScript) with a multi-tenant D1 schema, tenant-isolation query middleware, JWT auth, a shared service layer, a remote MCP (Model Context Protocol) server exposing 12 tools to MCP clients like Claude Desktop and Cursor, and a live Telegram bot (@Mymabcoinbot) serving as the developer console. Includes an AI gateway with per-tenant budget enforcement, an AI-generated challenge engine, structured logging, an event bus, architectural-isolation lint gates, and five smoke-test suites (89/89 checks passing). Backed by a 28-document engineering blueprint covering architecture, rating mathematics (IRT + Glicko-2), security, and IP strategy.",
+      "url": "https://mounir1.github.io/projects/mabcoin-mab-arena/",
+      "genre": "Web Application",
+      "keywords": "Cloudflare Workers, Hono, TypeScript, D1 (SQLite), KV, Model Context Protocol, Telegram Bot API, OpenAI API, Vite",
+      "dateCreated": "2025-07-01",
+      "sameAs": "https://t.me/Mymabcoinbot",
+      "creator": {
+        "@type": "Person",
+        "@id": "https://mounir1.github.io/#person",
+        "name": "Mounir Abderrahmani",
+        "url": "https://mounir1.github.io"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://mounir1.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Projects",
+          "item": "https://mounir1.github.io/#projects"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "MabCoin / Mab Arena — Reasoning-Rating Platform (Founder)",
+          "item": "https://mounir1.github.io/projects/mabcoin-mab-arena/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+
+    <!-- Mobile -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Mounir Abderrahmani">
+    <meta name="theme-color" content="#0ea5e9">
+
+    <!-- No Google Fonts are used (the stack is system-ui/JetBrains with a
+         local fallback), so the two font preconnects that used to sit here were
+         pure handshake cost — a DNS lookup, TCP and TLS to two hosts whose
+         bytes nothing on the page ever requests. Deleted. -->
+    <!-- Preconnect -->
+    <link rel="preconnect" href="https://www.googletagmanager.com">
+    <link rel="dns-prefetch" href="https://firebase.googleapis.com">
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/svg+xml" href="/mounir-icon.svg">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon-180x180.png">
+    <link rel="manifest" href="/site.webmanifest">
+
+    <!-- hreflang -->
+    <link rel="alternate" hreflang="en" href="https://mounir1.github.io/">
+    <link rel="alternate" hreflang="x-default" href="https://mounir1.github.io/">
+
+    <!-- Social -->
+    <link rel="me" href="https://github.com/mounir1">
+    <link rel="me" href="https://linkedin.com/in/mounir1badi">
+  <!-- AdSense verification snippet.
+         Submitted in AdSense as both mounir1.github.io and mounircvapp.web.app.
+
+         This is deliberately NOT an eager script tag in head. Nothing on the site
+         serves ads (no adsbygoogle ins element, no adsbygoogle push call, auto-ads
+         off — that protects CLS and avoids accidental clicks near nav/controls),
+         and the account was not approved, so this tag only ever paid for an extra
+         origin: a DNS lookup, TLS handshake and ~100 kB of third-party JS on the
+         critical path of every page view, for zero rendered output.
+
+         It loads after the app has painted + an idle slot (window.afterAppPaint,
+         defined with the gtag stub above), so the portfolio's own CSS, JS and
+         LCP win the bandwidth race and the site keeps the verification benefit. Googlebot renders JS, so the crawler still sees
+         the tag. If AdSense verification ever reports the snippet missing, restore
+         the eager <script> in <head> — that is the only thing this deferral risks. -->
+    <script>
+      window.afterAppPaint(function () {
+        var s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5481732981503859';
+        document.head.appendChild(s);
+      });
+    </script>
+    <script type="module" crossorigin src="/assets/js/index-DIkQxWPQ.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/js/rolldown-runtime-BkTYQBJ3.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/icons-vendor-CnD7qd-1.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/misc-vendor-Din7J5jW.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/react-vendor-b7toykpg.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/dist-DhJPAZo6.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/query-vendor-czgHG3UA.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/dist-DqKgAjcq.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/dist-C2BFNjw_.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/utils-vendor-CeXI006p.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/router-vendor-BYMG7VAa.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/theming-vendor-yJIcH_Uz.js">
+    <link rel="stylesheet" crossorigin href="/assets/css/index-3k0lyAFJ.css">
+      <link rel="modulepreload" crossorigin href="/assets/js/ProjectPage-Rg6iwqvZ.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/dialog-29YAKeC0.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/project-details-B0ZwZQ0T.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/NotFound-DlbfqLdN.js">
+  </head>
+
+  <body>
+    <!-- GitHub Pages SPA routing: restore path after 404.html redirect -->
+    <script>
+      (function () {
+        var r = sessionStorage.getItem('spa_redirect');
+        if (r) {
+          sessionStorage.removeItem('spa_redirect');
+          try {
+            var d = JSON.parse(r);
+            if (d.path && d.path !== '/') {
+              window.history.replaceState(null, '', d.path + (d.query || '') + (d.hash || ''));
+            }
+          } catch (e) {}
+        }
+      })();
+    </script>
+    <!--
+      Crawler-visible content.
+
+      This portfolio is a React SPA. Ad/search crawlers do NOT execute JavaScript,
+      so without static text here they see an empty page — the shape Google
+      disables ad serving on ("content that we cannot evaluate") and the shape that
+      trips "low value content" rejections.
+
+      It lives INSIDE #root, not beside it, and that placement is the whole point:
+      createRoot().render() clears the container's existing children, so React
+      replaces this markup in place. As a sibling of #root the app mounted *above*
+      it — pushing it down the page — and a 1200 ms timer then deleted it, pulling
+      everything back up: two layout shifts scored as CLS, plus a timer competing
+      with first paint. Both are gone. If React fails to mount the text simply
+      stays, which is the better failure mode for a crawler anyway.
+
+      Content mirrors the real portfolio sections and is factual — no invented
+      employers, credentials or metrics.
+    -->
+    <div id="root">
+    <main id="seo-fallback" style="max-width:52rem;margin:0 auto;padding:2.5rem 1.25rem;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.65;">
+      <p><a href="https://mounir1.github.io/">Mounir Abderrahmani</a> › Projects</p>
+      <h1 style="font-size:1.9rem;margin:0 0 .5rem;">MabCoin / Mab Arena — Reasoning-Rating Platform (Founder)</h1>
+      <p>Role: Founder &amp; Architect · Duration: Ongoing · Category: Web Application</p>
+      <p>MabCoin is a founder-stage platform built on a Proof-of-Thought concept: capture the full reasoning process (timeline, context, decisions) behind a piece of work — not just the final answer — and rate it with a multidimensional, evidence-based skill score. The implemented foundation is a single Cloudflare Worker (Hono + TypeScript) with a multi-tenant D1 schema, tenant-isolation query middleware, JWT auth, a shared service layer, a remote MCP (Model Context Protocol) server exposing 12 tools to MCP clients like Claude Desktop and Cursor, and a live Telegram bot (@Mymabcoinbot) serving as the developer console. Includes an AI gateway with per-tenant budget enforcement, an AI-generated challenge engine, structured logging, an event bus, architectural-isolation lint gates, and five smoke-test suites (89/89 checks passing). Backed by a 28-document engineering blueprint covering architecture, rating mathematics (IRT + Glicko-2), security, and IP strategy.</p>
+      <h2>Highlights</h2>
+      <ul><li>Multi-tenant edge backend: Cloudflare Workers, Hono, D1, KV</li><li>Remote MCP server exposing 12 tools to any MCP-speaking client</li><li>Live Telegram developer console (@Mymabcoinbot)</li><li>AI gateway with per-tenant rolling-24h budget enforcement</li><li>AI-generated programming-challenge engine linked to reasoning sessions</li><li>89/89 automated checks across five smoke-test suites + boundary lint gates</li><li>28-document engineering blueprint (architecture, rating math, security, IP)</li></ul>
+      <h2>Challenges</h2>
+      <ul><li>Enforcing tenant isolation at the query layer on an edge runtime</li><li>One shared service layer across REST, MCP, and Telegram with zero duplication</li><li>Controlling LLM spend with per-tenant budgets before any vendor call</li></ul>
+      <h2>Solutions</h2>
+      <ul><li>Tenant-scoped D1 query middleware with architectural lint gates</li><li>Transport-agnostic service layer consumed identically by all three surfaces</li><li>Spend-ledger budget checks throwing typed errors before LLM calls</li></ul>
+      <h2>Stack</h2>
+      <p>Cloudflare Workers · Hono · TypeScript · D1 (SQLite) · KV · Model Context Protocol · Telegram Bot API · OpenAI API · Vite</p>
+      <p><a href="https://t.me/Mymabcoinbot">Live site</a> · <a href="https://mounir1.github.io/#projects">All projects</a> · <a href="https://mounir1.github.io/#book">Book a call</a></p>
+    </main>
+    </div>
+
+    <!-- Vite injects the correct hashed asset paths at build time -->
+  </body>
+</html>

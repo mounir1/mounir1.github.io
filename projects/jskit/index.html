@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" itemscope itemtype="https://schema.org/Person">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Google Analytics. The dataLayer stub records the pageview immediately;
+         gtag.js (~180 KB) is fetched only after the app has painted
+         (afterAppPaint) so it never competes with the app's own JS and the LCP
+         text. window load is too early: lazy route chunks are not part of it.
+         Queued events are replayed when gtag.js arrives. -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-96R4Z44Y80');
+      // Runs cb once the app signals "painted" (src/lib/app-painted.ts) and the
+      // browser is idle; falls back to 6 s after load so it always runs.
+      window.afterAppPaint = function (cb) {
+        var done = false;
+        var go = function () {
+          if (done) return;
+          done = true;
+          if ('requestIdleCallback' in window) requestIdleCallback(cb, { timeout: 3000 });
+          else setTimeout(cb, 1500);
+        };
+        if (window.__appPainted) return go();
+        window.addEventListener('app:painted', go, { once: true });
+        window.addEventListener('load', function () { setTimeout(go, 6000); });
+      };
+      window.afterAppPaint(function () {
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-96R4Z44Y80';
+        document.head.appendChild(s);
+      });
+    </script>
+
+    <!-- Primary Meta Tags -->
+    <title>JSKit — Sencha Ext JS + Firebase ERP Platform — Mounir Abderrahmani</title>
+    <meta name="description" content="Open-source JavaScript ERP platform built on Sencha Ext JS with Firebase — Material Design theming, 23+ business packages, multi-language support, and…">
+    <meta name="author" content="Mounir Abderrahmani">
+    <meta name="keywords" content="Mounir Abderrahmani, Senior Full Stack Developer, React Expert, Node.js Developer, TypeScript Developer, Magento Developer, Firebase Expert, ERP Integration, Web Developer Algeria">
+
+    <!-- SEO -->
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+
+    <!-- Google Search Console verification — token issued 2026-10-07 for the
+         mounir1.github.io property. Verified in search.google.com/search-console. -->
+    <meta name="google-site-verification" content="kxMPNfpAe9TOJsGv7L1KD-63oueutiC3V-HLN_vyeIs">
+
+    <!-- Canonical -->
+    <link rel="canonical" href="https://mounir1.github.io/projects/jskit/">
+
+    <!-- LCP image. The hero avatar is the largest contentful paint on both
+         form factors, but it is rendered by React inside a lazy section tree,
+         so the browser would not discover it until after the JS has executed.
+         Preloading it here starts the request in parallel with the CSS and the
+         entry chunk instead of after them. ~12 KB — cheap enough to be worth
+         it unconditionally. -->
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mounir1.github.io/projects/jskit/">
+    <meta property="og:title" content="JSKit — Sencha Ext JS + Firebase ERP Platform — Mounir Abderrahmani">
+    <meta property="og:description" content="Open-source JavaScript ERP platform built on Sencha Ext JS with Firebase — Material Design theming, 23+ business packages, multi-language support, and…">
+    <meta property="og:image" content="https://mounir1.github.io/og-image.jpg">
+    <meta property="og:site_name" content="Mounir Abderrahmani Portfolio">
+    <meta property="og:locale" content="en_US">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://mounir1.github.io/projects/jskit/">
+    <meta name="twitter:title" content="JSKit — Sencha Ext JS + Firebase ERP Platform — Mounir Abderrahmani">
+    <meta name="twitter:description" content="Open-source JavaScript ERP platform built on Sencha Ext JS with Firebase — Material Design theming, 23+ business packages, multi-language support, and…">
+    <meta name="twitter:image" content="https://mounir1.github.io/og-image.jpg">
+    <meta name="twitter:creator" content="@mounir1badi">
+    <meta name="twitter:site" content="@mounir1badi">
+
+    <!-- Schema.org structured data — generated from src/data at build time
+         (scripts/seo/seo-content.ts). Edit the seed data, not this block. -->
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CreativeWork",
+      "@id": "https://mounir1.github.io/projects/jskit/#work",
+      "name": "JSKit — Sencha Ext JS + Firebase ERP Platform",
+      "headline": "JSKit — Sencha Ext JS + Firebase ERP Platform",
+      "description": "JSKit is an open-source JavaScript ERP platform built on Sencha Ext JS with Firebase integration (v12, real-time database with runtime project switching), a Material Design 3.0 theme system with dark/light modes, 23+ business packages (tasks, books, movies, and more), i18n multi-language support, and WCAG 2.1 AA accessibility. Deployed on Firebase Hosting with a public repository. It served as a foundation for later Firebase-based client work (dashboards, admin panels) and remains public on GitHub.",
+      "url": "https://mounir1.github.io/projects/jskit/",
+      "genre": "Enterprise Integration",
+      "keywords": "JavaScript, Sencha Ext JS, Firebase, Firebase Realtime Database, Firebase Hosting, Material Design",
+      "dateCreated": "2022-01-01",
+      "sameAs": "https://jskit-app.web.app",
+      "creator": {
+        "@type": "Person",
+        "@id": "https://mounir1.github.io/#person",
+        "name": "Mounir Abderrahmani",
+        "url": "https://mounir1.github.io"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://mounir1.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Projects",
+          "item": "https://mounir1.github.io/#projects"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "JSKit — Sencha Ext JS + Firebase ERP Platform",
+          "item": "https://mounir1.github.io/projects/jskit/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+
+    <!-- Mobile -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Mounir Abderrahmani">
+    <meta name="theme-color" content="#0ea5e9">
+
+    <!-- No Google Fonts are used (the stack is system-ui/JetBrains with a
+         local fallback), so the two font preconnects that used to sit here were
+         pure handshake cost — a DNS lookup, TCP and TLS to two hosts whose
+         bytes nothing on the page ever requests. Deleted. -->
+    <!-- Preconnect -->
+    <link rel="preconnect" href="https://www.googletagmanager.com">
+    <link rel="dns-prefetch" href="https://firebase.googleapis.com">
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/svg+xml" href="/mounir-icon.svg">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon-180x180.png">
+    <link rel="manifest" href="/site.webmanifest">
+
+    <!-- hreflang -->
+    <link rel="alternate" hreflang="en" href="https://mounir1.github.io/">
+    <link rel="alternate" hreflang="x-default" href="https://mounir1.github.io/">
+
+    <!-- Social -->
+    <link rel="me" href="https://github.com/mounir1">
+    <link rel="me" href="https://linkedin.com/in/mounir1badi">
+  <!-- AdSense verification snippet.
+         Submitted in AdSense as both mounir1.github.io and mounircvapp.web.app.
+
+         This is deliberately NOT an eager script tag in head. Nothing on the site
+         serves ads (no adsbygoogle ins element, no adsbygoogle push call, auto-ads
+         off — that protects CLS and avoids accidental clicks near nav/controls),
+         and the account was not approved, so this tag only ever paid for an extra
+         origin: a DNS lookup, TLS handshake and ~100 kB of third-party JS on the
+         critical path of every page view, for zero rendered output.
+
+         It loads after the app has painted + an idle slot (window.afterAppPaint,
+         defined with the gtag stub above), so the portfolio's own CSS, JS and
+         LCP win the bandwidth race and the site keeps the verification benefit. Googlebot renders JS, so the crawler still sees
+         the tag. If AdSense verification ever reports the snippet missing, restore
+         the eager <script> in <head> — that is the only thing this deferral risks. -->
+    <script>
+      window.afterAppPaint(function () {
+        var s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5481732981503859';
+        document.head.appendChild(s);
+      });
+    </script>
+    <script type="module" crossorigin src="/assets/js/index-DIkQxWPQ.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/js/rolldown-runtime-BkTYQBJ3.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/icons-vendor-CnD7qd-1.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/misc-vendor-Din7J5jW.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/react-vendor-b7toykpg.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/dist-DhJPAZo6.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/query-vendor-czgHG3UA.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/dist-DqKgAjcq.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/dist-C2BFNjw_.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/utils-vendor-CeXI006p.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/router-vendor-BYMG7VAa.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/theming-vendor-yJIcH_Uz.js">
+    <link rel="stylesheet" crossorigin href="/assets/css/index-3k0lyAFJ.css">
+      <link rel="modulepreload" crossorigin href="/assets/js/ProjectPage-Rg6iwqvZ.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/dialog-29YAKeC0.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/project-details-B0ZwZQ0T.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/NotFound-DlbfqLdN.js">
+  </head>
+
+  <body>
+    <!-- GitHub Pages SPA routing: restore path after 404.html redirect -->
+    <script>
+      (function () {
+        var r = sessionStorage.getItem('spa_redirect');
+        if (r) {
+          sessionStorage.removeItem('spa_redirect');
+          try {
+            var d = JSON.parse(r);
+            if (d.path && d.path !== '/') {
+              window.history.replaceState(null, '', d.path + (d.query || '') + (d.hash || ''));
+            }
+          } catch (e) {}
+        }
+      })();
+    </script>
+    <!--
+      Crawler-visible content.
+
+      This portfolio is a React SPA. Ad/search crawlers do NOT execute JavaScript,
+      so without static text here they see an empty page — the shape Google
+      disables ad serving on ("content that we cannot evaluate") and the shape that
+      trips "low value content" rejections.
+
+      It lives INSIDE #root, not beside it, and that placement is the whole point:
+      createRoot().render() clears the container's existing children, so React
+      replaces this markup in place. As a sibling of #root the app mounted *above*
+      it — pushing it down the page — and a 1200 ms timer then deleted it, pulling
+      everything back up: two layout shifts scored as CLS, plus a timer competing
+      with first paint. Both are gone. If React fails to mount the text simply
+      stays, which is the better failure mode for a crawler anyway.
+
+      Content mirrors the real portfolio sections and is factual — no invented
+      employers, credentials or metrics.
+    -->
+    <div id="root">
+    <main id="seo-fallback" style="max-width:52rem;margin:0 auto;padding:2.5rem 1.25rem;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.65;">
+      <p><a href="https://mounir1.github.io/">Mounir Abderrahmani</a> › Projects</p>
+      <h1 style="font-size:1.9rem;margin:0 0 .5rem;">JSKit — Sencha Ext JS + Firebase ERP Platform</h1>
+      <p>Role: Author · Duration: 6 months · Category: Enterprise Integration</p>
+      <p>JSKit is an open-source JavaScript ERP platform built on Sencha Ext JS with Firebase integration (v12, real-time database with runtime project switching), a Material Design 3.0 theme system with dark/light modes, 23+ business packages (tasks, books, movies, and more), i18n multi-language support, and WCAG 2.1 AA accessibility. Deployed on Firebase Hosting with a public repository. It served as a foundation for later Firebase-based client work (dashboards, admin panels) and remains public on GitHub.</p>
+      <h2>Highlights</h2>
+      <ul><li>Public open-source repository (github.com/mounir1/jskit)</li><li>Live deployment on Firebase Hosting</li><li>Sencha Ext JS ERP platform with Material Design 3.0 theming</li><li>Firebase integration with runtime project switching</li><li>23+ business packages and i18n multi-language support</li><li>Foundation for later Firebase-based dashboard and admin work</li></ul>
+      
+      
+      <h2>Stack</h2>
+      <p>JavaScript · Sencha Ext JS · Firebase · Firebase Realtime Database · Firebase Hosting · Material Design</p>
+      <p><a href="https://jskit-app.web.app">Live site</a> · <a href="https://github.com/mounir1/jskit">Source code</a> · <a href="https://mounir1.github.io/#projects">All projects</a> · <a href="https://mounir1.github.io/#book">Book a call</a></p>
+    </main>
+    </div>
+
+    <!-- Vite injects the correct hashed asset paths at build time -->
+  </body>
+</html>
