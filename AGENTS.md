@@ -317,6 +317,12 @@ Regenerating the PDF (`python3 scripts/generate_cv.py`) is still manual and
     `.webp` is a 202 KB PNG), and no `*-source.*` master may sit in `public/`.
 
 
+### Blog
+
+- Data: Firestore `posts` (`src/lib/blog.ts` types + Markdown subset parser, `src/hooks/usePosts.ts`). Rules: anyone reads `published == true`, owner writes with a validated slug; the public query must filter `published == true` or it is refused.
+- Markdown is parsed to data and rendered as React elements (`components/blog/PostContent.tsx`) or escaped HTML (`scripts/seo/blog-pages.ts`); never `dangerouslySetInnerHTML`. Links allow only http(s), mailto, `/path`, `#`.
+- The build fetches published posts over public REST (`fetchPublishedPosts`, 10 s timeout; failure = no blog pages, never a failed build; `SEO_SKIP_BLOG=1` skips it) and writes `dist/blog/<slug>/index.html` + sitemap/llms.txt entries. A post published after a deploy works via the SPA route until the next deploy.
+
 ## Code Conventions
 
 - **Path alias:** `@/` maps to `src/`

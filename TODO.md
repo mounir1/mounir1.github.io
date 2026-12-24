@@ -9,6 +9,13 @@ Long-form history and rationale stay in `ROADMAP.md`; this file is the actionabl
 
 ## Tasks
 
+### Blog, flags, motion 2026-12-24
+- [x] **Blog** — the Settings switch had no blog behind it. Now: `posts` collection (public reads published only; rules deployed + emulator tests), Admin → Blog editor (Markdown subset, preview, publish/draft, Trash), home "Writing" section once a post is published, `/blog/:slug` page (reading progress, BlogPosting JSON-LD, read next), static `dist/blog/<slug>/` pages + sitemap/llms.txt entries generated at build from published posts.
+- [ ] **Write the first post** (Priority: Medium) (Agent: owner) — the section stays hidden until one is published; redeploy afterwards so its static page and sitemap entry exist.
+- [x] **Feature flags** — Availability badge and Maintenance banner now work; Services/Education/Certifications marked "Not built yet" and disabled.
+- [x] **Motion** — pointer spotlight on project/blog cards, count-up hero stats, View Transitions between pages; all CSS/rAF only, off with reduced motion. Live mobile Lighthouse after: home 93, project 96.
+- [x] **BITA store audit** — SEO/ads/speed plan written as the doc "BITA store: SEO, ads and speed plan" (claude.ai artifact D43VBztNyrzWBFvcxz24Q2). Changes there are done in Odoo/Cloudflare by the owner.
+
 ### Appointments, notifications, links 2026-12-23
 - [x] **Book a call** — contact form type "Book a Call": Sun–Thu, 09:00–17:30 Algiers, 30-min slots shown in the visitor's zone, 15–60 min, video/phone; hero link "Or book a 30-minute call"; shareable `/#book`. Logic in `src/lib/appointments.ts` (tested).
 - [x] **Admin → Inbox & Calls** — upcoming-calls strip, All/Calls/Messages views, confirm / propose new time / decline with prefilled emails, meeting link, Google Calendar + .ics invite, error toasts, live-updating detail pane, URL-encoded mailto (the old Reply link broke on & and #).
