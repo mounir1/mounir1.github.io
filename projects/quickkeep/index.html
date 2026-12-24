@@ -88,7 +88,7 @@
       "@id": "https://mounir1.github.io/projects/quickkeep/#work",
       "name": "QuickKeep — Offline-First Personal Workspace PWA",
       "headline": "QuickKeep — Offline-First Personal Workspace PWA",
-      "description": "A self-directed workspace app built around one requirement — it must not stop working when the network does. Local cache hydrates the UI instantly on cold start, Firestore onSnapshot listeners propagate changes in real time, and vite-plugin-pwa (Workbox) precaches the shell so the app is installable and usable offline. On top of that: priorities, due dates, reminders, sections, tags and per-project progress derived from linked tasks; full CRUD with soft-delete across notes, lists, docs and tickets; and workspace collaboration through invites, a member roster and share links (VIEW / COMMENT / EDIT / FULL). The seed pipeline reads the TODO.md files across C:\\projects and upserts deterministic seed_* documents, so the workspace starts populated and re-running it is idempotent. Firestore rules are covered by a dedicated emulator-backed rules suite.",
+      "description": "A self-directed workspace app built around one requirement — it must not stop working when the network does. Local cache hydrates the UI instantly on cold start, Firestore onSnapshot listeners propagate changes in real time, and vite-plugin-pwa (Workbox) precaches the shell so the app is installable and usable offline. On top of that: priorities, due dates, reminders, sections, tags and per-project progress derived from linked tasks; full CRUD with soft-delete across notes, lists, docs and tickets; and workspace collaboration through invites, a member roster and share links (VIEW / COMMENT / EDIT / FULL). An import pipeline turns plain-text project to-do lists into tasks and reference notes, and running it again updates rather than duplicates. Firestore security rules are covered by a dedicated emulator-backed test suite.",
       "url": "https://mounir1.github.io/projects/quickkeep/",
       "image": "https://mounir1.github.io/project-quickkeep.webp",
       "genre": "Web Application",
@@ -183,7 +183,7 @@
         document.head.appendChild(s);
       });
     </script>
-    <script type="module" crossorigin src="/assets/js/index-B5rldqgC.js"></script>
+    <script type="module" crossorigin src="/assets/js/index-D142L5GN.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/js/rolldown-runtime-BkTYQBJ3.js">
     <link rel="modulepreload" crossorigin href="/assets/js/icons-vendor-D2CXGwhK.js">
     <link rel="modulepreload" crossorigin href="/assets/js/misc-vendor-DVGnQEKL.js">
@@ -195,11 +195,11 @@
     <link rel="modulepreload" crossorigin href="/assets/js/utils-vendor-CeXI006p.js">
     <link rel="modulepreload" crossorigin href="/assets/js/router-vendor-B_ShNVcn.js">
     <link rel="modulepreload" crossorigin href="/assets/js/theming-vendor-oqUDKkyp.js">
-    <link rel="stylesheet" crossorigin href="/assets/css/index-DBYyz2HJ.css">
-      <link rel="modulepreload" crossorigin href="/assets/js/ProjectPage-C_dvbiIA.js">
-    <link rel="modulepreload" crossorigin href="/assets/js/dialog-VX_bHE4B.js">
-    <link rel="modulepreload" crossorigin href="/assets/js/project-details-u2yIz_an.js">
-    <link rel="modulepreload" crossorigin href="/assets/js/NotFound-BFMvj2Mf.js">
+    <link rel="stylesheet" crossorigin href="/assets/css/index-N3DB6ROu.css">
+      <link rel="modulepreload" crossorigin href="/assets/js/ProjectPage-BMBBsMm_.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/dialog-CdJoNGx_.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/project-details-J9e9ky0S.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/NotFound-DXE48RIW.js">
   </head>
 
   <body>
@@ -242,13 +242,13 @@
       <p><a href="https://mounir1.github.io/">Mounir Abderrahmani</a> › Projects</p>
       <h1 style="font-size:1.9rem;margin:0 0 .5rem;">QuickKeep — Offline-First Personal Workspace PWA</h1>
       <p>Role: Project Owner &amp; Developer · Duration: Ongoing · Category: Web Application</p>
-      <p>A self-directed workspace app built around one requirement — it must not stop working when the network does. Local cache hydrates the UI instantly on cold start, Firestore onSnapshot listeners propagate changes in real time, and vite-plugin-pwa (Workbox) precaches the shell so the app is installable and usable offline. On top of that: priorities, due dates, reminders, sections, tags and per-project progress derived from linked tasks; full CRUD with soft-delete across notes, lists, docs and tickets; and workspace collaboration through invites, a member roster and share links (VIEW / COMMENT / EDIT / FULL). The seed pipeline reads the TODO.md files across C:\projects and upserts deterministic seed_* documents, so the workspace starts populated and re-running it is idempotent. Firestore rules are covered by a dedicated emulator-backed rules suite.</p>
+      <p>A self-directed workspace app built around one requirement — it must not stop working when the network does. Local cache hydrates the UI instantly on cold start, Firestore onSnapshot listeners propagate changes in real time, and vite-plugin-pwa (Workbox) precaches the shell so the app is installable and usable offline. On top of that: priorities, due dates, reminders, sections, tags and per-project progress derived from linked tasks; full CRUD with soft-delete across notes, lists, docs and tickets; and workspace collaboration through invites, a member roster and share links (VIEW / COMMENT / EDIT / FULL). An import pipeline turns plain-text project to-do lists into tasks and reference notes, and running it again updates rather than duplicates. Firestore security rules are covered by a dedicated emulator-backed test suite.</p>
       <h2>Highlights</h2>
-      <ul><li>Live on Firebase Hosting at quick-keep.web.app</li><li>Offline-first architecture — cached shell and local hydration, no blank screen on cold start</li><li>Real-time multi-device sync via Firestore onSnapshot with no polling</li><li>Workspace collaboration: invites, member roster and tiered share links (VIEW/COMMENT/EDIT/FULL)</li><li>Idempotent seed pipeline that upserts project TODO.md files as tasks and reference notes</li><li>Firestore rules covered by emulator-backed rules tests alongside unit tests</li><li>PWA installability via vite-plugin-pwa with explicit ad slots and Core Web Vitals guards</li></ul>
+      <ul><li>Live on Firebase Hosting at quick-keep.web.app</li><li>Offline-first architecture — cached shell and local hydration, no blank screen on cold start</li><li>Real-time multi-device sync via Firestore onSnapshot with no polling</li><li>Workspace collaboration: invites, member roster and tiered share links (VIEW/COMMENT/EDIT/FULL)</li><li>Repeatable import of plain-text to-do lists as tasks and notes: re-runs update, never duplicate</li><li>Firestore rules covered by emulator-backed rules tests alongside unit tests</li><li>Installable PWA (vite-plugin-pwa) with layout space reserved up front, so pages do not shift as they load</li></ul>
       <h2>Challenges</h2>
       <ul><li>Keeping the UI fully usable with the network down, not merely degrading</li><li>Reconciling local state with Firestore without flicker on every reconnect</li><li>Testing security rules deterministically against an emulator</li></ul>
       <h2>Solutions</h2>
-      <ul><li>Local cache hydrates first paint; onSnapshot reconciles once the listener attaches</li><li>Deterministic seed_* ids make re-seeding an upsert rather than a duplicate insert</li><li>Emulator-backed rules tests run separately from the fast unit suite</li></ul>
+      <ul><li>Local cache hydrates first paint; onSnapshot reconciles once the listener attaches</li><li>Stable document ids make a repeated import an update rather than a duplicate</li><li>Emulator-backed rules tests run separately from the fast unit suite</li></ul>
       <h2>Stack</h2>
       <p>React 19 · TypeScript · Vite 8 · Tailwind CSS v4 · Firebase · Firestore · vite-plugin-pwa · Vitest</p>
       <p><a href="https://quick-keep.web.app">Live site</a> · <a href="https://mounir1.github.io/#projects">All projects</a> · <a href="https://mounir1.github.io/#book">Book a call</a></p>
