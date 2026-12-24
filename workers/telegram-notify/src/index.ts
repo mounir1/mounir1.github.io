@@ -22,7 +22,7 @@ export interface Env {
 }
 
 export interface NotifyPayload {
-  kind: "message" | "appointment";
+  kind: "message" | "appointment" | "test";
   id?: string;
   name: string;
   email: string;
@@ -60,7 +60,7 @@ export function parsePayload(raw: unknown): NotifyPayload | null {
   const email = str(r.email, 200);
   const message = str(r.message, 1500);
   if (!name || !email || !message || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return null;
-  const kind = r.kind === "appointment" ? "appointment" : "message";
+  const kind = r.kind === "appointment" ? "appointment" : r.kind === "test" ? "test" : "message";
   return {
     kind,
     id: str(r.id, 64),
@@ -78,6 +78,7 @@ export function parsePayload(raw: unknown): NotifyPayload | null {
 }
 
 export function formatNotification(p: NotifyPayload): string {
+  if (p.kind === "test") return "🔔 <b>Test notification</b>\n\nSent from Admin → Settings. Messages and call requests will arrive here like this.";
   const lines: string[] = [];
   lines.push(p.kind === "appointment" ? "📅 <b>New call request</b>" : `✉️ <b>New message</b> · ${escapeHtml(TYPE_LABELS[p.type] ?? p.type)}`);
   lines.push("");
@@ -87,6 +88,7 @@ export function formatNotification(p: NotifyPayload): string {
   if (p.phone) lines.push(`📞 ${escapeHtml(p.phone)}`);
   if (p.budget) lines.push(`💰 ${escapeHtml(p.budget)}`);
   lines.push("", `<b>${escapeHtml(p.subject)}</b>`, escapeHtml(p.message));
+  if (p.page && p.page !== "/") lines.push("", `<i>Sent from ${escapeHtml(p.page)}</i>`);
   return lines.join("\n").slice(0, 4000);
 }
 
@@ -101,7 +103,7 @@ function cors(origin: string | null): Record<string, string> {
   return origin
     ? {
         "Access-Control-Allow-Origin": origin,
-        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
         "Access-Control-Allow-Headers": "Content-Type",
         "Access-Control-Max-Age": "86400",
         Vary: "Origin",
@@ -170,24 +172,48 @@ interface TelegramUpdate {
   message?: { chat: { id: number; type: string }; text?: string; from?: { first_name?: string } };
 }
 
+const SITE = "https://mounir1.github.io";
+
 export function commandReply(update: TelegramUpdate, env: Env): string | null {
   const msg = update.message;
   if (!msg?.text || msg.chat.type !== "private") return null;
   const cmd = msg.text.trim().split(/\s+/)[0].split("@")[0].toLowerCase();
   const isOwner = String(msg.chat.id) === String(env.TELEGRAM_CHAT_ID);
+  const admin = env.ADMIN_URL ?? `${SITE}/admin#messages`;
+  const firstName = msg.from?.first_name ? ` ${escapeHtml(msg.from.first_name)}` : "";
+
+  if (isOwner) {
+    switch (cmd) {
+      case "/start":
+        return "👋 Notifications are on. Every contact-form message and call request from the portfolio lands here, with a button to open it in your inbox.";
+      case "/status":
+        return "✅ Notifier is running and this chat receives the alerts.";
+      case "/inbox":
+        return `📥 Your inbox: ${admin}`;
+      case "/id":
+        return `This chat's id is <code>${msg.chat.id}</code>.`;
+      case "/help":
+        return "/status — check the notifier\n/inbox — link to messages and calls\n/id — this chat's id\n/start — what this bot does";
+      default:
+        return null;
+    }
+  }
+
   switch (cmd) {
     case "/start":
-      return isOwner
-        ? "👋 Notifications are on. You'll get a message here for every contact form message and call request."
-        : `👋 Hi${msg.from?.first_name ? ` ${escapeHtml(msg.from.first_name)}` : ""}. This bot only notifies the site owner. To get in touch, use the form at https://mounir1.github.io/#contact`;
-    case "/id":
-      return `Your chat id is <code>${msg.chat.id}</code>.`;
-    case "/status":
-      return isOwner ? "✅ Notifier is running." : null;
+      return (
+        `👋 Hi${firstName}. This is Mounir Abderrahmani's portfolio assistant. It forwards messages from the website to Mounir and doesn't read replies here.\n\n` +
+        `To start a project, ask a question or book a 30-minute call, use the form at ${SITE}/#contact`
+      );
+    case "/contact":
+      return `✉️ Write or book a call: ${SITE}/#contact\n💼 Projects and experience: ${SITE}`;
     case "/help":
-      return "Commands:\n/start — what this bot does\n/id — show your chat id\n/status — check the notifier (owner only)";
+      return "/start — what this bot does\n/contact — how to reach Mounir";
+    case "/id":
+      // Setup helper: the owner needs it before TELEGRAM_CHAT_ID is set.
+      return env.TELEGRAM_CHAT_ID ? null : `Your chat id is <code>${msg.chat.id}</code>.`;
     default:
-      return null;
+      return `I only pass on messages from the website. To reach Mounir, use ${SITE}/#contact`;
   }
 }
 
@@ -214,7 +240,11 @@ export async function handle(req: Request, env: Env, fetcher: typeof fetch = fet
     if (req.method === "POST") return handleNotify(req, env, fetcher);
   }
   if (pathname === "/telegram" && req.method === "POST") return handleWebhook(req, env, fetcher);
-  if (pathname === "/" && req.method === "GET") return new Response("portfolio-telegram-notify: ok");
+  if (pathname === "/" && req.method === "GET") {
+    // Health check, readable by the admin page: says whether secrets are set, never their values.
+    const body = JSON.stringify({ ok: true, configured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) });
+    return new Response(body, { headers: { "Content-Type": "application/json", ...cors(allowedOrigin(req, env)) } });
+  }
   return new Response("not found", { status: 404 });
 }
 

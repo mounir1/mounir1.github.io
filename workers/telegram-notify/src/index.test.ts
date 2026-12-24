@@ -87,16 +87,44 @@ describe("POST /notify", () => {
   });
 });
 
+describe("GET /", () => {
+  it("reports configuration without revealing secrets, with CORS for the site", async () => {
+    const req = new Request("https://w.example/", { headers: { Origin: "https://mounir1.github.io" } });
+    const res = await handle(req, env, vi.fn() as unknown as typeof fetch);
+    const text = await res.text();
+    expect(JSON.parse(text)).toEqual({ ok: true, configured: true });
+    expect(text).not.toContain(env.TELEGRAM_BOT_TOKEN);
+    expect(res.headers.get("Access-Control-Allow-Origin")).toBe("https://mounir1.github.io");
+    const bare = await handle(new Request("https://w.example/"), { ...env, TELEGRAM_CHAT_ID: "" }, vi.fn() as unknown as typeof fetch);
+    expect(await bare.json()).toEqual({ ok: true, configured: false });
+  });
+});
+
 describe("bot commands", () => {
   const update = (text: string, id = 42, type = "private") => ({ message: { chat: { id, type }, text } });
 
-  it("answers /id and /start for anyone, /status only for the owner", () => {
-    expect(commandReply(update("/id", 7), env)).toContain("<code>7</code>");
+  it("gives the owner status and inbox, visitors the contact link", () => {
     expect(commandReply(update("/start"), env)).toContain("Notifications are on");
-    expect(commandReply(update("/start", 7), env)).toContain("only notifies the site owner");
-    expect(commandReply(update("/status", 7), env)).toBeNull();
     expect(commandReply(update("/status"), env)).toContain("running");
-    expect(commandReply(update("/id", 7, "group"), env)).toBeNull();
+    expect(commandReply(update("/inbox"), env)).toContain("/admin#messages");
+    expect(commandReply(update("/id"), env)).toContain("<code>42</code>");
+    expect(commandReply(update("/start", 7), env)).toContain("portfolio assistant");
+    expect(commandReply(update("/contact", 7), env)).toContain("/#contact");
+    expect(commandReply(update("hello there", 7), env)).toContain("/#contact");
+    expect(commandReply(update("/status", 7), env)).not.toContain("running");
+    expect(commandReply(update("/inbox", 7), env)).not.toContain("admin");
+    expect(commandReply(update("/start", 7, "group"), env)).toBeNull();
+  });
+
+  it("shows a visitor's chat id only while no owner is configured (setup)", () => {
+    expect(commandReply(update("/id", 7), env)).toBeNull();
+    expect(commandReply(update("/id", 7), { ...env, TELEGRAM_CHAT_ID: "" })).toContain("<code>7</code>");
+  });
+
+  it("formats a test notification without visitor fields", () => {
+    const p = parsePayload({ kind: "test", name: "Admin", email: "owner@example.com", message: "test" });
+    expect(p?.kind).toBe("test");
+    expect(formatNotification(p!)).toContain("Test notification");
   });
 
   it("requires the webhook secret", async () => {

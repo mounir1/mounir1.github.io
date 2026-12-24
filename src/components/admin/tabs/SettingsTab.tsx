@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useSettings, type SiteSettings, type AvailabilityStatus } from "@/hooks/useSettings";
 import { logAdminEvent } from "@/lib/admin-events";
 import { useToast } from "@/hooks/use-toast";
+import { TelegramCard } from "@/components/admin/TelegramCard";
 import {
   Settings, User, Globe, BarChart3, Zap, Save, Loader2,
   Linkedin, Github, Twitter, Youtube, Link, CheckCircle,
@@ -534,6 +535,8 @@ export function SettingsTab() {
             )}
           </CardContent>
         </Card>
+
+        <TelegramCard />
       </div>
 
       {/* Current Status Badge */}
