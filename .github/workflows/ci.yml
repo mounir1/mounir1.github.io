@@ -43,6 +43,17 @@ jobs:
       - name: Test
         run: npm test
 
+      # Security rules against the real rules engine (Firestore emulator,
+      # needs Java). Rules ship to production by hand, so this is the gate.
+      - name: Setup Java for the Firestore emulator
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Firestore rules tests
+        run: npm run test:rules
+
       # Catches the specific footgun that silently deleted this workflow: an
       # unquoted `run:` value containing ": " (e.g. `run: echo "a: b"`) parses
       # as a YAML mapping, so the workflow is never scheduled and CI shows

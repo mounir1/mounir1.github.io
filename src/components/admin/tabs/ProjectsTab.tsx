@@ -31,6 +31,8 @@ import {
 } from "lucide-react";
 import { FEATURED_LIMIT } from "@/lib/project-display";
 import { logAdminEvent } from "@/lib/admin-events";
+import { confirmAction } from "@/components/admin/confirm-store";
+import { moveToTrash } from "@/lib/admin-trash";
 
 function downloadJSON(data: unknown, filename: string) {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -455,6 +457,8 @@ export function ProjectsTab() {
   const [addOpen, setAddOpen] = useState(false);
   const [editProject, setEditProject] = useState<{ id: string; data: ProjectInput } | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
 
   const filtered = projects.filter((p) => {
     const matchCat = filterCat === "all" || p.category === filterCat;
@@ -564,6 +568,59 @@ export function ProjectsTab() {
   );
   const canReorder = !search && filterCat === "all";
 
+  const toggleSelected = (id: string) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  type BulkAction = "feature" | "unfeature" | "hide" | "show" | "trash";
+  const BULK_PATCH: Record<Exclude<BulkAction, "trash">, Record<string, boolean>> = {
+    feature: { featured: true },
+    unfeature: { featured: false },
+    hide: { disabled: true },
+    show: { disabled: false },
+  };
+
+  async function handleBulk(action: BulkAction) {
+    if (!db || selected.size === 0) return;
+    const firestore = db;
+    const chosen = projects.filter((p) => selected.has(p.id));
+    if (action === "trash") {
+      const ok = await confirmAction({
+        title: `Move ${chosen.length} project${chosen.length > 1 ? "s" : ""} to Trash?`,
+        description: "You can restore them from Data & Trash.",
+        confirmLabel: "Move to Trash",
+        destructive: true,
+      });
+      if (!ok) return;
+    }
+    setBulkBusy(true);
+    try {
+      const updatedAt = new Date().getTime();
+      await Promise.all(
+        chosen.map((p) =>
+          action === "trash"
+            ? moveToTrash(PROJECTS_COLLECTION, p.id, p.title)
+            : updateDoc(doc(firestore, PROJECTS_COLLECTION, p.id), { ...BULK_PATCH[action], updatedAt }),
+        ),
+      );
+      logAdminEvent(
+        action === "trash" ? "content.deleted" : "content.updated",
+        `Bulk ${action}: ${chosen.map((p) => p.title.split(" — ")[0]).join(", ")}`.slice(0, 300),
+        PROJECTS_COLLECTION,
+      );
+      toast({ title: `${chosen.length} project${chosen.length > 1 ? "s" : ""} updated`, description: action === "trash" ? "Moved to Trash" : undefined });
+      setSelected(new Set());
+    } catch (e) {
+      toast({ title: "Bulk action failed", description: String(e), variant: "destructive" });
+    } finally {
+      setBulkBusy(false);
+    }
+  }
+
   async function handleDelete(id: string, title: string) {
     if (!db) { toast({ title: "Firestore unavailable", variant: "destructive" }); return; }
     await removeToTrash(PROJECTS_COLLECTION, id, title, "project");
@@ -608,6 +665,19 @@ export function ProjectsTab() {
         {(search || filterCat !== "all") && <span className="text-primary">{filtered.length} shown</span>}
       </div>
 
+      {/* Bulk actions */}
+      {selected.size > 0 && (
+        <div className="sticky top-20 z-10 flex flex-wrap items-center gap-2 rounded-xl border border-primary/30 bg-background/95 p-3 shadow-medium backdrop-blur">
+          <span className="mr-2 text-sm font-medium">{selected.size} selected</span>
+          <Button size="sm" variant="outline" disabled={bulkBusy} onClick={() => handleBulk("feature")}><Star className="mr-1.5 h-3.5 w-3.5" />Feature</Button>
+          <Button size="sm" variant="outline" disabled={bulkBusy} onClick={() => handleBulk("unfeature")}>Unfeature</Button>
+          <Button size="sm" variant="outline" disabled={bulkBusy} onClick={() => handleBulk("hide")}><EyeOff className="mr-1.5 h-3.5 w-3.5" />Hide</Button>
+          <Button size="sm" variant="outline" disabled={bulkBusy} onClick={() => handleBulk("show")}><Eye className="mr-1.5 h-3.5 w-3.5" />Show</Button>
+          <Button size="sm" variant="outline" className="text-red-600 hover:text-red-700" disabled={bulkBusy} onClick={() => handleBulk("trash")}><Trash2 className="mr-1.5 h-3.5 w-3.5" />Move to Trash</Button>
+          <Button size="sm" variant="ghost" className="ml-auto" disabled={bulkBusy} onClick={() => setSelected(new Set())}>Clear</Button>
+        </div>
+      )}
+
       {/* Project List */}
       <Card className="border-0 shadow-medium">
         <CardContent className="p-0">
@@ -623,11 +693,27 @@ export function ProjectsTab() {
             </div>
           ) : (
             <div className="divide-y divide-border/60">
+              <label className="flex cursor-pointer items-center gap-3 px-4 py-2.5 text-xs text-muted-foreground">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 accent-[hsl(var(--primary))]"
+                  checked={filtered.length > 0 && filtered.every((p) => selected.has(p.id))}
+                  onChange={(e) => setSelected(e.target.checked ? new Set(filtered.map((p) => p.id)) : new Set())}
+                />
+                Select all shown ({filtered.length})
+              </label>
               {filtered.map((project, i) => (
                 <div
                   key={project.id}
                   className={`p-4 flex items-start gap-4 hover:bg-muted/20 transition-colors ${project.disabled ? "opacity-60" : ""}`}
                 >
+                  <input
+                    type="checkbox"
+                    className="mt-1.5 h-4 w-4 shrink-0 accent-[hsl(var(--primary))]"
+                    checked={selected.has(project.id)}
+                    onChange={() => toggleSelected(project.id)}
+                    aria-label={`Select ${project.title}`}
+                  />
                   {/* Rank + order */}
                   <div className="shrink-0 w-8 flex flex-col items-center gap-0.5 pt-0.5">
                     {canReorder && (
