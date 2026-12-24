@@ -116,9 +116,9 @@ export const Skills = () => {
           </div>
         )}
 
-        {/* Dynamic skill cards from Firebase */}
+        {/* Dynamic skill cards from Firebase. Balanced columns: each card keeps its own height. */}
         {!loading && techCategories.length > 0 && (
-          <div className="grid md:grid-cols-2 gap-8">
+          <div className="gap-8 md:columns-2 [&>*]:mb-8 [&>*]:break-inside-avoid">
             {techCategories.map(([category, catSkills]) => {
               const Icon = CATEGORY_ICONS[category] || Cpu;
               return (
@@ -166,7 +166,7 @@ export const Skills = () => {
 
         {/* Fallback static skills if Firebase is empty */}
         {!loading && skills.length === 0 && (
-          <div className="grid md:grid-cols-2 gap-8">
+          <div className="gap-8 md:columns-2 [&>*]:mb-8 [&>*]:break-inside-avoid">
             {[
               {
                 icon: Code, title: "Frontend Development",

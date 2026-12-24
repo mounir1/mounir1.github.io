@@ -7,6 +7,7 @@ import { DeferredSection, revealAllWhenIdle, scrollToHashWhenReady } from "@/com
 import { Navigation } from "@/components/ui/navigation";
 import { Hero } from "@/components/sections/hero";
 import { Signature } from "@/components/ui/signature";
+import { ArrowUpRight, CalendarClock, Github, Linkedin, Mail, MapPin } from "lucide-react";
 import { useSettings } from "@/hooks/useSettings";
 import { useLinks, DEFAULT_LINKS } from "@/hooks/useLinks";
 
@@ -72,7 +73,7 @@ type FooterGroup = { category: string; links: FooterLink[] };
 function LinkColumns({ groups }: { groups: FooterGroup[] }) {
   if (groups.length === 0) return null;
   return (
-    <nav aria-label="Featured work" className="grid gap-10 sm:grid-cols-2 md:grid-cols-3">
+    <nav aria-label="Featured work" className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3">
       {groups.map(({ category, links }) => (
         <div key={category} className="space-y-4">
           <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-foreground/70">{category}</h3>
@@ -84,9 +85,12 @@ function LinkColumns({ groups }: { groups: FooterGroup[] }) {
                   target={link.newTab ? "_blank" : "_self"}
                   rel="noopener noreferrer"
                   title={link.title}
-                  className="text-sm text-muted-foreground transition-colors hover:text-primary"
+                  className="group inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-primary"
                 >
                   {link.label}
+                  {link.newTab && (
+                    <ArrowUpRight className="h-3 w-3 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-70" aria-hidden="true" />
+                  )}
                 </a>
               </li>
             ))}
@@ -129,6 +133,55 @@ const STATIC_FOOTER_GROUPS: FooterGroup[] = Object.entries(
     return acc;
   }, {}),
 ).map(([category, links]) => ({ category, links }));
+
+// Who, where, and the three ways to reach out, beside the link columns.
+function FooterAbout() {
+  const { settings } = useSettings();
+  const { personalInfo, social } = settings;
+  const channels = [
+    personalInfo.email && { href: `mailto:${personalInfo.email}`, label: "Email", Icon: Mail, external: false },
+    social.linkedin && { href: social.linkedin, label: "LinkedIn", Icon: Linkedin, external: true },
+    social.github && { href: social.github, label: "GitHub", Icon: Github, external: true },
+  ].filter(Boolean) as { href: string; label: string; Icon: typeof Mail; external: boolean }[];
+  return (
+    <div className="space-y-5">
+      <div>
+        <p className="text-lg font-semibold text-foreground">{personalInfo.name}</p>
+        <p className="text-sm text-muted-foreground">{personalInfo.title}</p>
+      </div>
+      {personalInfo.location && (
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {personalInfo.location}
+        </p>
+      )}
+      {channels.length > 0 && (
+        <ul className="flex gap-2" aria-label="Contact and profiles">
+          {channels.map(({ href, label, Icon, external }) => (
+            <li key={label}>
+              <a
+                href={href}
+                aria-label={label}
+                title={label}
+                {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                className="grid h-10 w-10 place-items-center rounded-lg border border-border/60 text-muted-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transform-none"
+              >
+                <Icon className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      <a
+        href="#book"
+        className="inline-flex items-center gap-2 text-sm font-medium text-primary underline-offset-4 hover:underline"
+      >
+        <CalendarClock className="h-4 w-4" aria-hidden="true" />
+        Book a 30-minute call
+      </a>
+    </div>
+  );
+}
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 const Index = () => {
@@ -295,7 +348,10 @@ const Index = () => {
             </div>
           )}
 
-          {hasFirebaseLinks ? <FooterLinks /> : <LinkColumns groups={STATIC_FOOTER_GROUPS} />}
+          <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)]">
+            <FooterAbout />
+            {hasFirebaseLinks ? <FooterLinks /> : <LinkColumns groups={STATIC_FOOTER_GROUPS} />}
+          </div>
 
           <div className="flex flex-col items-center gap-4 border-t border-border/50 pt-8 md:flex-row md:justify-between">
             <div className="flex items-center gap-4">
