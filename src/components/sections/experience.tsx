@@ -5,8 +5,19 @@ import { Reveal } from "@/components/ui/reveal";
 import { Calendar, MapPin } from "lucide-react";
 import { useExperience, type Experience as ExperienceEntry } from "@/hooks/useExperience";
 
-const formatMonth = (value?: string) =>
-  value ? new Date(value).toLocaleDateString("en-US", { year: "numeric", month: "short" }) : "";
+/**
+ * "2021-03" → "Mar 2021". ISO date-only strings parse as UTC midnight, so
+ * they are formatted in UTC too: in the visitor's zone, anywhere west of
+ * Greenwich, "2021-03" was the evening of 28 Feb and showed as "Feb 2021".
+ * An unreadable date is left out rather than shown as "Invalid Date".
+ */
+const formatMonth = (value?: string) => {
+  if (!value) return "";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "";
+  const dateOnly = /^\d{4}-\d{2}(-\d{2})?$/.test(value.trim());
+  return d.toLocaleDateString("en-US", { year: "numeric", month: "short", ...(dateOnly ? { timeZone: "UTC" } : {}) });
+};
 
 function CompanyMark({ experience }: { experience: ExperienceEntry }) {
   if (experience.companyLogo) {

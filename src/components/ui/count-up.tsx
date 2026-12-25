@@ -8,15 +8,24 @@ import { useEffect, useRef } from "react";
  */
 export function CountUp({ value, suffix = "", durationMs = 1100, className }: { value: number; suffix?: string; durationMs?: number; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
+  const played = useRef(false);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || !Number.isFinite(value) || value <= 0) return;
+    if (!el) return;
+    // After the animation has written to it, React no longer owns the text:
+    // keep it in step with the props by hand.
+    if (played.current) {
+      el.textContent = `${value}${suffix}`;
+      return;
+    }
+    if (!Number.isFinite(value) || value <= 0) return;
     if (!("IntersectionObserver" in window) || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     let frame = 0;
     const io = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       io.disconnect();
+      played.current = true;
       const start = performance.now();
       const tick = (now: number) => {
         const t = Math.min(1, (now - start) / durationMs);
@@ -30,7 +39,12 @@ export function CountUp({ value, suffix = "", durationMs = 1100, className }: { 
     return () => {
       io.disconnect();
       cancelAnimationFrame(frame);
-      el.textContent = `${value}${suffix}`;
+      // Writing textContent detaches React's text node, so a new value (live
+      // settings replacing the defaults) never reached the screen and this
+      // cleanup wrote the OLD value back. It runs after React has committed
+      // the new props, so aria-label already holds the current text. The
+      // count-up plays once per mount; later values just appear.
+      el.textContent = el.getAttribute("aria-label") ?? `${value}${suffix}`;
     };
   }, [value, suffix, durationMs]);
 
