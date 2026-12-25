@@ -51,7 +51,7 @@ export function metaDescription(text: string): string {
 
 /** Must match index.html (page-meta.test.ts checks it). */
 export const HOME_META = {
-  title: "Mounir Abderrahmani — Full-Stack Developer (React, Magento)",
+  title: "Mounir Abderrahmani — Senior Full-Stack Developer (React)",
   description:
     "Senior full-stack developer, 10+ years: hotel ERP/PMS front-ends (Ext JS, React), Magento 2 e-commerce and enterprise integrations. Remote from Algeria.",
   path: "/",
