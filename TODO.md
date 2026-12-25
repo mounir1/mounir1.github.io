@@ -9,6 +9,16 @@ Long-form history and rationale stay in `ROADMAP.md`; this file is the actionabl
 
 ## Tasks
 
+### Parallel tuning round 2026-12-25 (5 sessions, merged in 60c4f138)
+- [x] **SEO** — robots.txt: named crawlers were allowed into /admin (a crawler obeys only its most specific group); titles ≤ 60 / descriptions 120–160 on every page; WebSite JSON-LD; per-page hreflang (pointed at / before); blog lastmod; llms.txt About section.
+- [x] **Accessibility** — contact form validates in place (error summary, focus to first invalid field, announced status), named time slots, AA contrast in the light theme (primary 40% → 33% lightness), site-wide focus outline, heading order; `scripts/a11y-audit.mjs` (0 findings, both themes).
+- [x] **Quick search (Ctrl/⌘+K)** — sections, projects, posts, CV, email, LinkedIn/GitHub, theme; lazy chunk ~4 kB gz, ~1 kB gz on first load; button on phones, tablets and desktop.
+- [x] **Admin → Overview → Content health** — stale roadmap targets, missing visuals, internal text (local paths, TODO.md, localhost…), duplicate slugs, bad links, blog/settings checks; each issue opens the item.
+- [x] **Reliability** — 103 new tests; fixed: hero counters ignored live settings, experience dates a month early west of UTC, a null settings field crashed the whole site, malformed docs crashed sections, unknown booking time zones threw.
+- [ ] **Review Content health warnings** (Priority: Medium) (Agent: owner) — expect the four past roadmap targets and projects with no image or logo.
+- [ ] **Quick search on project and blog pages** (Priority: Low) — it is mounted only in the home navigation today.
+- [ ] **Real per-project `updatedAt` in the seed** (Priority: Low) — sitemap lastmod is the build date for every project.
+
 ### Blog, flags, motion 2026-12-24
 - [x] **Blog** — the Settings switch had no blog behind it. Now: `posts` collection (public reads published only; rules deployed + emulator tests), Admin → Blog editor (Markdown subset, preview, publish/draft, Trash), home "Writing" section once a post is published, `/blog/:slug` page (reading progress, BlogPosting JSON-LD, read next), static `dist/blog/<slug>/` pages + sitemap/llms.txt entries generated at build from published posts.
 - [x] **Nav highlight, roadmap dates, mobile filters** — nav highlight was frozen on Home (observer bound to replaced placeholders); passed roadmap targets now hidden publicly and flagged in admin (was "Invalid Date"); category pills are one swipeable row on phones with counts; progress line + back-to-top.
