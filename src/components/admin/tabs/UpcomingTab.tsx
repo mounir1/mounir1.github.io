@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { formatTarget, isTargetPast, targetEnd } from "@/lib/roadmap";
+import { useAdminFocus } from "@/lib/admin-focus";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -91,6 +92,7 @@ export function UpcomingTab() {
     setTechInput((p.technologies ?? []).join(", "));
     setOpen(true);
   }
+  useAdminFocus("upcoming", upcoming, loading, openEdit);
 
   async function handleSave() {
     if (!form.title) { toast({ title: "Title is required", description: "Give the upcoming project a name before saving.", variant: "destructive" }); return; }

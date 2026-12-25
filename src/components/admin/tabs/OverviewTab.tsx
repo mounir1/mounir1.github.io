@@ -11,13 +11,29 @@ import { useProjects } from "@/hooks/useProjects";
 import { useContactMessages } from "@/hooks/useContactMessages";
 import { useTestimonials } from "@/hooks/useTestimonials";
 import { useMemo, useState } from "react";
+import { useUpcoming } from "@/hooks/useUpcoming";
+import { useLinks } from "@/hooks/useLinks";
+import { usePosts } from "@/hooks/usePosts";
+import { useSettings } from "@/hooks/useSettings";
+import { checkContentHealth } from "@/lib/content-health";
+import { ContentHealthCard } from "@/components/admin/ContentHealthCard";
 
 interface OverviewTabProps {
-  onNavigate: (tab: string) => void;
+  /** `itemId` asks the target tab to open that item for editing. */
+  onNavigate: (tab: string, itemId?: string) => void;
 }
 
 export function OverviewTab({ onNavigate }: OverviewTabProps) {
-  const { projects }                     = useProjects(true); // admin: include hidden projects in dashboard counts
+  const { projects, loading: projectsLoading } = useProjects(true); // admin: include hidden projects in dashboard counts
+  const { upcoming, loading: upcomingLoading } = useUpcoming();
+  const { links, loading: linksLoading } = useLinks();
+  const { posts, loading: postsLoading } = usePosts(true);
+  const { settings, loading: settingsLoading } = useSettings();
+  const healthLoading = projectsLoading || upcomingLoading || linksLoading || postsLoading || settingsLoading;
+  const healthIssues = useMemo(
+    () => (healthLoading ? [] : checkContentHealth({ projects, upcoming, links, posts, settings })),
+    [healthLoading, projects, upcoming, links, posts, settings],
+  );
   const { messages, unreadCount, pendingAppointments } = useContactMessages();
   const { testimonials, featured: featuredTestimonials } = useTestimonials(true);
   // Load more than is shown so a filter still has something to list.
@@ -140,6 +156,12 @@ export function OverviewTab({ onNavigate }: OverviewTabProps) {
           </Card>
         ))}
       </div>
+
+      <ContentHealthCard
+        issues={healthIssues}
+        loading={healthLoading}
+        onOpen={(issue) => onNavigate(issue.target.tab, issue.target.itemId)}
+      />
 
       <div className="grid lg:grid-cols-3 gap-6">
 

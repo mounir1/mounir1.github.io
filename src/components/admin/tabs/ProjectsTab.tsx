@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import { FEATURED_LIMIT } from "@/lib/project-display";
 import { logAdminEvent } from "@/lib/admin-events";
+import { useAdminFocus } from "@/lib/admin-focus";
 import { confirmAction } from "@/components/admin/confirm-store";
 import { moveToTrash } from "@/lib/admin-trash";
 
@@ -459,6 +460,7 @@ export function ProjectsTab() {
   const [submitting, setSubmitting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkBusy, setBulkBusy] = useState(false);
+  useAdminFocus("projects", projects, loading, (p) => setEditProject({ id: p.id, data: p as ProjectInput }));
 
   const filtered = projects.filter((p) => {
     const matchCat = filterCat === "all" || p.category === filterCat;
