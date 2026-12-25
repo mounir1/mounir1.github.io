@@ -148,16 +148,16 @@ export const Projects = () => {
               aria-label="Search projects"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-10 py-3 rounded-xl border border-border/50 bg-card/50 backdrop-blur-sm text-sm outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all"
+              className="w-full pl-10 pr-10 py-3 rounded-xl border border-border bg-card/50 backdrop-blur-sm text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus:border-primary/50 transition-all"
             />
             {search && (
               <button
                 type="button"
                 aria-label="Clear search"
                 onClick={() => setSearch("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:text-foreground transition-colors"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -184,7 +184,7 @@ export const Projects = () => {
               >
                 {cat}
                 {cat !== "All" && categoryCounts.get(cat) ? (
-                  <span className="ml-1.5 text-xs tabular-nums opacity-70">
+                  <span className="ml-1.5 text-xs tabular-nums">
                     <span className="sr-only">, </span>
                     {categoryCounts.get(cat)}
                   </span>

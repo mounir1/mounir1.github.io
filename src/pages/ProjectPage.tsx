@@ -123,7 +123,7 @@ export default function ProjectPage() {
             <p className="text-base leading-relaxed text-muted-foreground md:text-lg">{project.longDescription || project.description}</p>
 
             <div className="space-y-6">
-              <ProjectBody project={project} />
+              <ProjectBody project={project} headingLevel={2} />
             </div>
 
             <aside className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-primary/20 bg-primary/5 p-6 sm:flex-row sm:items-center">

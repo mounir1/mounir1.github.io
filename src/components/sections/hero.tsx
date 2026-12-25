@@ -10,7 +10,7 @@ import { scrollBehavior } from "@/lib/scroll";
 
 // ─── Availability config ──────────────────────────────────────────────────────
 const AVAILABILITY_CONFIG = {
-  available:   { label: "Available for Work",   color: "bg-green-500",  badgeClass: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30" },
+  available:   { label: "Available for Work",   color: "bg-green-500",  badgeClass: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30" },
   limited:     { label: "Limited Availability", color: "bg-yellow-500", badgeClass: "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border-yellow-500/30" },
   busy:        { label: "Currently Busy",        color: "bg-orange-500", badgeClass: "bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/30" },
   unavailable: { label: "Not Available",         color: "bg-red-500",    badgeClass: "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/30" },
@@ -213,7 +213,7 @@ export const Hero = () => {
               <span className={`w-1.5 h-1.5 rounded-full ${availability.color} animate-pulse`} />
               {availability.label}
               {personalInfo.availabilityNote && (
-                <span className="hidden md:inline font-normal opacity-75">· {personalInfo.availabilityNote}</span>
+                <span className="hidden md:inline font-normal">· {personalInfo.availabilityNote}</span>
               )}
             </Badge>
           </div>
@@ -339,7 +339,7 @@ export const Hero = () => {
                 </a>
               )}
               {social.linkedin && social.github && (
-                <span className="text-border">·</span>
+                <span aria-hidden="true" className="text-border">·</span>
               )}
               {social.github && (
                 <a

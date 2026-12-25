@@ -158,7 +158,7 @@ export function Testimonials() {
                     )}
                   </div>
                   {t.projectName && (
-                    <div className="text-xs text-primary/70 mt-0.5">
+                    <div className="text-xs text-primary mt-0.5">
                       Project: {t.projectName}
                     </div>
                   )}
