@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { mkdirSync, readFileSync, writeFileSync } from "fs";
 import type { Plugin } from "vite";
-import { buildPostPages, fetchPublishedPosts } from "./scripts/seo/blog-pages";
+import { buildPostPages, fetchPublishedPosts, postSitemapEntries } from "./scripts/seo/blog-pages";
 import { buildAdminPage, buildJsonLd, buildLlmsTxt, buildProjectPages, buildSitemap, fillRegion, renderFallbackHtml } from "./scripts/seo/seo-content";
 
 /**
@@ -39,7 +39,7 @@ function seoPlugin(): Plugin {
       writeFileSync(path.join(outDir, "llms.txt"), buildLlmsTxt() + postsTxt);
       writeFileSync(
         path.join(outDir, "sitemap.xml"),
-        buildSitemap(new Date().toISOString().slice(0, 10), posts.map((p) => `/blog/${p.slug}/`)),
+        buildSitemap(new Date().toISOString().slice(0, 10), postSitemapEntries(posts)),
       );
       // Static per-project pages: GitHub Pages serves them with 200, so each
       // project is indexable with its own title, description and preview.

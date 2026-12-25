@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { PostContent } from "@/components/blog/PostContent";
 import { usePosts } from "@/hooks/usePosts";
 import { formatPostDate, postPath, readingMinutes } from "@/lib/blog";
-import { setPageMeta, SITE_URL } from "@/lib/page-meta";
+import { metaDescription, pageTitle, setPageMeta, SITE_URL } from "@/lib/page-meta";
 import { markAppPainted } from "@/lib/app-painted";
 import NotFound from "@/pages/NotFound";
 
@@ -45,7 +45,7 @@ export default function BlogPost() {
 
   useEffect(() => {
     if (!post) return;
-    setPageMeta({ title: `${post.title} — Mounir Abderrahmani`, description: post.excerpt.slice(0, 160), path: postPath(post.slug) });
+    setPageMeta({ title: pageTitle(post.title), description: metaDescription(post.excerpt || post.content), path: postPath(post.slug) });
     // Structured data for the article; replaced on navigation, removed on leave.
     const ld = document.createElement("script");
     ld.type = "application/ld+json";

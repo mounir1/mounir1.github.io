@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPostPages, parseRunQuery, postBodyHtml } from "./blog-pages";
+import { buildPostPages, parseRunQuery, postBodyHtml, postSitemapEntries } from "./blog-pages";
 
 const base = `<html><head><title>x</title><meta name="description" content="d"><link rel="canonical" href="c">
   <meta property="og:type" content="profile"><meta property="og:url" content="u"><meta property="og:title" content="t">
@@ -35,5 +35,24 @@ describe("blog pages", () => {
     const ld = JSON.parse(page.html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]);
     expect(ld["@graph"][0]["@type"]).toBe("BlogPosting");
     expect(page.html.match(/<h1/g)).toHaveLength(1);
+    expect(ld["@graph"][0].description).toBe("Why.");
+    expect(ld["@graph"][0].keywords).toBe("Odoo");
+    expect(page.html.match(/name="description" content="([^"]*)"/)![1]).toMatch(/^Why\. By Mounir Abderrahmani/);
+  });
+
+  it("omits empty JSON-LD values and fits long titles", () => {
+    const [page] = buildPostPages(base, [
+      { title: "A much longer post title about Magento 2 checkout performance tuning", slug: "x", excerpt: "", content: "Body text.", tags: [], publishedAt: 1, updatedAt: 0 },
+    ]);
+    const ld = JSON.parse(page.html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]);
+    expect(ld["@graph"][0]).not.toHaveProperty("keywords");
+    expect(ld["@graph"][0].description).toMatch(/^Body text\./);
+    expect(page.html.match(/<title>([^<]*)<\/title>/)![1].length).toBeLessThanOrEqual(60);
+  });
+
+  it("gives each post its own sitemap lastmod", () => {
+    expect(postSitemapEntries([{ title: "T", slug: "t", excerpt: "", content: "", tags: [], publishedAt: Date.UTC(2026, 0, 2), updatedAt: Date.UTC(2026, 2, 4) }])).toEqual([
+      { path: "/blog/t/", lastmod: "2026-03-04" },
+    ]);
   });
 });

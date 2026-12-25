@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { buildAdminPage, buildJsonLd, buildLlmsTxt, buildProjectPages, buildSitemap, fillRegion, renderFallbackHtml } from "./seo-content";
+import { buildAdminPage, buildJsonLd, buildLlmsTxt, buildProjectPages, buildSitemap, fillRegion, renderFallbackHtml, rewriteSubpageHead } from "./seo-content";
+
+/** Every value in a JSON-LD tree is present: no "", null, undefined or []. */
+const assertNoEmptyValues = (node: unknown, at = "$"): void => {
+  expect(node, at).not.toBeUndefined();
+  expect(node, at).not.toBeNull();
+  if (typeof node === "string") expect(node.trim(), at).not.toBe("");
+  else if (Array.isArray(node)) {
+    expect(node.length, at).toBeGreaterThan(0);
+    node.forEach((v, i) => assertNoEmptyValues(v, `${at}[${i}]`));
+  } else if (node && typeof node === "object") for (const [k, v] of Object.entries(node)) assertNoEmptyValues(v, `${at}.${k}`);
+};
 
 describe("seo content", () => {
   it("emits valid JSON-LD that cannot close its script tag", () => {
@@ -7,8 +18,19 @@ describe("seo content", () => {
     expect(raw).not.toMatch(/<\/script/i);
     const json = JSON.parse(raw);
     const types = json["@graph"].map((g: { "@type": string }) => g["@type"]);
-    expect(types).toEqual(["ProfilePage", "Person", "ItemList"]);
-    expect(json["@graph"][2].itemListElement.length).toBeGreaterThan(5);
+    expect(types).toEqual(["WebSite", "ProfilePage", "Person", "ItemList"]);
+    assertNoEmptyValues(json);
+    const person = json["@graph"][2];
+    expect(person.address.addressCountry).toBe("DZ");
+    expect(person.sameAs.length).toBeGreaterThan(1);
+    expect(person.knowsAbout.length).toBeGreaterThan(5);
+    const items = json["@graph"][3].itemListElement;
+    expect(items.length).toBeGreaterThan(5);
+    // Each list item points at its own page on this site, with the same @id that page uses.
+    for (const { item } of items) {
+      expect(item.url).toMatch(/^https:\/\/mounir1\.github\.io\/projects\/[a-z0-9-]+\/$/);
+      expect(item["@id"]).toBe(`${item.url}#work`);
+    }
   });
 
   it("renders one h1 and escaped crawler text", () => {
@@ -20,6 +42,10 @@ describe("seo content", () => {
 
   it("builds llms.txt and sitemap", () => {
     expect(buildLlmsTxt()).toMatch(/^# Mounir Abderrahmani/);
+    const llms = buildLlmsTxt();
+    expect(llms).toContain("## About");
+    expect(llms).toMatch(/- Location: Algiers, Algeria/);
+    expect(llms).not.toMatch(/undefined|: \n/);
     expect(buildSitemap("2026-12-23")).toContain("<lastmod>2026-12-23</lastmod>");
   });
 
@@ -34,8 +60,9 @@ describe("project pages", () => {
     <link rel="preload" as="image" href="/profile.webp" type="image/webp" fetchpriority="high">
     <meta property="og:type" content="profile"><meta property="profile:first_name" content="M">
     <meta property="og:url" content="u"><meta property="og:title" content="t"><meta property="og:description" content="d">
-    <meta property="og:image" content="i"><meta property="og:image:width" content="1200">
-    <meta name="twitter:url" content="u"><meta name="twitter:title" content="t"><meta name="twitter:description" content="d"><meta name="twitter:image" content="i">
+    <meta property="og:image" content="i"><meta property="og:image:width" content="1200"><meta property="og:image:alt" content="home alt">
+    <meta name="twitter:url" content="u"><meta name="twitter:title" content="t"><meta name="twitter:description" content="d"><meta name="twitter:image" content="i"><meta name="twitter:image:alt" content="home alt">
+    <link rel="alternate" hreflang="en" href="https://mounir1.github.io/"><link rel="alternate" hreflang="x-default" href="https://mounir1.github.io/">
     <script type="application/ld+json">{}</script></head><body><div id="root"><main id="seo-fallback">home</main></div></body></html>`;
 
   it("writes one page per visible project with unique slugs and its own head", async () => {
@@ -46,13 +73,31 @@ describe("project pages", () => {
     for (const { path, html } of pages) {
       expect(path).toMatch(/^\/projects\/[a-z0-9-]+\/$/);
       expect(html).toContain(`<link rel="canonical" href="https://mounir1.github.io${path}">`);
-      expect(html).not.toMatch(/profile:|og:image:width|\/profile\.webp/);
+      expect(html).not.toMatch(/profile:|\/profile\.webp/);
+      expect(html).not.toContain("home alt");
       expect(html.match(/<h1/g)).toHaveLength(1);
       const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]);
-      expect(ld["@graph"][0]["@type"]).toBe("CreativeWork");
-      const desc = html.match(/name="description" content="([^"]*)"/)![1];
-      expect(desc.length).toBeLessThanOrEqual(160);
+      assertNoEmptyValues(ld);
+      const [work, crumbs] = ld["@graph"];
+      expect(work["@type"]).toBe("CreativeWork");
+      expect(work.url).toBe(`https://mounir1.github.io${path}`);
+      expect(work.author["@id"]).toBe("https://mounir1.github.io/#person");
+      expect(crumbs["@type"]).toBe("BreadcrumbList");
+      expect(crumbs.itemListElement.at(-1).item).toBe(work.url);
+      const decode = (s: string) => s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+      const title = decode(html.match(/<title>([^<]*)<\/title>/)![1]);
+      const desc = decode(html.match(/name="description" content="([^"]*)"/)![1]);
+      expect(title.length, title).toBeLessThanOrEqual(60);
+      expect(desc.length, desc).toBeGreaterThanOrEqual(120);
+      expect(desc.length, desc).toBeLessThanOrEqual(160);
+      // hreflang names the page itself, not the home page.
+      expect(html.match(/hreflang="[^"]+" href="([^"]*)"/g)!.every((t) => t.endsWith(`href="https://mounir1.github.io${path}"`))).toBe(true);
+      // og-image.jpg's declared size stays only when it is the image in use.
+      const image = html.match(/property="og:image" content="([^"]*)"/)![1];
+      expect(html.includes("og:image:width")).toBe(image === "https://mounir1.github.io/og-image.jpg");
     }
+    expect(new Set(pages.map((p) => p.html.match(/<title>([^<]*)<\/title>/)![1])).size).toBe(pages.length);
+    expect(new Set(pages.map((p) => p.html.match(/name="description" content="([^"]*)"/)![1])).size).toBe(pages.length);
     expect(projectSlug("Nava PMS — Hospitality Property Management Front-End")).toBe("nava-pms");
   });
 
@@ -62,11 +107,27 @@ describe("project pages", () => {
     expect(html).toContain('<meta name="robots" content="noindex, nofollow">');
     expect(html).not.toMatch(/application\/ld\+json|seo-fallback|\/profile\.webp/);
     expect(html).toContain('<div id="root">');
+    expect(html).toContain('<meta property="og:url" content="https://mounir1.github.io/admin">');
     expect(() => buildAdminPage("<html></html>")).toThrow(/missing/);
   });
 
   it("fails loudly when the template loses a tag it rewrites", () => {
     expect(() => buildProjectPages("<html></html>")).toThrow(/missing/);
+  });
+
+  it("escapes the text it writes into the head", () => {
+    const html = rewriteSubpageHead(base, { kind: "test", title: 'A & "B"', description: "<x>", url: "https://mounir1.github.io/x/", imageAlt: "alt" });
+    expect(html).toContain("<title>A &amp; &quot;B&quot;</title>");
+    expect(html).toContain('<meta name="description" content="&lt;x&gt;">');
+    expect(html).toContain('<meta property="og:image:width" content="1200">');
+    expect(html).toContain('<meta name="twitter:image:alt" content="alt">');
+  });
+
+  it("uses a per-entry lastmod in the sitemap when one is given", () => {
+    const sm = buildSitemap("2026-12-24", ["/a/", { path: "/b/", lastmod: "2026-01-02" }, { path: "/c/" }]);
+    expect(sm).toMatch(/<loc>https:\/\/mounir1\.github\.io\/a\/<\/loc>\s*<lastmod>2026-12-24<\/lastmod>/);
+    expect(sm).toMatch(/<loc>https:\/\/mounir1\.github\.io\/b\/<\/loc>\s*<lastmod>2026-01-02<\/lastmod>/);
+    expect(sm).toMatch(/<loc>https:\/\/mounir1\.github\.io\/c\/<\/loc>\s*<lastmod>2026-12-24<\/lastmod>/);
   });
 
   it("lists every project page in the sitemap", () => {
