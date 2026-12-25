@@ -123,7 +123,7 @@ export const Navigation = () => {
               <div className="font-bold text-lg text-foreground group-hover:text-primary transition-colors">
                 {firstName}
               </div>
-              <div className="text-xs text-muted-foreground -mt-1">{navSubtitle}</div>
+              <div className="text-xs text-muted-foreground -mt-1 md:hidden lg:block">{navSubtitle}</div>
             </div>
           </a>
 
@@ -154,6 +154,10 @@ export const Navigation = () => {
             })}
 
             <div className="ml-2 flex items-center gap-2">
+              {/* Tablets (md→lg): icon-only search; the full button needs lg room. */}
+              <span className="lg:hidden">
+                <CommandPaletteButton compact />
+              </span>
               <CommandPaletteButton />
               <ThemeToggle />
               <Button
