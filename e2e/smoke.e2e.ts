@@ -225,3 +225,32 @@ describe("keyboard and screen readers", () => {
     await page.close();
   });
 });
+
+describe("command palette", () => {
+  it("opens with Ctrl+K, finds a project by name and Enter opens its page", async () => {
+    const { page, errors } = await openPage(browser);
+    await page.goto(`${BASE}/`, { waitUntil: "load" });
+    await until(() => page.evaluate(() => !document.getElementById("seo-fallback")));
+    // The palette chunk must not be part of the first load.
+    expect(await page.evaluate(() => performance.getEntriesByType("resource").some((r) => /command-palette-/.test(r.name)))).toBe(false);
+
+    await page.keyboard.down("Control");
+    await page.keyboard.press("k");
+    await page.keyboard.up("Control");
+    await until(() => page.evaluate(() => document.activeElement?.getAttribute("role") === "combobox"), 15_000);
+    await page.keyboard.type("QuickKeep");
+    const active = await until(() =>
+      page.evaluate(() => {
+        const id = document.activeElement?.getAttribute("aria-activedescendant");
+        return id ? (document.getElementById(id)?.textContent ?? "") : "";
+      }),
+    );
+    expect(active).toMatch(/^QuickKeep/);
+    await page.keyboard.press("Enter");
+    await until(() => page.evaluate(() => location.pathname === "/projects/quickkeep/"));
+    const h1 = await until(() => page.evaluate(() => document.querySelector("main h1, article h1")?.textContent ?? ""));
+    expect(h1).toMatch(/^QuickKeep/);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+});

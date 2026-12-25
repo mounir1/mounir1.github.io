@@ -9,7 +9,8 @@ export type TrackEvent =
   | "generate_lead"
   | "book_call_request"
   | "project_details"
-  | "project_link";
+  | "project_link"
+  | "command_palette";
 
 export function track(event: TrackEvent, params: Record<string, string | number | undefined> = {}): void {
   try {
