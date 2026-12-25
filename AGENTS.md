@@ -23,6 +23,7 @@ npm run test:e2e     # Browser smoke tests of dist/ (run a build first; puppetee
 node scripts/check-links.mjs # Probe every link in the live Firestore data
 npm run test:coverage # Vitest with v8 coverage (lib/hooks/data)
 npm run perf:critical-path # Sizes the first-paint bundle; fails if firebase-vendor is on it
+node scripts/a11y-audit.mjs # Headless WCAG AA check of dist/ in both themes (contrast, names, 24px targets, headings, focus); --width 375, --paths
 npm run assets:images # Regenerate profile.webp, og-image.jpg, brand marks and project card images (see decision 11)
 npm run assets:favicons # Regenerate the favicon PNG set + favicon.ico
 npm run preview      # Preview production build locally
