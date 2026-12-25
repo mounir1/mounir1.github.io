@@ -203,4 +203,25 @@ describe("keyboard and screen readers", () => {
     await until(() => page.evaluate(() => /Details/.test(document.activeElement?.textContent ?? "")));
     await page.close();
   });
+
+  it("validates the contact form in place: focus to the first invalid field, errors described", async () => {
+    const { page, errors } = await openPage(browser);
+    await page.goto(`${BASE}/#contact`, { waitUntil: "load" });
+    await until(() => page.$("#book button[type=submit]"), 20_000);
+    // Empty form: validation stops the submit before anything reaches Firestore.
+    expect(await page.$eval("#book button[type=submit]", (b) => (b as HTMLButtonElement).disabled)).toBe(false);
+    await clickWhenReady(page, "#book button[type=submit]");
+    await until(() => page.evaluate(() => document.activeElement?.id === "cf-name"));
+    const name = await page.$eval("#cf-name", (el) => ({
+      invalid: el.getAttribute("aria-invalid"),
+      described: document.getElementById(el.getAttribute("aria-describedby") ?? "")?.textContent,
+    }));
+    expect(name).toEqual({ invalid: "true", described: "Enter your name." });
+    expect(await page.$eval("#cf-message", (el) => el.getAttribute("aria-invalid"))).toBe("true");
+
+    await page.type("#cf-name", "E2E Test");
+    expect(await page.$eval("#cf-name", (el) => el.getAttribute("aria-invalid"))).toBeNull();
+    expect(errors).toEqual([]);
+    await page.close();
+  });
 });
