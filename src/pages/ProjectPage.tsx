@@ -8,7 +8,7 @@ import { ProjectBody } from "@/components/sections/project-details";
 import { STATUS_LABELS } from "@/lib/project-display";
 import { projectPath, projectSlug } from "@/lib/project-slug";
 import NotFound from "@/pages/NotFound";
-import { setPageMeta } from "@/lib/page-meta";
+import { metaDescription, pageTitle, setPageMeta } from "@/lib/page-meta";
 import { markAppPainted } from "@/lib/app-painted";
 
 export default function ProjectPage() {
@@ -19,11 +19,11 @@ export default function ProjectPage() {
   const project = index >= 0 ? ordered[index] : undefined;
   const next = index >= 0 && ordered.length > 1 ? ordered[(index + 1) % ordered.length] : undefined;
 
-  const metaTitle = project ? `${project.title} — Mounir Abderrahmani` : "";
-  const metaDescription = project?.description ?? "";
+  const metaTitle = project ? pageTitle(project.title) : "";
+  const description = project ? metaDescription(project.description) : "";
   useEffect(() => {
-    if (metaTitle) setPageMeta({ title: metaTitle, description: metaDescription, path: `/projects/${slug}/` });
-  }, [metaTitle, metaDescription, slug]);
+    if (metaTitle) setPageMeta({ title: metaTitle, description, path: `/projects/${slug}/` });
+  }, [metaTitle, description, slug]);
 
   useEffect(() => {
     window.scrollTo(0, 0);

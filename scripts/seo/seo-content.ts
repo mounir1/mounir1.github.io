@@ -11,6 +11,7 @@ import { initialProjects } from "../../src/data/initial-projects";
 import { initialExperience } from "../../src/data/initial-experience";
 import { initialSkills } from "../../src/data/initial-skills";
 import { projectPath } from "../../src/lib/project-slug";
+import { metaDescription, pageTitle } from "../../src/lib/page-meta";
 
 export const SITE = {
   url: "https://mounir1.github.io",
@@ -82,11 +83,22 @@ export function buildJsonLd(): string {
   const orgs = [...new Map(current.map((e) => [e.company, e])).values()];
   const graph = [
     {
+      // Google takes the site name shown in results from WebSite on the home page.
+      "@type": "WebSite",
+      "@id": `${SITE.url}/#website`,
+      url: `${SITE.url}/`,
+      name: SITE.name,
+      alternateName: [`${SITE.name} Portfolio`, "mounir1.github.io"],
+      inLanguage: "en",
+      publisher: { "@id": `${SITE.url}/#person` },
+    },
+    {
       "@type": "ProfilePage",
       "@id": `${SITE.url}/#profile`,
       url: `${SITE.url}/`,
       name: `${SITE.name} — ${SITE.jobTitle}`,
       inLanguage: "en",
+      isPartOf: { "@id": `${SITE.url}/#website` },
       mainEntity: { "@id": `${SITE.url}/#person` },
       hasPart: { "@id": `${SITE.url}/#projects` },
     },
@@ -102,7 +114,9 @@ export function buildJsonLd(): string {
       address: { "@type": "PostalAddress", addressLocality: SITE.locality, addressCountry: "DZ" },
       knowsLanguage: SITE.languages,
       knowsAbout: [...new Set(initialSkills.filter((s) => !s.disabled && s.featured).map((s) => s.name))],
-      worksFor: orgs.map((e) => ({ "@type": "Organization", name: e.company, ...(e.companyUrl ? { url: e.companyUrl } : {}) })),
+      ...(orgs.length
+        ? { worksFor: orgs.map((e) => ({ "@type": "Organization", name: e.company, ...(e.companyUrl ? { url: e.companyUrl } : {}) })) }
+        : {}),
       sameAs: SITE.sameAs,
     },
     {
@@ -110,17 +124,21 @@ export function buildJsonLd(): string {
       "@id": `${SITE.url}/#projects`,
       name: "Selected projects",
       itemListElement: projects.slice(0, 20).map((p, i) => {
-        const url = publicUrl(p);
+        const live = publicUrl(p);
+        const keywords = (p.technologies ?? []).slice(0, 8).join(", ");
         return {
           "@type": "ListItem",
           position: i + 1,
           item: {
             "@type": "CreativeWork",
+            // Same @id as the project page's own node, so the two describe one thing.
+            "@id": `${SITE.url}${projectPath(p.title)}#work`,
             name: p.title,
             description: p.description,
-            ...(url ? { url } : {}),
-            genre: p.category,
-            keywords: (p.technologies ?? []).slice(0, 8).join(", "),
+            url: `${SITE.url}${projectPath(p.title)}`,
+            ...(live ? { sameAs: live } : {}),
+            ...(p.category ? { genre: p.category } : {}),
+            ...(keywords ? { keywords } : {}),
             creator: { "@id": `${SITE.url}/#person` },
           },
         };
@@ -137,6 +155,14 @@ export function buildLlmsTxt(): string {
     `# ${SITE.name} — ${SITE.jobTitle}`,
     "",
     `> ${SITE.description}`,
+    "",
+    "## About",
+    "",
+    `- Role: ${SITE.jobTitle}`,
+    `- Location: ${SITE.locality}, ${SITE.country} (works remotely)`,
+    `- Languages: ${SITE.languages.join(", ")}`,
+    `- Core skills: ${[...new Set(initialSkills.filter((s) => !s.disabled && s.featured).map((s) => s.name))].slice(0, 24).join(", ")}`,
+    `- Contact: ${SITE.email} or [book a call](${SITE.url}/#book)`,
     "",
     "## Sections",
     "",
@@ -168,10 +194,13 @@ export function buildLlmsTxt(): string {
   return lines.join("\n");
 }
 
-export function buildSitemap(lastmod: string, extraPaths: string[] = []): string {
-  const url = (loc: string, priority: string, freq: string) => `  <url>
+/** A sitemap entry beyond the home and project pages; lastmod (YYYY-MM-DD) defaults to the build date. */
+export type SitemapExtra = string | { path: string; lastmod?: string };
+
+export function buildSitemap(lastmod: string, extraPaths: SitemapExtra[] = []): string {
+  const url = (loc: string, priority: string, freq: string, mod = lastmod) => `  <url>
     <loc>${loc}</loc>
-    <lastmod>${lastmod}</lastmod>
+    <lastmod>${mod}</lastmod>
     <changefreq>${freq}</changefreq>
     <priority>${priority}</priority>
   </url>`;
@@ -182,7 +211,7 @@ export function buildSitemap(lastmod: string, extraPaths: string[] = []): string
 ${[
   url(`${SITE.url}/`, "1.0", "weekly"),
   ...visibleProjects().map((p) => url(`${SITE.url}${projectPath(p.title)}`, "0.7", "monthly")),
-  ...extraPaths.map((p) => url(`${SITE.url}${p}`, "0.6", "monthly")),
+  ...extraPaths.map((e) => (typeof e === "string" ? { path: e } : e)).map((e) => url(`${SITE.url}${e.path}`, "0.6", "monthly", e.lastmod || lastmod)),
 ].join("\n")}
 </urlset>
 `;
@@ -201,11 +230,13 @@ export function fillRegion(html: string, name: string, content: string): string 
 
 type SeedProject = (typeof initialProjects)[number];
 
-const absolute = (src: string) => (src.startsWith("http") ? src : `${SITE.url}${src.startsWith("/") ? "" : "/"}${src}`);
+export const absolute = (src: string) => (src.startsWith("http") ? src : `${SITE.url}${src.startsWith("/") ? "" : "/"}${src}`);
 
 function projectJsonLd(p: SeedProject): string {
   const path = projectPath(p.title);
   const url = publicUrl(p);
+  const keywords = (p.technologies ?? []).join(", ");
+  const person = { "@type": "Person", "@id": `${SITE.url}/#person`, name: SITE.name, url: SITE.url };
   const graph = [
     {
       "@type": "CreativeWork",
@@ -214,12 +245,16 @@ function projectJsonLd(p: SeedProject): string {
       headline: p.title,
       description: p.longDescription || p.description,
       url: `${SITE.url}${path}`,
+      mainEntityOfPage: `${SITE.url}${path}`,
+      inLanguage: "en",
       ...(p.image ? { image: absolute(p.image) } : {}),
-      genre: p.category,
-      keywords: (p.technologies ?? []).join(", "),
+      ...(p.category ? { genre: p.category } : {}),
+      ...(keywords ? { keywords } : {}),
       ...(p.startDate ? { dateCreated: p.startDate } : {}),
       ...(url ? { sameAs: url } : {}),
-      creator: { "@type": "Person", "@id": `${SITE.url}/#person`, name: SITE.name, url: SITE.url },
+      author: person,
+      creator: { "@id": person["@id"] },
+      isPartOf: { "@type": "WebSite", "@id": `${SITE.url}/#website`, name: SITE.name, url: `${SITE.url}/` },
     },
     {
       "@type": "BreadcrumbList",
@@ -259,18 +294,51 @@ function projectFallback(p: SeedProject): string {
     </main>`;
 }
 
-const metaDescription = (text: string) => {
-  const clean = text.replace(/\s+/g, " ").trim();
-  if (clean.length <= 155) return clean;
-  const cut = clean.slice(0, 154);
-  return `${cut.slice(0, cut.lastIndexOf(" "))}…`;
-};
-
 /**
- * One static HTML file per visible project, derived from the built home page:
- * same app bundle (React then renders the /projects/:slug route), but its own
- * title, description, canonical, social tags, JSON-LD and crawler text.
+ * Rewrites the home page head for a sub-page (project or blog post): title,
+ * description, canonical, Open Graph / Twitter tags and hreflang all point at
+ * the page itself. Title and description are plain text; they are escaped
+ * here. Profile-only tags and the home page's LCP preload are removed. The
+ * default share image keeps its known size; a page's own image only gets an
+ * alt text, since its size is not known at build time.
  */
+export function rewriteSubpageHead(
+  baseHtml: string,
+  page: { kind: string; title: string; description: string; url: string; image?: string; imageAlt: string },
+): string {
+  const sub = (html: string, re: RegExp, value: string) => {
+    if (!re.test(html)) throw new Error(`${page.kind} page template is missing ${re}`);
+    return html.replace(re, () => value);
+  };
+  const title = esc(page.title);
+  const desc = esc(page.description);
+  const image = page.image ? absolute(page.image) : SITE.image;
+  const alt = esc(page.imageAlt);
+  let html = baseHtml;
+  html = sub(html, /<title>[^<]*<\/title>/, `<title>${title}</title>`);
+  html = sub(html, /<meta name="description" content="[^"]*">/, `<meta name="description" content="${desc}">`);
+  html = sub(html, /<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${page.url}">`);
+  html = sub(html, /<meta property="og:type" content="[^"]*">/, '<meta property="og:type" content="article">');
+  html = sub(html, /<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${page.url}">`);
+  html = sub(html, /<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${title}">`);
+  html = sub(html, /<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${desc}">`);
+  html = sub(html, /<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${image}">`);
+  html = sub(html, /<meta name="twitter:url" content="[^"]*">/, `<meta name="twitter:url" content="${page.url}">`);
+  html = sub(html, /<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${title}">`);
+  html = sub(html, /<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${desc}">`);
+  html = sub(html, /<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${image}">`);
+  // Profile-only tags and the home-page LCP preload do not belong on a sub-page.
+  html = html.replace(/\s*<meta property="profile:[^"]+" content="[^"]*">/g, "");
+  html = html.replace(/\s*<link rel="preload" as="image" href="\/profile\.webp"[^>]*>/, "");
+  // Image size/type describe og-image.jpg only; the alt text is per page.
+  if (page.image) html = html.replace(/\s*<meta property="og:image:(width|height|type)" content="[^"]*">/g, "");
+  html = html.replace(/<meta property="og:image:alt" content="[^"]*">/, () => `<meta property="og:image:alt" content="${alt}">`);
+  html = html.replace(/<meta name="twitter:image:alt" content="[^"]*">/, () => `<meta name="twitter:image:alt" content="${alt}">`);
+  // hreflang must name this page: pointing at "/" says the page is a copy of home.
+  html = html.replace(/(<link rel="alternate" hreflang="[^"]+" href=")[^"]*(">)/g, (_m, a: string, b: string) => `${a}${page.url}${b}`);
+  return html;
+}
+
 /**
  * dist/admin/index.html: the app shell at /admin, so GitHub Pages answers 200
  * instead of 404 + the 404.html redirect hop. Never indexed (robots.txt also
@@ -286,41 +354,34 @@ export function buildAdminPage(baseHtml: string): string {
   html = sub(html, /<title>[^<]*<\/title>/, `<title>Admin — ${SITE.name}</title>`);
   html = sub(html, /<meta name="robots" content="[^"]*">/, '<meta name="robots" content="noindex, nofollow">');
   html = sub(html, /<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${SITE.url}/admin">`);
+  html = html.replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${SITE.url}/admin">`);
   html = sub(html, /\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/, "");
   html = sub(html, /<main id="seo-fallback"[\s\S]*?<\/main>/, "");
   html = html.replace(/\s*<link rel="preload" as="image" href="\/profile\.webp"[^>]*>/, "");
   return html;
 }
 
+/**
+ * One static HTML file per visible project, derived from the built home page:
+ * same app bundle (React then renders the /projects/:slug route), but its own
+ * title, description, canonical, social tags, JSON-LD and crawler text.
+ */
 export function buildProjectPages(baseHtml: string, preloadChunks: string[] = []): Array<{ path: string; html: string }> {
   const preloads = preloadChunks.map((f) => `    <link rel="modulepreload" crossorigin href="/${f}">`).join("\n");
   return visibleProjects().map((p) => {
     const path = projectPath(p.title);
-    const url = `${SITE.url}${path}`;
-    const title = esc(`${p.title} — ${SITE.name}`);
-    const desc = esc(metaDescription(p.description));
-    const image = p.image ? absolute(p.image) : SITE.image;
-    const sub = (html: string, re: RegExp, value: string) => {
-      if (!re.test(html)) throw new Error(`project page template is missing ${re}`);
-      return html.replace(re, () => value);
+    let html = rewriteSubpageHead(baseHtml, {
+      kind: "project",
+      title: pageTitle(p.title),
+      description: metaDescription(p.description),
+      url: `${SITE.url}${path}`,
+      image: p.image || undefined,
+      imageAlt: p.image ? `${p.title} screenshot` : `${SITE.name} — ${SITE.jobTitle}`,
+    });
+    const sub = (h: string, re: RegExp, value: string) => {
+      if (!re.test(h)) throw new Error(`project page template is missing ${re}`);
+      return h.replace(re, () => value);
     };
-    let html = baseHtml;
-    html = sub(html, /<title>[^<]*<\/title>/, `<title>${title}</title>`);
-    html = sub(html, /<meta name="description" content="[^"]*">/, `<meta name="description" content="${desc}">`);
-    html = sub(html, /<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url}">`);
-    html = sub(html, /<meta property="og:type" content="[^"]*">/, '<meta property="og:type" content="article">');
-    html = sub(html, /<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${url}">`);
-    html = sub(html, /<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${title}">`);
-    html = sub(html, /<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${desc}">`);
-    html = sub(html, /<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${image}">`);
-    html = sub(html, /<meta name="twitter:url" content="[^"]*">/, `<meta name="twitter:url" content="${url}">`);
-    html = sub(html, /<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${title}">`);
-    html = sub(html, /<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${desc}">`);
-    html = sub(html, /<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${image}">`);
-    // Profile-only tags and the home-page LCP preload do not belong on a project page.
-    html = html.replace(/\s*<meta property="profile:[^"]+" content="[^"]*">/g, "");
-    html = html.replace(/\s*<meta property="og:image:(width|height|alt|type)" content="[^"]*">/g, "");
-    html = html.replace(/\s*<link rel="preload" as="image" href="\/profile\.webp"[^>]*>/, "");
     html = sub(html, /<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">\n${projectJsonLd(p)}\n    </script>`);
     html = sub(html, /<main id="seo-fallback"[\s\S]*?<\/main>/, projectFallback(p));
     if (preloads) html = html.replace("</head>", () => `${preloads}\n  </head>`);

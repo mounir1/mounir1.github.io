@@ -1,45 +1,22 @@
 # https://www.robotstxt.org/robotstxt.html
+#
+# A crawler obeys only the most specific group that names it, so a named
+# group without "Disallow: /admin" would let that crawler into /admin. All
+# named crawlers therefore share one group with the default rules.
+# Search, AdSense, AI answer-engine and link-preview crawlers are all welcome.
 User-agent: *
-Allow: /
-Disallow: /admin
-Disallow: /admin/*
-
-# Sitemap
-Sitemap: https://mounir1.github.io/sitemap.xml
-
-# AdSense + search crawlers are explicitly welcome.
-User-agent: Mediapartners-Google
-Allow: /
-
-User-agent: AdsBot-Google
-Allow: /
-
-User-agent: AdsBot-Google-Mobile
-Allow: /
-
 User-agent: Googlebot
-Allow: /
-
-# AI answer-engine crawlers (answer-first content strategy, 2026 research).
-User-agent: GPTBot
-Allow: /
-
-User-agent: ClaudeBot
-Allow: /
-
-User-agent: PerplexityBot
-Allow: /
-
+User-agent: Mediapartners-Google
+User-agent: AdsBot-Google
+User-agent: AdsBot-Google-Mobile
 User-agent: Bingbot
-Allow: /
-Disallow: /admin
-
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: PerplexityBot
 User-agent: Twitterbot
-Allow: /
-
 User-agent: facebookexternalhit
-Allow: /
-
 User-agent: LinkedInBot
 Allow: /
 Disallow: /admin
+
+Sitemap: https://mounir1.github.io/sitemap.xml

@@ -41,3 +41,31 @@ describe("setNoindex", () => {
     expect(document.head.querySelector('meta[name="robots"]')).toBeNull();
   });
 });
+
+describe("pageTitle", () => {
+  it("adds the name when it fits, else keeps the descriptive title, else the short one", async () => {
+    const { pageTitle, MAX_TITLE } = await import("./page-meta");
+    expect(pageTitle("QuickKeep")).toBe("QuickKeep — Mounir Abderrahmani");
+    expect(pageTitle("HoTech Cross-App E2E Suite — Playwright Regression Harness")).toBe("HoTech Cross-App E2E Suite — Playwright Regression Harness");
+    expect(pageTitle("Nava PMS — Hospitality Property Management Front-End For Hotels Everywhere")).toBe("Nava PMS — Mounir Abderrahmani");
+    const long = pageTitle("A very long single title without any separator that goes on and on and on");
+    expect(long.length).toBeLessThanOrEqual(MAX_TITLE);
+    expect(long.endsWith("…")).toBe(true);
+    expect(HOME_META.title.length).toBeLessThanOrEqual(MAX_TITLE);
+  });
+});
+
+describe("metaDescription", () => {
+  it("keeps 120–155 characters: cuts long text at a word, pads short text", async () => {
+    const { metaDescription } = await import("./page-meta");
+    const long = metaDescription("word ".repeat(60));
+    expect(long.length).toBeLessThanOrEqual(155);
+    expect(long).toMatch(/word…$/);
+    const short = metaDescription("A small offline-first PWA for keeping notes, tasks and bookmarks in one place, synced across devices");
+    expect(short.length).toBeGreaterThanOrEqual(120);
+    expect(short.length).toBeLessThanOrEqual(155);
+    expect(short).toContain("devices. By Mounir Abderrahmani");
+    expect(metaDescription("")).toMatch(/^By Mounir Abderrahmani/);
+    expect(HOME_META.description.length).toBeGreaterThanOrEqual(120);
+  });
+});

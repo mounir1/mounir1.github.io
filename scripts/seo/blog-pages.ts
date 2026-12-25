@@ -9,7 +9,8 @@
  * Network failure never fails the build: no posts, no blog pages.
  */
 import { parseMarkdown, postPath, type Inline } from "../../src/lib/blog";
-import { SITE } from "./seo-content";
+import { metaDescription, pageTitle } from "../../src/lib/page-meta";
+import { absolute, rewriteSubpageHead, SITE, type SitemapExtra } from "./seo-content";
 
 export interface BuildPost {
   title: string;
@@ -99,22 +100,21 @@ export function postBodyHtml(content: string): string {
     .join("\n      ");
 }
 
-const metaDescription = (text: string) => {
-  const clean = text.replace(/\s+/g, " ").trim();
-  if (clean.length <= 155) return clean;
-  const cut = clean.slice(0, 154);
-  return `${cut.slice(0, cut.lastIndexOf(" "))}…`;
-};
+const isoDay = (ms: number) => (ms > 0 ? new Date(ms).toISOString().slice(0, 10) : undefined);
 
-const absolute = (src: string) => (src.startsWith("http") ? src : `${SITE.url}${src.startsWith("/") ? "" : "/"}${src}`);
+/** Sitemap entries for the post pages, each with its own last-modified day. */
+export function postSitemapEntries(posts: BuildPost[]): SitemapExtra[] {
+  return posts.map((p) => ({ path: postPath(p.slug), lastmod: isoDay(p.updatedAt || p.publishedAt) }));
+}
 
 export function buildPostPages(baseHtml: string, posts: BuildPost[]): Array<{ path: string; html: string }> {
   return posts.map((p) => {
     const path = postPath(p.slug);
     const url = `${SITE.url}${path}`;
-    const title = esc(`${p.title} — ${SITE.name}`);
-    const desc = esc(metaDescription(p.excerpt || p.content));
+    const description = metaDescription(p.excerpt || p.content);
     const image = p.coverImage ? absolute(p.coverImage) : SITE.image;
+    const published = new Date(p.publishedAt || Date.now()).toISOString();
+    const keywords = p.tags.join(", ");
     const sub = (html: string, re: RegExp, value: string) => {
       if (!re.test(html)) throw new Error(`blog page template is missing ${re}`);
       return html.replace(re, () => value);
@@ -124,14 +124,19 @@ export function buildPostPages(baseHtml: string, posts: BuildPost[]): Array<{ pa
       "@graph": [
         {
           "@type": "BlogPosting",
+          "@id": `${url}#post`,
           headline: p.title,
-          description: p.excerpt,
-          datePublished: new Date(p.publishedAt).toISOString(),
-          dateModified: new Date(p.updatedAt || p.publishedAt).toISOString(),
-          author: { "@type": "Person", name: SITE.name, url: SITE.url },
+          description: p.excerpt || description,
+          datePublished: published,
+          dateModified: new Date(p.updatedAt || p.publishedAt || Date.now()).toISOString(),
+          author: { "@type": "Person", "@id": `${SITE.url}/#person`, name: SITE.name, url: SITE.url },
+          publisher: { "@type": "Person", "@id": `${SITE.url}/#person`, name: SITE.name, url: SITE.url },
           mainEntityOfPage: url,
+          url,
+          inLanguage: "en",
           image,
-          keywords: p.tags.join(", "),
+          ...(keywords ? { keywords } : {}),
+          isPartOf: { "@type": "WebSite", "@id": `${SITE.url}/#website`, name: SITE.name, url: `${SITE.url}/` },
         },
         {
           "@type": "BreadcrumbList",
@@ -143,22 +148,14 @@ export function buildPostPages(baseHtml: string, posts: BuildPost[]): Array<{ pa
         },
       ],
     }).replace(/</g, "\\u003c");
-    let html = baseHtml;
-    html = sub(html, /<title>[^<]*<\/title>/, `<title>${title}</title>`);
-    html = sub(html, /<meta name="description" content="[^"]*">/, `<meta name="description" content="${desc}">`);
-    html = sub(html, /<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url}">`);
-    html = sub(html, /<meta property="og:type" content="[^"]*">/, '<meta property="og:type" content="article">');
-    html = sub(html, /<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${url}">`);
-    html = sub(html, /<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${title}">`);
-    html = sub(html, /<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${desc}">`);
-    html = sub(html, /<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${image}">`);
-    html = sub(html, /<meta name="twitter:url" content="[^"]*">/, `<meta name="twitter:url" content="${url}">`);
-    html = sub(html, /<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${title}">`);
-    html = sub(html, /<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${desc}">`);
-    html = sub(html, /<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${image}">`);
-    html = html.replace(/\s*<meta property="profile:[^"]+" content="[^"]*">/g, "");
-    html = html.replace(/\s*<meta property="og:image:(width|height|alt|type)" content="[^"]*">/g, "");
-    html = html.replace(/\s*<link rel="preload" as="image" href="\/profile\.webp"[^>]*>/, "");
+    let html = rewriteSubpageHead(baseHtml, {
+      kind: "blog",
+      title: pageTitle(p.title),
+      description,
+      url,
+      image: p.coverImage,
+      imageAlt: p.coverImage ? p.title : `${SITE.name} — ${SITE.jobTitle}`,
+    });
     html = sub(html, /<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">\n${ld}\n    </script>`);
     html = sub(
       html,
@@ -167,7 +164,7 @@ export function buildPostPages(baseHtml: string, posts: BuildPost[]): Array<{ pa
       <p><a href="${SITE.url}/">${esc(SITE.name)}</a> › <a href="${SITE.url}/#blog">Writing</a></p>
       <article>
       <h1 style="font-size:1.9rem;margin:0 0 .5rem;">${esc(p.title)}</h1>
-      <p><time datetime="${new Date(p.publishedAt).toISOString()}">${new Date(p.publishedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</time></p>
+      <p><time datetime="${published}">${new Date(published).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</time></p>
       ${p.excerpt ? `<p><strong>${esc(p.excerpt)}</strong></p>` : ""}
       ${postBodyHtml(p.content)}
       </article>

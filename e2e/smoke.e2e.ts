@@ -28,7 +28,7 @@ describe("home", () => {
     expect(info.h1).toHaveLength(1);
     expect(info.h1[0]).toMatch(/Mounir/);
     const ld = JSON.parse(info.jsonLd);
-    expect(ld["@graph"].map((g: { "@type": string }) => g["@type"])).toEqual(["ProfilePage", "Person", "ItemList"]);
+    expect(ld["@graph"].map((g: { "@type": string }) => g["@type"])).toEqual(["WebSite", "ProfilePage", "Person", "ItemList"]);
     expect(await page.evaluate(head)).toMatchObject({ canonical: `https://mounir1.github.io/` });
     await sleep(500);
     expect(errors).toEqual([]);
