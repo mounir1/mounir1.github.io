@@ -132,9 +132,27 @@ export function freeSlots(slots: number[], busy: BusySlot[], durationMinutes: nu
   });
 }
 
+/** True when `Intl` knows the IANA zone (a typo or a forged value throws a RangeError there). */
+export function isKnownTimezone(timeZone: unknown): timeZone is string {
+  if (typeof timeZone !== "string" || !timeZone || timeZone.length > 64) return false;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Never throws: the zone comes from a stored request (the visitor's browser,
+ * or anyone posting to the public collection), and one unknown zone or
+ * missing start used to throw a RangeError while rendering the admin inbox.
+ * An unknown zone falls back to the owner's; an unreadable time says so.
+ */
 export function formatInZone(ms: number, timeZone: string, withDate = true): string {
+  if (!Number.isFinite(ms)) return "unknown time";
   return new Intl.DateTimeFormat("en-GB", {
-    timeZone,
+    timeZone: isKnownTimezone(timeZone) ? timeZone : OWNER_TIMEZONE,
     ...(withDate ? { weekday: "short", day: "numeric", month: "short", year: "numeric" } : {}),
     hour: "2-digit",
     minute: "2-digit",
@@ -156,9 +174,7 @@ export function isValidAppointmentRequest(a: Pick<Appointment, "start" | "durati
     a.start < now + (BOOKING_DAYS_AHEAD.max + 2) * 86400_000 &&
     (MEETING_DURATIONS as readonly number[]).includes(a.durationMinutes) &&
     (MEETING_MODES as readonly string[]).includes(a.mode) &&
-    typeof a.timezone === "string" &&
-    a.timezone.length > 0 &&
-    a.timezone.length <= 64
+    isKnownTimezone(a.timezone)
   );
 }
 

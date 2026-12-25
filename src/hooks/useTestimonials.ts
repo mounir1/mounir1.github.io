@@ -3,6 +3,7 @@ import { isFirebaseEnabled } from "@/lib/firebase-config";
 import { loadFirestore } from "@/lib/firestore-sdk";
 import { sanitizeDoc } from "@/utils/firestore-write";
 import { initialTestimonials } from "@/data/initial-testimonials";
+import { asNumber, asString } from "@/lib/doc-shape";
 
 export interface Testimonial {
   id: string;
@@ -97,15 +98,20 @@ export function useTestimonials(adminMode = false) {
           (snap) => {
             const all = snap.docs.map((d) => {
               const data = d.data();
-              // Backward-compat: map old clientName/clientTitle/clientCompany fields
+              // Backward-compat: map old clientName/clientTitle/clientCompany fields.
+              // The stored fields are spread first and the display fields
+              // coerced after: spreading `data` last let `author: null` win
+              // over the fallback, and `author.charAt(0)` took the section down.
               return {
-                id: d.id,
-                author:  data.author  ?? data.clientName    ?? "",
-                role:    data.role    ?? data.clientTitle   ?? "",
-                company: data.company ?? data.clientCompany ?? "",
-                avatar:  data.avatar  ?? data.clientPhoto   ?? "",
-                linkedin: data.linkedin ?? data.clientLinkedin ?? "",
                 ...data,
+                id: d.id,
+                author:  asString(data.author)  || asString(data.clientName),
+                role:    asString(data.role)    || asString(data.clientTitle),
+                company: asString(data.company) || asString(data.clientCompany),
+                avatar:  asString(data.avatar)  || asString(data.clientPhoto),
+                linkedin: asString(data.linkedin) || asString(data.clientLinkedin),
+                content: asString(data.content),
+                rating: asNumber(data.rating),
               } as Testimonial;
             });
             const sorted = [...all].sort(

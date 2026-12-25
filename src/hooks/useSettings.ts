@@ -118,11 +118,24 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** Recursively merge `override` into `base` so nested optional keys always fall back to a default. */
+/**
+ * Recursively merge `override` into `base` so nested optional keys always fall
+ * back to a default. Where the default has a value, a stored value of the
+ * wrong kind falls back to it too: `personalInfo.name: null` (or a number, or
+ * an object) in a hand-edited settings doc used to reach the eager navigation
+ * and hero, whose `.split()` threw and replaced the whole site with the error
+ * page. Numbers and booleans stored where text is expected are stringified.
+ */
 export function deepMerge(base: unknown, override: unknown): unknown {
-  if (!isPlainObject(base) || !isPlainObject(override)) {
-    return override === undefined ? base : override;
+  if (override === undefined || override === null) return base === undefined ? override : base;
+  if (base !== undefined && base !== null) {
+    if (Array.isArray(base) !== Array.isArray(override)) return base;
+    if (isPlainObject(base) !== isPlainObject(override)) return base;
+    if (typeof base === "string" && typeof override !== "string") {
+      return typeof override === "number" || typeof override === "boolean" ? String(override) : base;
+    }
   }
+  if (!isPlainObject(base) || !isPlainObject(override)) return override;
   const result: Record<string, unknown> = { ...base };
   for (const [key, value] of Object.entries(override)) {
     result[key] = deepMerge(base[key], value);

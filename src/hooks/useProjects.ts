@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { isFirebaseEnabled } from "@/lib/firebase-config";
 import { loadFirestore } from "@/lib/firestore-sdk";
 import { initialProjects } from "@/data/initial-projects";
+import { asMillis, asNumber, asString, asStringArray } from "@/lib/doc-shape";
 
 export type ProjectCategory = 
   | "Web Application"
@@ -148,6 +149,36 @@ export const DEFAULT_PROJECT: Omit<ProjectInput, 'title' | 'description' | 'cate
 };
 
 /**
+ * A project document with the fields the public pages call string/array
+ * methods on coerced to their expected types; every other field is kept as
+ * stored. A hand-edited doc with no description, a number for a title or a
+ * single string for `technologies` used to throw on the first search
+ * keystroke (`.toLowerCase`, `.some`) or while building the project page slug.
+ */
+export function normalizeProject(id: string, raw: Record<string, unknown>): Project {
+  const lists = (["challenges", "solutions"] as const).reduce<Partial<Project>>((acc, key) => {
+    if (raw[key] !== undefined) acc[key] = asStringArray(raw[key]);
+    return acc;
+  }, {});
+  return {
+    ...(raw as Partial<Project>),
+    ...lists,
+    id,
+    title: asString(raw.title),
+    description: asString(raw.description),
+    category: asString(raw.category) as ProjectCategory,
+    technologies: asStringArray(raw.technologies),
+    achievements: asStringArray(raw.achievements),
+    tags: asStringArray(raw.tags),
+    featured: raw.featured === true,
+    disabled: raw.disabled === true,
+    priority: asNumber(raw.priority),
+    createdAt: asMillis(raw.createdAt),
+    updatedAt: asMillis(raw.updatedAt),
+  } as Project;
+}
+
+/**
  * @param adminMode — When true, includes disabled projects so the admin list
  * can show hidden entries and re-enable them. Public views (default) only
  * ever see non-disabled projects.
@@ -193,10 +224,7 @@ export function useProjects(adminMode = false) {
         unsub = onSnapshot(
           collection(db, PROJECTS_COLLECTION),
           (snapshot) => {
-            const all = snapshot.docs.map(doc => ({
-              id: doc.id,
-              ...doc.data()
-            })) as Project[];
+            const all = snapshot.docs.map((doc) => normalizeProject(doc.id, doc.data()));
 
             const sorted = [...all].sort(
               (a, b) =>

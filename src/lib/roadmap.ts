@@ -8,7 +8,7 @@
 
 /** Timestamp of the last millisecond of the period, or null when unreadable. */
 export function targetEnd(value: string | undefined): number | null {
-  const v = value?.trim() ?? "";
+  const v = typeof value === "string" ? value.trim() : "";
   let m = /^(\d{4})-Q([1-4])$/i.exec(v);
   if (m) return Date.UTC(+m[1], +m[2] * 3, 1) - 1;
   m = /^(\d{4})-(\d{2})$/.exec(v);
@@ -32,7 +32,7 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 
 /** "2027-Q2" → "Q2 2027", "2027-06" → "Jun 2027", "2027-06-30" → "30 Jun 2027"; anything else as typed. */
 export function formatTarget(value: string | undefined): string {
-  const v = value?.trim() ?? "";
+  const v = typeof value === "string" ? value.trim() : "";
   let m = /^(\d{4})-Q([1-4])$/i.exec(v);
   if (m) return `Q${m[2]} ${m[1]}`;
   m = /^(\d{4})-(\d{2})$/.exec(v);

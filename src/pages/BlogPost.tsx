@@ -4,7 +4,7 @@ import { ArrowLeft, CalendarClock, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PostContent } from "@/components/blog/PostContent";
 import { usePosts } from "@/hooks/usePosts";
-import { formatPostDate, postPath, readingMinutes } from "@/lib/blog";
+import { formatPostDate, isoDate, postPath, readingMinutes } from "@/lib/blog";
 import { metaDescription, pageTitle, setPageMeta, SITE_URL } from "@/lib/page-meta";
 import { markAppPainted } from "@/lib/app-painted";
 import NotFound from "@/pages/NotFound";
@@ -55,8 +55,8 @@ export default function BlogPost() {
       "@type": "BlogPosting",
       headline: post.title,
       description: post.excerpt,
-      datePublished: new Date(post.publishedAt || post.createdAt).toISOString(),
-      dateModified: new Date(post.updatedAt || post.createdAt).toISOString(),
+      datePublished: isoDate(post.publishedAt || post.createdAt),
+      dateModified: isoDate(post.updatedAt || post.publishedAt || post.createdAt),
       author: { "@type": "Person", name: "Mounir Abderrahmani", url: SITE_URL },
       mainEntityOfPage: `${SITE_URL}${postPath(post.slug)}`,
       keywords: post.tags.join(", "),
@@ -103,7 +103,7 @@ export default function BlogPost() {
               </nav>
               <h1 className="text-3xl font-bold leading-tight tracking-tight md:text-5xl">{post.title}</h1>
               <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                <time dateTime={new Date(post.publishedAt || post.createdAt).toISOString()}>{formatPostDate(post.publishedAt || post.createdAt)}</time>
+                <time dateTime={isoDate(post.publishedAt || post.createdAt)}>{formatPostDate(post.publishedAt || post.createdAt)}</time>
                 <span aria-hidden="true">·</span>
                 <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" aria-hidden="true" />{readingMinutes(post.content)} min read</span>
                 {post.tags.map((t) => (

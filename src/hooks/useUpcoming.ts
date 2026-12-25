@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { isFirebaseEnabled } from "@/lib/firebase-config";
 import { loadFirestore } from "@/lib/firestore-sdk";
 import { sanitizeDoc } from "@/utils/firestore-write";
+import { asMillis, asNumber, asString, asStringArray } from "@/lib/doc-shape";
 
 export type UpcomingStatus = "idea" | "planned" | "in-development" | "beta" | "soon";
 
@@ -105,6 +106,35 @@ export const DEFAULT_UPCOMING: UpcomingProject[] = [
   },
 ];
 
+const STATUSES: readonly UpcomingStatus[] = ["idea", "planned", "in-development", "beta", "soon"];
+
+/**
+ * A roadmap document coerced to the shape the section renders. A hand-edited
+ * doc with `technologies: "React"` or a numeric `targetDate` used to throw
+ * (`.slice().map`, `.trim`) and take the whole roadmap section down.
+ */
+export function normalizeUpcoming(id: string, raw: Record<string, unknown>): UpcomingProject {
+  const optional = (key: string) => {
+    const v = asString(raw[key]);
+    return v ? { [key]: v } : {};
+  };
+  return {
+    id,
+    title: asString(raw.title),
+    description: asString(raw.description),
+    status: STATUSES.includes(raw.status as UpcomingStatus) ? (raw.status as UpcomingStatus) : "idea",
+    technologies: asStringArray(raw.technologies),
+    publicVisible: raw.publicVisible !== false,
+    priority: asNumber(raw.priority),
+    createdAt: asMillis(raw.createdAt),
+    updatedAt: asMillis(raw.updatedAt),
+    ...optional("targetDate"),
+    ...optional("category"),
+    ...optional("estimatedDuration"),
+    ...optional("githubUrl"),
+  };
+}
+
 export function useUpcoming() {
   // Local fallback resolved during lazy state init — no synchronous setState
   // in the effect (react-hooks/set-state-in-effect) and no empty-state flash.
@@ -138,7 +168,7 @@ export function useUpcoming() {
         unsub = onSnapshot(
           collection(db, UPCOMING_COLLECTION),
           (snap) => {
-            const all = snap.docs.map((d) => ({ id: d.id, ...d.data() } as UpcomingProject));
+            const all = snap.docs.map((d) => normalizeUpcoming(d.id, d.data()));
             const sorted = [...all].sort(
               (a, b) =>
                 (b.priority ?? 0) - (a.priority ?? 0) || a.id.localeCompare(b.id)

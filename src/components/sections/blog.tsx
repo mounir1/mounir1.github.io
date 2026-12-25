@@ -3,7 +3,7 @@ import { ArrowUpRight, Clock } from "lucide-react";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Reveal } from "@/components/ui/reveal";
 import { usePosts } from "@/hooks/usePosts";
-import { formatPostDate, postPath, readingMinutes } from "@/lib/blog";
+import { formatPostDate, isoDate, postPath, readingMinutes } from "@/lib/blog";
 
 /**
  * Latest writing on the home page. Renders nothing until there is at least
@@ -34,7 +34,7 @@ export function Blog() {
                 className="spotlight group flex h-full flex-col rounded-2xl border border-border/60 bg-card/60 p-6 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-large focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <div className="mb-4 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                  <time dateTime={new Date(post.publishedAt || post.createdAt).toISOString()}>{formatPostDate(post.publishedAt || post.createdAt)}</time>
+                  <time dateTime={isoDate(post.publishedAt || post.createdAt)}>{formatPostDate(post.publishedAt || post.createdAt)}</time>
                   <span aria-hidden="true">·</span>
                   <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" aria-hidden="true" />{readingMinutes(post.content)} min read</span>
                 </div>

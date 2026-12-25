@@ -7,13 +7,23 @@
  * updateDoc / setDoc call.
  */
 
+function isPlainObject(value: object): boolean {
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+
 /** Deep-remove `undefined` values — Firestore cannot store them. */
 export function stripUndefined(value: unknown): unknown {
   if (value instanceof Date) return value;
   if (Array.isArray(value)) {
     return value.map(stripUndefined).filter((v) => v !== undefined);
   }
-  if (value !== null && typeof value === "object") {
+  // Only plain objects are rebuilt. Firestore's own values (Timestamp,
+  // GeoPoint, DocumentReference, serverTimestamp()/arrayUnion() sentinels) are
+  // class instances that the SDK recognises by prototype; copying their own
+  // fields into a plain object makes the write fail with "Unsupported field
+  // value: a custom object".
+  if (value !== null && typeof value === "object" && isPlainObject(value)) {
     const out: Record<string, unknown> = {};
     for (const [key, v] of Object.entries(value as Record<string, unknown>)) {
       if (v !== undefined) out[key] = stripUndefined(v);

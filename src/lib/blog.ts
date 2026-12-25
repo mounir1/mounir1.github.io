@@ -8,6 +8,8 @@
  * **bold**, *italic*, `code` and [text](https://link).
  */
 
+import { asMillis, asString, asStringArray } from "./doc-shape";
+
 export const POSTS_COLLECTION = "posts";
 
 export interface Post {
@@ -25,6 +27,34 @@ export interface Post {
 }
 
 export type PostInput = Omit<Post, "id" | "createdAt" | "updatedAt">;
+
+/**
+ * A post as read from Firestore, coerced to the shape the pages rely on. A
+ * hand-edited document with no dates (or a Timestamp), no content or a
+ * missing excerpt used to throw in `toISOString()` / `.slice()` and blank the
+ * whole post page; now it renders with what it has.
+ */
+export function normalizePost(id: string, raw: Record<string, unknown>): Post {
+  const title = asString(raw.title);
+  const coverImage = asString(raw.coverImage);
+  return {
+    id,
+    title,
+    slug: asString(raw.slug) || postSlug(title) || id,
+    excerpt: asString(raw.excerpt),
+    content: asString(raw.content),
+    tags: asStringArray(raw.tags),
+    ...(coverImage ? { coverImage } : {}),
+    published: raw.published === true,
+    publishedAt: asMillis(raw.publishedAt),
+    createdAt: asMillis(raw.createdAt),
+    updatedAt: asMillis(raw.updatedAt),
+  };
+}
+
+/** ISO date for `<time dateTime>` and structured data; never throws on a missing date. */
+export const isoDate = (ms: number): string | undefined =>
+  Number.isFinite(ms) && ms > 0 ? new Date(ms).toISOString() : undefined;
 
 export const EMPTY_POST: PostInput = {
   title: "",
@@ -51,7 +81,9 @@ export function postSlug(title: string): string {
 export const postPath = (slug: string) => `/blog/${slug}/`;
 
 export const formatPostDate = (ms: number) =>
-  new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  Number.isFinite(ms) && ms > 0
+    ? new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+    : "";
 
 /** Minutes at ~220 words a minute, never less than 1. */
 export function readingMinutes(content: string): number {
