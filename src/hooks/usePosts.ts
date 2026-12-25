@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { isFirebaseEnabled } from "@/lib/firebase-config";
 import { loadFirestore } from "@/lib/firestore-sdk";
 import { sanitizeDoc } from "@/utils/firestore-write";
-import { POSTS_COLLECTION, sortPosts, type Post, type PostInput } from "@/lib/blog";
+import { normalizePost, POSTS_COLLECTION, sortPosts, type Post, type PostInput } from "@/lib/blog";
 
 /**
  * Blog posts. Visitors query `published == true` only: firestore.rules lets
@@ -27,7 +27,7 @@ export function usePosts(adminMode = false, enabled = true) {
         unsub = onSnapshot(
           adminMode ? col : query(col, where("published", "==", true)),
           (snap) => {
-            const all = snap.docs.map((d) => ({ tags: [], ...d.data(), id: d.id }) as Post);
+            const all = snap.docs.map((d) => normalizePost(d.id, d.data()));
             setPosts(sortPosts(all));
             setLoading(false);
           },

@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { isFirebaseEnabled } from "@/lib/firebase-config";
 import { loadFirestore } from "@/lib/firestore-sdk";
 import { initialSkills } from "@/data/initial-skills";
+import { asNumber, asString } from "@/lib/doc-shape";
 
 export type SkillCategory =
   | "Frontend Development"
@@ -49,6 +50,28 @@ export type SkillInput = Omit<Skill, "id">;
 
 export const SKILLS_COLLECTION = "skills";
 
+/**
+ * A skill document with its display fields coerced (everything else kept as
+ * stored). A numeric `languageLevel` threw in `.charAt()`, and a string
+ * `level` reached the progress bar as text.
+ */
+export function normalizeSkill(id: string, raw: Record<string, unknown>): Skill {
+  const languageLevel = asString(raw.languageLevel);
+  const { languageLevel: _stored, ...rest } = raw;
+  return {
+    ...(rest as Partial<Skill>),
+    ...(languageLevel ? { languageLevel } : {}),
+    id,
+    name: asString(raw.name),
+    category: (asString(raw.category) || "Other") as SkillCategory,
+    level: Math.min(100, Math.max(0, asNumber(raw.level))),
+    yearsOfExperience: asNumber(raw.yearsOfExperience),
+    featured: raw.featured === true,
+    disabled: raw.disabled === true,
+    priority: asNumber(raw.priority),
+  } as Skill;
+}
+
 export function useSkills(adminMode = false) {
   // Local fallback resolved during lazy state init — no synchronous setState
   // in the effect (react-hooks/set-state-in-effect) and no empty-state flash.
@@ -82,10 +105,7 @@ export function useSkills(adminMode = false) {
         unsubscribe = onSnapshot(
           collection(db, SKILLS_COLLECTION),
           (snapshot) => {
-            const all = snapshot.docs.map(doc => ({
-              id: doc.id,
-              ...doc.data()
-            })) as Skill[];
+            const all = snapshot.docs.map((doc) => normalizeSkill(doc.id, doc.data()));
 
             const sorted = [...all].sort(
               (a, b) =>

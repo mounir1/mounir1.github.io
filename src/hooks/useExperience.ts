@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { isFirebaseEnabled } from "@/lib/firebase-config";
 import { loadFirestore } from "@/lib/firestore-sdk";
 import { initialExperience } from "@/data/initial-experience";
+import { asNumber, asString, asStringArray } from "@/lib/doc-shape";
 
 export interface Experience {
   id: string;
@@ -31,6 +32,33 @@ export interface Experience {
 export type ExperienceInput = Omit<Experience, "id">;
 
 export const EXPERIENCE_COLLECTION = "experiences";
+
+/**
+ * An experience document with the fields the timeline calls string/array
+ * methods on coerced to their expected types; everything else kept as stored.
+ * A hand-edited doc with no `company` threw in `company.charAt(0)` and a
+ * single-string `technologies` in `.map`, taking the section down.
+ */
+export function normalizeExperience(id: string, raw: Record<string, unknown>): Experience {
+  return {
+    ...(raw as Partial<Experience>),
+    id,
+    title: asString(raw.title),
+    company: asString(raw.company),
+    location: asString(raw.location),
+    description: asString(raw.description),
+    startDate: asString(raw.startDate),
+    ...(raw.endDate !== undefined ? { endDate: asString(raw.endDate) } : {}),
+    current: raw.current === true,
+    achievements: asStringArray(raw.achievements),
+    technologies: asStringArray(raw.technologies),
+    skills: asStringArray(raw.skills),
+    responsibilities: asStringArray(raw.responsibilities),
+    featured: raw.featured === true,
+    disabled: raw.disabled === true,
+    priority: asNumber(raw.priority),
+  } as Experience;
+}
 
 export const DEFAULT_EXPERIENCE: ExperienceInput = {
   title: "",
@@ -94,10 +122,7 @@ export function useExperience(adminMode = false) {
         unsubscribe = onSnapshot(
           collection(db, EXPERIENCE_COLLECTION),
           (snapshot) => {
-            const all = snapshot.docs.map((doc) => ({
-              id: doc.id,
-              ...doc.data(),
-            })) as Experience[];
+            const all = snapshot.docs.map((doc) => normalizeExperience(doc.id, doc.data()));
 
             const sorted = [...all].sort(
               (a, b) =>
