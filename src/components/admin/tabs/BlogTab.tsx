@@ -14,6 +14,7 @@ import { usePosts, savePost } from "@/hooks/usePosts";
 import { useSettings } from "@/hooks/useSettings";
 import { EMPTY_POST, POSTS_COLLECTION, formatPostDate, postPath, postSlug, readingMinutes, type Post, type PostInput } from "@/lib/blog";
 import { logAdminEvent } from "@/lib/admin-events";
+import { useAdminFocus } from "@/lib/admin-focus";
 import { useToast } from "@/hooks/use-toast";
 import { Edit, ExternalLink, Eye, EyeOff, Loader2, Newspaper, Plus, Trash2 } from "lucide-react";
 
@@ -51,6 +52,7 @@ export function BlogTab() {
     setPreview(false);
     setOpen(true);
   }
+  useAdminFocus("blog", posts, loading, openEdit);
 
   async function handleSave() {
     const slug = postSlug(form.slug || form.title);

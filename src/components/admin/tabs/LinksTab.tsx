@@ -12,6 +12,7 @@ import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui
 import { GuardedDialogContent as DialogContent } from "@/components/admin/guarded-dialog";
 import { useLinks, type PortfolioLink, type PortfolioLinkInput } from "@/hooks/useLinks";
 import { logAdminEvent } from "@/lib/admin-events";
+import { useAdminFocus } from "@/lib/admin-focus";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Trash2, ExternalLink, Link, Loader2, RefreshCw, Download, Edit } from "lucide-react";
 
@@ -127,6 +128,7 @@ export function LinksTab() {
     });
     setEditOpen(true);
   }
+  useAdminFocus("links", links, loading, openEdit);
 
   async function handleAdd() {
     if (!addForm.label || !addForm.url) { toast({ title: "Label and URL are required", variant: "destructive" }); return; }

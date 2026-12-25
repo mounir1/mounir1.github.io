@@ -14,6 +14,7 @@ import { ProfessionalSignature } from "@/components/ui/signature";
 
 // Tab components
 import { OverviewTab } from "@/components/admin/tabs/OverviewTab";
+import { clearAdminFocus, requestAdminFocus } from "@/lib/admin-focus";
 import { ProjectsTab } from "@/components/admin/tabs/ProjectsTab";
 import { ExperienceTab } from "@/components/admin/tabs/ExperienceTab";
 import { SkillsTab } from "@/components/admin/tabs/SkillsTab";
@@ -256,14 +257,21 @@ function AdminShell({ user, auth }: { user: User; auth: Auth }) {
 
   // The tab lives in the URL (/admin#messages) so refresh, back/forward and
   // deep links (the Telegram "Open inbox" button) land on the right panel.
-  const setActiveTab = async (tab: TabId) => {
-    if (tab === activeTab) return;
+  const setActiveTab = async (tab: TabId): Promise<boolean> => {
+    if (tab === activeTab) return true;
     if (hasUnsavedChanges()) {
-      if (!(await confirmDiscard())) return;
+      if (!(await confirmDiscard())) return false;
       clearDirty();
     }
     setActiveTabState(tab);
     if (window.location.hash.slice(1) !== tab) window.history.pushState(null, "", `#${tab}`);
+    return true;
+  };
+  // The focus request is set before switching so the tab sees it on mount.
+  const navigateFromOverview = (t: string, itemId?: string) => {
+    const tab: TabId = isTabId(t) ? t : t === "add-project" ? "projects" : "overview";
+    if (itemId) requestAdminFocus(tab, itemId);
+    void setActiveTab(tab).then((ok) => { if (!ok) clearAdminFocus(); });
   };
   useEffect(() => {
     const onHash = () => setActiveTabState(tabFromHash());
@@ -348,7 +356,7 @@ function AdminShell({ user, auth }: { user: User; auth: Auth }) {
 
           {/* ── Tab Panels ── */}
           <TabsContent value="overview">
-            <OverviewTab onNavigate={(t) => void setActiveTab(isTabId(t) ? t : t === "add-project" ? "projects" : "overview")} />
+            <OverviewTab onNavigate={navigateFromOverview} />
           </TabsContent>
 
           <TabsContent value="projects">
