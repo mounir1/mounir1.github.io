@@ -6,6 +6,7 @@ import { Logo } from "@/components/ui/logo";
 import { useSettings } from "@/hooks/useSettings";
 import { revealAllSections } from "@/components/ui/deferred-section";
 import { scrollBehavior } from "@/lib/scroll";
+import { CommandPaletteButton, CommandPaletteHost } from "@/components/command-palette/command-palette-host";
 
 // ─── Section IDs tracked for active highlighting ──────────────────────────────
 // In page order. "blog" and "testimonials" exist only when those sections render.
@@ -153,6 +154,7 @@ export const Navigation = () => {
             })}
 
             <div className="ml-2 flex items-center gap-2">
+              <CommandPaletteButton />
               <ThemeToggle />
               <Button
                 size="sm"
@@ -166,6 +168,7 @@ export const Navigation = () => {
 
           {/* Mobile Controls */}
           <div className="flex items-center gap-2 md:hidden">
+            <CommandPaletteButton compact />
             <ThemeToggle />
             <Button
               variant="ghost"
@@ -227,6 +230,7 @@ export const Navigation = () => {
         style={{ transform: "scaleX(0)" }}
       />
     </nav>
+    <CommandPaletteHost />
     <button
       type="button"
       onClick={() => scrollToSection("#home")}
