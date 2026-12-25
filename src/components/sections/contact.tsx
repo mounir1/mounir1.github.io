@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { track } from "@/lib/track";
 import { useSettings } from "@/hooks/useSettings";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,14 @@ import {
 import { BOOK_CALL_EVENT, consumeBookCallRequest } from "@/lib/book-call";
 import { useBusySlots } from "@/lib/busy-slots";
 import { SectionHeader } from "@/components/ui/section-header";
+import {
+  CONTACT_FIELD_IDS,
+  CONTACT_FIELD_LABELS,
+  CONTACT_FIELD_ORDER,
+  firstInvalidField,
+  validateContact,
+  type ContactField,
+} from "@/lib/contact-validation";
 import {
   Mail, Phone, MapPin, Send, CheckCircle, Loader2,
   Linkedin, Github, MessageSquare, Briefcase, Users, Lightbulb, CalendarClock, Video,
@@ -88,6 +96,8 @@ export function Contact() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
   const [sentMeeting, setSentMeeting] = useState("");
+  const [attempted, setAttempted] = useState(false);
+  const sentHeadingRef = useRef<HTMLHeadingElement>(null);
 
   function set(key: keyof FormState, value: string) {
     setForm((p) => ({ ...p, [key]: value, ...(key === "date" ? { slot: "" } : {}) }));
@@ -129,10 +139,53 @@ export function Contact() {
         }
       : undefined;
   const meetingReady = !isMeeting || (appointment !== undefined && isValidAppointmentRequest(appointment));
+  const validationInput = {
+    name: form.name,
+    email: form.email,
+    message: form.message,
+    isMeeting,
+    date: form.date,
+    slot: form.slot,
+    slotValid: meetingReady,
+    hasSlots: slots.length > 0,
+  };
+
+  // After the first failed submit, each error clears as soon as its field is fixed.
+  const errors = attempted ? validateContact(validationInput) : {};
+  const invalidFields = CONTACT_FIELD_ORDER.filter((k) => errors[k]);
+
+  useEffect(() => {
+    if (status === "sent") sentHeadingRef.current?.focus();
+  }, [status]);
+
+  function fieldA11y(field: ContactField) {
+    const invalid = Boolean(errors[field]);
+    return {
+      "aria-invalid": invalid || undefined,
+      "aria-describedby": invalid ? `${CONTACT_FIELD_IDS[field]}-error` : undefined,
+    };
+  }
+
+  function fieldError(field: ContactField) {
+    const message = errors[field];
+    if (!message) return null;
+    return (
+      <p id={`${CONTACT_FIELD_IDS[field]}-error`} className="text-xs font-medium text-red-600 dark:text-red-400">
+        {message}
+      </p>
+    );
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!form.name || !form.email || !form.message || !meetingReady) return;
+    if (status === "sending") return;
+    const found = validateContact(validationInput);
+    const first = firstInvalidField(found);
+    if (first) {
+      setAttempted(true);
+      document.getElementById(CONTACT_FIELD_IDS[first])?.focus();
+      return;
+    }
     if (form.website) {
       // Bot filled the honeypot: pretend success, store nothing.
       setStatus("sent");
@@ -170,10 +223,11 @@ export function Contact() {
       setSentMeeting(appointment ? formatInZone(appointment.start, tz) : "");
       setStatus("sent");
       setForm(EMPTY_FORM);
+      setAttempted(false);
     } catch (err) {
       console.error("Failed to send message:", err);
       setStatus("error");
-      setErrorMsg("Failed to send your message. Please try emailing directly.");
+      setErrorMsg("Your message could not be sent. Please try again, or email me directly at");
     }
   }
 
@@ -200,23 +254,23 @@ export function Contact() {
 
             {/* Message type selector */}
             <div className="space-y-3">
-              <p className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">
+              <p id="cf-type-label" className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">
                 What brings you here?
               </p>
-              <div className="grid grid-cols-2 gap-3">
+              <div role="group" aria-labelledby="cf-type-label" className="grid grid-cols-2 gap-3">
                 {MESSAGE_TYPES.map(({ value, label, icon: Icon, description }) => (
                   <button
                     key={value}
                     type="button"
                     onClick={() => set("type", value)}
                     aria-pressed={form.type === value}
-                    className={`p-3 rounded-xl border text-left transition-all duration-200 space-y-1 ${value === "meeting" ? "col-span-2 " : ""}${
+                    className={`p-3 rounded-xl border text-left transition-all duration-200 space-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background ${value === "meeting" ? "col-span-2 " : ""}${
                       form.type === value
-                        ? "bg-primary/5 border-primary/40 shadow-sm"
+                        ? "bg-primary/10 border-primary shadow-sm"
                         : "bg-card/50 border-border/60 hover:border-primary/30 hover:bg-card/80"
                     }`}
                   >
-                    <Icon className={`h-4 w-4 ${form.type === value ? "text-primary" : "text-muted-foreground"}`} />
+                    <Icon aria-hidden="true" className={`h-4 w-4 ${form.type === value ? "text-primary" : "text-muted-foreground"}`} />
                     <div className="font-medium text-sm">{label}</div>
                     <div className="text-xs text-muted-foreground leading-tight">{description}</div>
                   </button>
@@ -297,12 +351,12 @@ export function Contact() {
           {/* ── Right: Form ── */}
           <div className="lg:col-span-3">
             {status === "sent" ? (
-              <div className="flex flex-col items-center justify-center py-20 text-center space-y-5 rounded-2xl bg-green-500/5 border border-green-500/20">
+              <div role="status" className="flex flex-col items-center justify-center py-20 text-center space-y-5 rounded-2xl bg-green-500/5 border border-green-500/20">
                 <div className="p-4 bg-green-500/10 rounded-full">
-                  <CheckCircle className="h-10 w-10 text-green-600" />
+                  <CheckCircle aria-hidden="true" className="h-10 w-10 text-green-600" />
                 </div>
                 <div className="space-y-2">
-                  <h3 className="text-xl font-bold">{sentMeeting ? "Call Requested" : "Message Sent"}</h3>
+                  <h3 ref={sentHeadingRef} tabIndex={-1} className="text-xl font-bold focus:outline-none">{sentMeeting ? "Call Requested" : "Message Sent"}</h3>
                   <p className="text-muted-foreground max-w-sm mx-auto">
                     {sentMeeting
                       ? `Thanks! I've received your request for ${sentMeeting}. You'll get a confirmation by email within 24 hours.`
@@ -317,34 +371,74 @@ export function Contact() {
               <form
                 id="book"
                 onSubmit={handleSubmit}
+                noValidate
+                aria-describedby="cf-required-note"
                 className="relative scroll-mt-28 space-y-5 p-6 md:p-8 rounded-2xl bg-card/60 border border-border/60 shadow-medium"
               >
+                <p id="cf-required-note" className="text-xs text-muted-foreground">
+                  Fields marked <span aria-hidden="true" className="text-red-600 dark:text-red-400">*</span>
+                  <span className="sr-only">with an asterisk</span> are required.
+                </p>
+
+                {/* Error summary: polite live region, filled after a failed submit */}
+                <div aria-live="polite" aria-atomic="true">
+                  {invalidFields.length > 0 && (
+                    <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-sm text-red-700 dark:text-red-300">
+                      <p className="font-medium">
+                        {invalidFields.length === 1 ? "1 field needs attention:" : `${invalidFields.length} fields need attention:`}
+                      </p>
+                      <ul className="mt-1 list-disc pl-5">
+                        {invalidFields.map((k) => (
+                          <li key={k}>
+                            <a
+                              href={`#${CONTACT_FIELD_IDS[k]}`}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                document.getElementById(CONTACT_FIELD_IDS[k])?.focus();
+                              }}
+                              className="underline underline-offset-2 hover:no-underline"
+                            >
+                              {CONTACT_FIELD_LABELS[k]}: {errors[k]}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+
                 {/* Name + Email */}
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="cf-name">
-                      Full Name <span className="text-red-500">*</span>
+                      Full Name <span aria-hidden="true" className="text-red-600 dark:text-red-400">*</span>
                     </Label>
                     <Input
                       id="cf-name"
+                      autoComplete="name"
                       value={form.name}
                       onChange={(e) => set("name", e.target.value)}
                       placeholder="John Smith"
                       required
+                      {...fieldA11y("name")}
                     />
+                    {fieldError("name")}
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="cf-email">
-                      Email <span className="text-red-500">*</span>
+                      Email <span aria-hidden="true" className="text-red-600 dark:text-red-400">*</span>
                     </Label>
                     <Input
                       id="cf-email"
                       type="email"
+                      autoComplete="email"
                       value={form.email}
                       onChange={(e) => set("email", e.target.value)}
                       placeholder="john@company.com"
                       required
+                      {...fieldA11y("email")}
                     />
+                    {fieldError("email")}
                   </div>
                 </div>
 
@@ -354,6 +448,7 @@ export function Contact() {
                     <Label htmlFor="cf-company">Company</Label>
                     <Input
                       id="cf-company"
+                      autoComplete="organization"
                       value={form.company}
                       onChange={(e) => set("company", e.target.value)}
                       placeholder="Acme Corp"
@@ -364,6 +459,7 @@ export function Contact() {
                     <Input
                       id="cf-phone"
                       type="tel"
+                      autoComplete="tel"
                       value={form.phone}
                       onChange={(e) => set("phone", e.target.value)}
                       placeholder="+1 234 567 890"
@@ -392,9 +488,9 @@ export function Contact() {
                     </legend>
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="cf-date">Day <span className="text-red-500">*</span></Label>
+                        <Label htmlFor="cf-date">Day <span aria-hidden="true" className="text-red-600 dark:text-red-400">*</span></Label>
                         <Select value={form.date} onValueChange={(v) => set("date", v)}>
-                          <SelectTrigger id="cf-date">
+                          <SelectTrigger id="cf-date" aria-required="true" {...fieldA11y("date")}>
                             <SelectValue placeholder="Select a day" />
                           </SelectTrigger>
                           <SelectContent className="max-h-72">
@@ -403,24 +499,42 @@ export function Contact() {
                             ))}
                           </SelectContent>
                         </Select>
+                        {fieldError("date")}
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="cf-slot">Time <span className="text-red-500">*</span></Label>
-                        <Select value={form.slot} onValueChange={(v) => set("slot", v)} disabled={!form.date}>
-                          <SelectTrigger id="cf-slot">
-                            <SelectValue placeholder={form.date ? "Select a time" : "Pick a day first"} />
+                        <Label htmlFor="cf-slot">Time <span aria-hidden="true" className="text-red-600 dark:text-red-400">*</span></Label>
+                        <Select value={form.slot} onValueChange={(v) => set("slot", v)} disabled={!form.date || slots.length === 0}>
+                          <SelectTrigger
+                            id="cf-slot"
+                            aria-required="true"
+                            {...fieldA11y("slot")}
+                            aria-describedby={
+                              [fieldA11y("slot")["aria-describedby"], form.date && slots.length === 0 ? "cf-slot-none" : undefined]
+                                .filter(Boolean)
+                                .join(" ") || undefined
+                            }
+                          >
+                            <SelectValue placeholder={!form.date ? "Pick a day first" : slots.length ? "Select a time" : "No free times"} />
                           </SelectTrigger>
                           <SelectContent className="max-h-72">
                             {slots.map((ms) => (
-                              <SelectItem key={ms} value={String(ms)}>
+                              <SelectItem
+                                key={ms}
+                                value={String(ms)}
+                                aria-label={`${formatInZone(ms, tz)}${tz !== OWNER_TIMEZONE ? `, ${formatInZone(ms, OWNER_TIMEZONE, false)} in Algiers` : ""}`}
+                              >
                                 {formatInZone(ms, tz, false)}
-                                {tz !== OWNER_TIMEZONE && (
-                                  <span className="text-muted-foreground"> · {formatInZone(ms, OWNER_TIMEZONE, false)}</span>
-                                )}
+                                {tz !== OWNER_TIMEZONE && <span> · {formatInZone(ms, OWNER_TIMEZONE, false)}</span>}
                               </SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
+                        {form.date && slots.length === 0 && (
+                          <p id="cf-slot-none" className="text-xs text-muted-foreground">
+                            No free times left on this day. Choose another day.
+                          </p>
+                        )}
+                        {fieldError("slot")}
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor="cf-duration">Duration</Label>
@@ -487,7 +601,7 @@ export function Contact() {
                 {/* Message */}
                 <div className="space-y-2">
                   <Label htmlFor="cf-message">
-                    Message <span className="text-red-500">*</span>
+                    Message <span aria-hidden="true" className="text-red-600 dark:text-red-400">*</span>
                   </Label>
                   <Textarea
                     id="cf-message"
@@ -506,7 +620,9 @@ export function Contact() {
                     }
                     rows={5}
                     required
+                    {...fieldA11y("message")}
                   />
+                  {fieldError("message")}
                   <div className="text-xs text-muted-foreground text-right">
                     {form.message.length} characters
                   </div>
@@ -514,25 +630,30 @@ export function Contact() {
 
                 {/* Error */}
                 {status === "error" && (
-                  <div role="alert" className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-600 dark:text-red-400 text-sm">
-                    {errorMsg}
+                  <div role="alert" className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-700 dark:text-red-300 text-sm">
+                    {errorMsg}{" "}
+                    <a href={`mailto:${info?.email ?? "mounir.webdev@gmail.com"}`} className="font-medium underline underline-offset-2">
+                      {info?.email ?? "mounir.webdev@gmail.com"}
+                    </a>
                   </div>
                 )}
+
+                <p role="status" className="sr-only">{status === "sending" ? "Sending your message…" : ""}</p>
 
                 {/* Submit */}
                 <Button
                   type="submit"
-                  disabled={status === "sending" || !form.name || !form.email || !form.message || !meetingReady}
-                  className="w-full h-12 text-base shadow-glow hover:shadow-large transition-all duration-300"
+                  aria-disabled={status === "sending" || undefined}
+                  className="w-full h-12 text-base shadow-glow hover:shadow-large transition-all duration-300 aria-disabled:cursor-wait aria-disabled:opacity-80"
                 >
                   {status === "sending" ? (
                     <>
-                      <Loader2 className="h-5 w-5 mr-2 animate-spin" />
+                      <Loader2 aria-hidden="true" className="h-5 w-5 mr-2 animate-spin" />
                       Sending…
                     </>
                   ) : (
                     <>
-                      {isMeeting ? <CalendarClock className="h-5 w-5 mr-2" /> : <Send className="h-5 w-5 mr-2" />}
+                      {isMeeting ? <CalendarClock aria-hidden="true" className="h-5 w-5 mr-2" /> : <Send aria-hidden="true" className="h-5 w-5 mr-2" />}
                       {isMeeting ? "Request Call" : "Send Message"}
                     </>
                   )}

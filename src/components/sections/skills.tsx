@@ -142,7 +142,7 @@ export const Skills = () => {
                             {skill.icon && <span className="text-base">{skill.icon}</span>}
                             <span>{skill.name}</span>
                             {skill.trending && (
-                              <Badge className="text-[10px] h-4 px-1.5 bg-orange-500/10 text-orange-600 border-orange-400/20">
+                              <Badge className="text-[10px] h-4 px-1.5 bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-400/20">
                                 Trending
                               </Badge>
                             )}

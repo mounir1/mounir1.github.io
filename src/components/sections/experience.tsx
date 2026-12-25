@@ -89,7 +89,7 @@ export const Experience = () => {
                           </h3>
                           <div className="flex shrink-0 flex-wrap gap-2">
                             {experience.current && (
-                              <Badge className="border-emerald-500/30 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/10">
+                              <Badge className="border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10">
                                 Current
                               </Badge>
                             )}

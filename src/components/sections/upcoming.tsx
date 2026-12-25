@@ -12,28 +12,28 @@ import { formatTarget, isTargetPast } from "@/lib/roadmap";
 const STATUS_CONFIG = {
   "in-development": {
     label: "In Development",
-    color: "bg-blue-500/10 text-blue-600 border-blue-500/20",
+    color: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20",
     dot: "bg-blue-500",
     bar: "bg-gradient-to-r from-blue-500 to-cyan-400",
     icon: Code2,
   },
   "planned": {
     label: "Planned",
-    color: "bg-purple-500/10 text-purple-600 border-purple-500/20",
+    color: "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20",
     dot: "bg-purple-500",
     bar: "bg-gradient-to-r from-purple-500 to-violet-400",
     icon: Clock,
   },
   "beta": {
     label: "Beta",
-    color: "bg-orange-500/10 text-orange-600 border-orange-500/20",
+    color: "bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/20",
     dot: "bg-orange-500",
     bar: "bg-gradient-to-r from-orange-500 to-amber-400",
     icon: Rocket,
   },
   "soon": {
     label: "Coming Soon",
-    color: "bg-green-500/10 text-green-600 border-green-500/20",
+    color: "bg-green-500/10 text-green-700 dark:text-green-400 border-green-500/20",
     dot: "bg-green-500",
     bar: "bg-gradient-to-r from-green-500 to-emerald-400",
     icon: Rocket,
@@ -144,7 +144,7 @@ function UpcomingCard({
               {/* A target that has already passed is hidden rather than shown stale. */}
               {project.targetDate && !isTargetPast(project.targetDate) && (
                 <>
-                  <span className="text-border">·</span>
+                  <span aria-hidden="true" className="text-border">·</span>
                   <Clock className="h-3 w-3" />
                   <span>Target {formatTarget(project.targetDate)}</span>
                 </>
@@ -243,13 +243,13 @@ export function Upcoming() {
           {!loading && (
             <div className="flex flex-wrap gap-3 justify-center pt-2">
               {inDev > 0 && (
-                <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm bg-blue-500/10 text-blue-600 border border-blue-500/20">
+                <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/20">
                   <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
                   {inDev} In Development
                 </span>
               )}
               {planned > 0 && (
-                <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm bg-purple-500/10 text-purple-600 border border-purple-500/20">
+                <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm bg-purple-500/10 text-purple-700 dark:text-purple-400 border border-purple-500/20">
                   <span className="w-2 h-2 rounded-full bg-purple-500" />
                   {planned} Planned
                 </span>
@@ -277,7 +277,7 @@ export function Upcoming() {
 
         {/* Footer note */}
         {!loading && (
-          <p className="text-center text-xs text-muted-foreground/60 pt-2">
+          <p className="text-center text-xs text-muted-foreground pt-2">
             {/* The newest real edit, not today's month (which always looked fresh). */}
             {(() => {
               const last = Math.max(0, ...upcoming.map((p) => p.updatedAt || 0));

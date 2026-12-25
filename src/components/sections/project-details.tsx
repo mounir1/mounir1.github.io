@@ -9,11 +9,11 @@ import { Maximize2 } from "lucide-react";
 import { projectPath } from "@/lib/project-slug";
 import { STATUS_LABELS } from "@/lib/project-display";
 
-function List({ title, items }: { title: string; items?: string[] }) {
+function List({ title, items, heading: H }: { title: string; items?: string[]; heading: "h2" | "h3" }) {
   if (!items?.length) return null;
   return (
     <section className="space-y-2.5">
-      <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">{title}</h3>
+      <H className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">{title}</H>
       <ul className="space-y-2">
         {items.map((item, i) => (
           <li key={i} className="flex gap-3 text-sm leading-relaxed text-foreground/85">
@@ -26,8 +26,9 @@ function List({ title, items }: { title: string; items?: string[] }) {
   );
 }
 
-/** Facts, highlights, stack and links: shared by the dialog and the project page. */
-export function ProjectBody({ project }: { project: Project }) {
+/** Facts, highlights, stack and links: shared by the dialog (headings h3 under its h2 title) and the project page (h2 under its h1). */
+export function ProjectBody({ project, headingLevel = 3 }: { project: Project; headingLevel?: 2 | 3 }) {
+  const H = headingLevel === 2 ? "h2" : "h3";
   return (
     <>
       {(project.role || project.duration || project.teamSize || project.clientInfo?.isPublic) && (
@@ -59,15 +60,15 @@ export function ProjectBody({ project }: { project: Project }) {
         </dl>
       )}
 
-      <List title="Highlights" items={project.achievements} />
+      <List heading={H} title="Highlights" items={project.achievements} />
       <div className="grid gap-6 md:grid-cols-2">
-        <List title="Challenges" items={project.challenges} />
-        <List title="Solutions" items={project.solutions} />
+        <List heading={H} title="Challenges" items={project.challenges} />
+        <List heading={H} title="Solutions" items={project.solutions} />
       </div>
 
       {project.technologies?.length > 0 && (
         <section className="space-y-2.5">
-          <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Stack</h3>
+          <H className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Stack</H>
           <div className="flex flex-wrap gap-1.5">
             {project.technologies.map((t) => (
               <span key={t} className="rounded-md bg-muted/60 px-2 py-1 text-xs font-medium text-muted-foreground">{t}</span>
