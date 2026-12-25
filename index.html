@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" itemscope itemtype="https://schema.org/Person">
+<html lang="en">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -37,7 +37,7 @@
     </script>
 
     <!-- Primary Meta Tags -->
-    <title>Mounir Abderrahmani — Senior Full-Stack Developer (Hotel ERP, Magento, React)</title>
+    <title>Mounir Abderrahmani — Senior Full-Stack Developer (React)</title>
     <meta name="description" content="Senior full-stack developer, 10+ years: hotel ERP/PMS front-ends (Ext JS, React), Magento 2 e-commerce and enterprise integrations. Remote from Algeria.">
     <meta name="author" content="Mounir Abderrahmani">
     <meta name="keywords" content="Mounir Abderrahmani, Senior Full Stack Developer, React Expert, Node.js Developer, TypeScript Developer, Magento Developer, Firebase Expert, ERP Integration, Web Developer Algeria">
@@ -65,7 +65,7 @@
     <meta property="profile:first_name" content="Mounir">
     <meta property="profile:last_name" content="Abderrahmani">
     <meta property="og:url" content="https://mounir1.github.io/">
-    <meta property="og:title" content="Mounir Abderrahmani — Senior Full-Stack Developer (Hotel ERP, Magento, React)">
+    <meta property="og:title" content="Mounir Abderrahmani — Senior Full-Stack Developer (React)">
     <meta property="og:description" content="Senior full-stack developer, 10+ years: hotel ERP/PMS front-ends (Ext JS, React), Magento 2 e-commerce and enterprise integrations. Remote from Algeria.">
     <meta property="og:image" content="https://mounir1.github.io/og-image.jpg">
     <meta property="og:image:width" content="1200">
@@ -78,9 +78,10 @@
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://mounir1.github.io/">
-    <meta name="twitter:title" content="Mounir Abderrahmani — Senior Full-Stack Developer (Hotel ERP, Magento, React)">
+    <meta name="twitter:title" content="Mounir Abderrahmani — Senior Full-Stack Developer (React)">
     <meta name="twitter:description" content="Senior full-stack developer, 10+ years: hotel ERP/PMS front-ends (Ext JS, React), Magento 2 e-commerce and enterprise integrations. Remote from Algeria.">
     <meta name="twitter:image" content="https://mounir1.github.io/og-image.jpg">
+    <meta name="twitter:image:alt" content="Mounir Abderrahmani - Senior Full-Stack Developer">
     <meta name="twitter:creator" content="@mounir1badi">
     <meta name="twitter:site" content="@mounir1badi">
 
@@ -91,11 +92,28 @@
   "@context": "https://schema.org",
   "@graph": [
     {
+      "@type": "WebSite",
+      "@id": "https://mounir1.github.io/#website",
+      "url": "https://mounir1.github.io/",
+      "name": "Mounir Abderrahmani",
+      "alternateName": [
+        "Mounir Abderrahmani Portfolio",
+        "mounir1.github.io"
+      ],
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://mounir1.github.io/#person"
+      }
+    },
+    {
       "@type": "ProfilePage",
       "@id": "https://mounir1.github.io/#profile",
       "url": "https://mounir1.github.io/",
       "name": "Mounir Abderrahmani — Senior Full-Stack Developer & Software Architect",
       "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://mounir1.github.io/#website"
+      },
       "mainEntity": {
         "@id": "https://mounir1.github.io/#person"
       },
@@ -179,8 +197,10 @@
           "position": 1,
           "item": {
             "@type": "CreativeWork",
+            "@id": "https://mounir1.github.io/projects/nava-pms/#work",
             "name": "Nava PMS — Hospitality Property Management Front-End",
             "description": "React + TypeScript property-management front-end for the OREST hospitality backend (HoTech ecosystem). MVP centers on a Room Rack calendar built on the Syncfusion Scheduler, with mock-first development via MSW and 90%+ logic-layer coverage enforced in Vitest.",
+            "url": "https://mounir1.github.io/projects/nava-pms/",
             "genre": "Hospitality Solutions",
             "keywords": "React, TypeScript, Vite, Syncfusion Scheduler, MSW, Vitest, Playwright, Docker",
             "creator": {
@@ -193,9 +213,11 @@
           "position": 2,
           "item": {
             "@type": "CreativeWork",
+            "@id": "https://mounir1.github.io/projects/webex-oweb-cloud/#work",
             "name": "WebEX (OWeb Cloud) — Multi-Tenant Hotel ERP Suite",
             "description": "HoTech's flagship hotel ERP front-end: a Sencha Ext JS 8 single-page application covering front office, reservations, rooms, POS, sales, stock, accounting, HR, CRM and statistics on one multi-tenant platform, running on the OREST hospitality API. In continuous production development since 2017.",
-            "url": "https://cloud.hotech.systems",
+            "url": "https://mounir1.github.io/projects/webex-oweb-cloud/",
+            "sameAs": "https://cloud.hotech.systems",
             "genre": "Hospitality Solutions",
             "keywords": "Ext JS 8 Classic, Sencha Cmd 8, JavaScript (ES6 → ES5), SASS, Node.js, Bryntum Scheduler, Workbox (PWA), Docker",
             "creator": {
@@ -208,9 +230,11 @@
           "position": 3,
           "item": {
             "@type": "CreativeWork",
+            "@id": "https://mounir1.github.io/projects/mab-modules-suite/#work",
             "name": "MAB Modules Suite — 28 Magento 2 Extensions for Algeria",
             "description": "Suite of 28 professional Magento 2.4 extensions built for the Algerian e-commerce market (20 deployed on the live TechnoStationery.com store): Yalidine carrier integration (165+ delivery centers, all 58 wilayas), multi-source inventory, checkout customization, Firebase social login, and WebPush notifications.",
-            "url": "https://mounirtms.github.io",
+            "url": "https://mounir1.github.io/projects/mab-modules-suite/",
+            "sameAs": "https://mounirtms.github.io",
             "genre": "E-commerce",
             "keywords": "Magento 2.4, PHP 8.1+, MySQL, XML, JavaScript, Firebase Auth, WebPush API, Elasticsearch",
             "creator": {
@@ -223,8 +247,10 @@
           "position": 4,
           "item": {
             "@type": "CreativeWork",
+            "@id": "https://mounir1.github.io/projects/it-collaborator/#work",
             "name": "IT Collaborator — Networking & Security Training Platform",
             "description": "Interactive training platform for networking and information security — interactive simulators (network, alarm, IP calculator), real-time progress tracking, quizzes, and an admin dashboard with Arabic/RTL support.",
+            "url": "https://mounir1.github.io/projects/it-collaborator/",
             "genre": "Training / Education",
             "keywords": "React 19, TypeScript, MUI 7, Redux Toolkit, TanStack React Query, Firebase Auth, Firebase Realtime Database, Axios",
             "creator": {
@@ -237,9 +263,11 @@
           "position": 5,
           "item": {
             "@type": "CreativeWork",
+            "@id": "https://mounir1.github.io/projects/technostationery-com/#work",
             "name": "TechnoStationery.com — Production Magento 2 Store",
             "description": "Live Magento 2 e-commerce store for Algeria's Techno Stationery — office supplies and stationery retail with Yalidine shipping, localized checkout, multi-source inventory, and a French/Arabic-ready storefront. Powered by the MAB Modules Suite.",
-            "url": "https://technostationery.com",
+            "url": "https://mounir1.github.io/projects/technostationery-com/",
+            "sameAs": "https://technostationery.com",
             "genre": "E-commerce",
             "keywords": "Magento 2.4, PHP 8.1+, MySQL, Elasticsearch, Redis, Cloudflare, Firebase Auth, Linux",
             "creator": {
@@ -252,8 +280,10 @@
           "position": 6,
           "item": {
             "@type": "CreativeWork",
+            "@id": "https://mounir1.github.io/projects/mab-erp/#work",
             "name": "Mab ERP — Algerian Enterprise Resource Planning (Founder)",
             "description": "Founder project: a complete ERP for Algerian businesses built with Go + Vue 3 and shipped as a single self-contained binary — the only external dependency is PostgreSQL. Native SCF accounting, IRG/CNAS payroll, and G50/G29 tax compliance out of the box.",
+            "url": "https://mounir1.github.io/projects/mab-erp/",
             "genre": "Enterprise Integration",
             "keywords": "Go, Vue 3, TypeScript, Vite, Tailwind CSS, PostgreSQL, pgx/v5, JWT",
             "creator": {
@@ -266,9 +296,11 @@
           "position": 7,
           "item": {
             "@type": "CreativeWork",
+            "@id": "https://mounir1.github.io/projects/mabcoin-mab-arena/#work",
             "name": "MabCoin / Mab Arena — Reasoning-Rating Platform (Founder)",
             "description": "Founder project: an edge-native platform for capturing and rating human reasoning sessions. Cloudflare Workers + Hono + D1 multi-tenant backend, a remote MCP server exposing 12 tools, and a live Telegram developer console — 89/89 automated checks passing.",
-            "url": "https://t.me/Mymabcoinbot",
+            "url": "https://mounir1.github.io/projects/mabcoin-mab-arena/",
+            "sameAs": "https://t.me/Mymabcoinbot",
             "genre": "Web Application",
             "keywords": "Cloudflare Workers, Hono, TypeScript, D1 (SQLite), KV, Model Context Protocol, Telegram Bot API, OpenAI API",
             "creator": {
@@ -281,9 +313,11 @@
           "position": 8,
           "item": {
             "@type": "CreativeWork",
+            "@id": "https://mounir1.github.io/projects/akeneo-pim/#work",
             "name": "Akeneo PIM — Production Deployment & Hardening",
             "description": "Production Akeneo PIM 6.0 installation for Techno Stationery product information management — PHP 8.3, MariaDB, Elasticsearch, Redis, Varnish. Includes documented security remediation (malware removal) and system stabilization; product data has since moved to Akeneo's SaaS edition.",
-            "url": "https://github.com/mounirtms/akeneoPim",
+            "url": "https://mounir1.github.io/projects/akeneo-pim/",
+            "sameAs": "https://github.com/mounirtms/akeneoPim",
             "genre": "E-commerce",
             "keywords": "Akeneo PIM 6, PHP 8.3, MariaDB, Elasticsearch, Redis, Varnish, Nginx, Linux",
             "creator": {
@@ -296,8 +330,10 @@
           "position": 9,
           "item": {
             "@type": "CreativeWork",
+            "@id": "https://mounir1.github.io/projects/techno-etl/#work",
             "name": "Techno-ETL — Media & Data Management Platform",
             "description": "Enterprise media and data management system integrating MDM with Magento for inventory/price synchronization, Kanban task management, and real-time operational monitoring across multiple channels.",
+            "url": "https://mounir1.github.io/projects/techno-etl/",
             "genre": "Data Platform",
             "keywords": "React 18, Material-UI 6, TypeScript, Vite, Firebase, Prisma, MSSQL, Docker",
             "creator": {
@@ -310,9 +346,11 @@
           "position": 10,
           "item": {
             "@type": "CreativeWork",
+            "@id": "https://mounir1.github.io/projects/ogent/#work",
             "name": "Ogent — Otello AI Agent (MCP Server for Hospitality ERP)",
             "description": "Spring AI MCP platform that turns the Otello hospitality ERP into AI-callable tooling — 167 typed tools across reservations, CRM, rooms, folios, POS, stock and HR, with RAG knowledge retrieval, human-in-the-loop approved writes and multi-model reasoning (Claude, OpenAI gateway, Gemini). Live in production at ogent.hotech.app.",
-            "url": "https://ogent.hotech.app",
+            "url": "https://mounir1.github.io/projects/ogent/",
+            "sameAs": "https://ogent.hotech.app",
             "genre": "Hospitality Solutions",
             "keywords": "Java 25, Spring Boot 4, Spring AI, Model Context Protocol (MCP), PostgreSQL + pgvector, bge-m3 embeddings, Docker, Kubernetes",
             "creator": {
@@ -325,9 +363,11 @@
           "position": 11,
           "item": {
             "@type": "CreativeWork",
+            "@id": "https://mounir1.github.io/projects/technostationery-dashboard/#work",
             "name": "TechnoStationery Dashboard — Operations & Monitoring Hub",
             "description": "Internal operations dashboard for Techno Stationery: task management, live server monitoring, Telegram alerting, and AI-assisted operational reporting via Cloudflare Workers AI.",
-            "url": "https://dashboard.technostationery.com",
+            "url": "https://mounir1.github.io/projects/technostationery-dashboard/",
+            "sameAs": "https://dashboard.technostationery.com",
             "genre": "Web Application",
             "keywords": "React, TypeScript, Vite, Node.js, PHP, MySQL, Redis, Telegram Bot API",
             "creator": {
@@ -340,8 +380,10 @@
           "position": 12,
           "item": {
             "@type": "CreativeWork",
+            "@id": "https://mounir1.github.io/projects/cloudweb/#work",
             "name": "CloudWeb — Hotel Multi-Service Web Platform",
             "description": "Next.js-based hotel multi-service platform providing Websites, Internet Booking Engine (IBE), E-Payment, E-Concierge, Surveys, HGR, HR, and Loyalty modules — integrating with the OREST hospitality ERP.",
+            "url": "https://mounir1.github.io/projects/cloudweb/",
             "genre": "Hospitality Solutions",
             "keywords": "Next.js 10, React 16, TypeScript, Material-UI 4, Redux, Express, Redis, Socket.IO",
             "creator": {
@@ -354,8 +396,10 @@
           "position": 13,
           "item": {
             "@type": "CreativeWork",
+            "@id": "https://mounir1.github.io/projects/hotech-builder/#work",
             "name": "Hotech Builder — Tourism Website Development Platform",
             "description": "GrapesJS + React drag-and-drop website and CMS builder for hotel and tourism businesses — enabling non-technical staff to create and manage branded property websites.",
+            "url": "https://mounir1.github.io/projects/hotech-builder/",
             "genre": "Hospitality Solutions",
             "keywords": "GrapesJS, React, TypeScript, Vite, Material UI, REST APIs, Docker, Nginx",
             "creator": {
@@ -368,8 +412,10 @@
           "position": 14,
           "item": {
             "@type": "CreativeWork",
+            "@id": "https://mounir1.github.io/projects/hotech-website/#work",
             "name": "Hotech Website — Server-Rendered Hotel Website Engine",
             "description": "Go (Fiber) + Jet server-rendered website engine that generates high-performance hotel websites from OREST data — serving as the public-facing web layer for the HoTech platform.",
+            "url": "https://mounir1.github.io/projects/hotech-website/",
             "genre": "Hospitality Solutions",
             "keywords": "Go, Fiber, Jet, Redis, Nginx, Docker, REST APIs, SCSS",
             "creator": {
@@ -382,8 +428,10 @@
           "position": 15,
           "item": {
             "@type": "CreativeWork",
+            "@id": "https://mounir1.github.io/projects/mdm-application/#work",
             "name": "MDM Application — Master Data Management with Azure AD",
             "description": "Master Data Management application for managing product and supplier data, featuring Azure Active Directory authentication, role-based access, and automated PPTX report generation.",
+            "url": "https://mounir1.github.io/projects/mdm-application/",
             "genre": "Enterprise Integration",
             "keywords": "React 19, TypeScript, MUI 5, Azure MSAL, Node.js, Express, JWT, bcryptjs",
             "creator": {
@@ -396,9 +444,11 @@
           "position": 16,
           "item": {
             "@type": "CreativeWork",
+            "@id": "https://mounir1.github.io/projects/noor-al-maarifa/#work",
             "name": "Noor Al Maarifa — Educational Institute Website",
             "description": "Website for the Noor Al Maarifa educational institute — course presentation, enrollment contact flows, and a bilingual Arabic/French-friendly experience.",
-            "url": "https://www.nooralmaarifa.com",
+            "url": "https://mounir1.github.io/projects/noor-al-maarifa/",
+            "sameAs": "https://www.nooralmaarifa.com",
             "genre": "Education Technology",
             "keywords": "React, TypeScript, Vite, CSS Modules, Firebase, Firestore, React Testing Library",
             "creator": {
@@ -411,8 +461,10 @@
           "position": 17,
           "item": {
             "@type": "CreativeWork",
+            "@id": "https://mounir1.github.io/projects/webcms/#work",
             "name": "WebCMS — Hotel Content Management System",
             "description": "Vue 3 + Go content management system for hotel websites — providing drag-and-drop page building (GrapesJS), real-time content editing, and a Go backend for high-performance API serving.",
+            "url": "https://mounir1.github.io/projects/webcms/",
             "genre": "Hospitality Solutions",
             "keywords": "Vue 3, Vite, Pinia, Vue Router, Chart.js, Go, GrapesJS, Axios",
             "creator": {
@@ -425,9 +477,11 @@
           "position": 18,
           "item": {
             "@type": "CreativeWork",
+            "@id": "https://mounir1.github.io/projects/aquafine/#work",
             "name": "AquaFine — Static Brand Site on Firebase Hosting",
             "description": "Brand and marketing site for an Algerian beverage label, shipped as a dependency-free static build on Firebase Hosting. One-year immutable caching scoped to hashed asset directories, strict security headers, clean-URL routing, and a sharp-powered image pipeline.",
-            "url": "https://aquafine-app.web.app",
+            "url": "https://mounir1.github.io/projects/aquafine/",
+            "sameAs": "https://aquafine-app.web.app",
             "genre": "Web Application",
             "keywords": "JavaScript, HTML, CSS, Firebase Hosting, sharp",
             "creator": {
@@ -440,9 +494,11 @@
           "position": 19,
           "item": {
             "@type": "CreativeWork",
+            "@id": "https://mounir1.github.io/projects/jskit/#work",
             "name": "JSKit — Sencha Ext JS + Firebase ERP Platform",
             "description": "Open-source JavaScript ERP platform built on Sencha Ext JS with Firebase — Material Design theming, 23+ business packages, multi-language support, and runtime Firebase project switching.",
-            "url": "https://jskit-app.web.app",
+            "url": "https://mounir1.github.io/projects/jskit/",
+            "sameAs": "https://jskit-app.web.app",
             "genre": "Enterprise Integration",
             "keywords": "JavaScript, Sencha Ext JS, Firebase, Firebase Realtime Database, Firebase Hosting, Material Design",
             "creator": {
@@ -455,9 +511,11 @@
           "position": 20,
           "item": {
             "@type": "CreativeWork",
+            "@id": "https://mounir1.github.io/projects/my-date/#work",
             "name": "My Date — Historical Date Explorer (mydate.app)",
             "description": "Live web app that turns any calendar date into a historical voyage: multi-calendar metrology, live API feeds, an archival timeline and a curatorial AI synthesis engine. Deployed on Firebase Hosting with search-console verification, a sitemap written for an SPA and a full SEO pass.",
-            "url": "https://mydate-app.web.app/",
+            "url": "https://mounir1.github.io/projects/my-date/",
+            "sameAs": "https://mydate-app.web.app/",
             "genre": "Web Application",
             "keywords": "React, TypeScript, Vite, Firebase, Google Gemini API, Tailwind CSS",
             "creator": {
@@ -538,19 +596,19 @@
         events.forEach(function (e) { window.addEventListener(e, load, { capture: true, passive: true, once: true }); });
       })();
     </script>
-    <script type="module" crossorigin src="/assets/js/index-D142L5GN.js"></script>
+    <script type="module" crossorigin src="/assets/js/index-Cypm0pme.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/js/rolldown-runtime-BkTYQBJ3.js">
-    <link rel="modulepreload" crossorigin href="/assets/js/icons-vendor-D2CXGwhK.js">
-    <link rel="modulepreload" crossorigin href="/assets/js/misc-vendor-DVGnQEKL.js">
-    <link rel="modulepreload" crossorigin href="/assets/js/react-vendor-BKBw_f_3.js">
-    <link rel="modulepreload" crossorigin href="/assets/js/dist-WdumZuKC.js">
-    <link rel="modulepreload" crossorigin href="/assets/js/query-vendor-CmfGPkhp.js">
-    <link rel="modulepreload" crossorigin href="/assets/js/dist-DBw8uOIR.js">
-    <link rel="modulepreload" crossorigin href="/assets/js/dist-DCMZ70fG.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/icons-vendor-CxEvEAXm.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/misc-vendor-BbF-bLAl.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/react-vendor-B5YV-iPi.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/dist-Ds3FsDy3.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/query-vendor-1n691Wdg.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/dist-CRYcFICL.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/dist-BtFOwSgs.js">
     <link rel="modulepreload" crossorigin href="/assets/js/utils-vendor-CeXI006p.js">
-    <link rel="modulepreload" crossorigin href="/assets/js/router-vendor-B_ShNVcn.js">
-    <link rel="modulepreload" crossorigin href="/assets/js/theming-vendor-oqUDKkyp.js">
-    <link rel="stylesheet" crossorigin href="/assets/css/index-N3DB6ROu.css">
+    <link rel="modulepreload" crossorigin href="/assets/js/router-vendor-BvVaSrwL.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/theming-vendor-CJddqeRB.js">
+    <link rel="stylesheet" crossorigin href="/assets/css/index-CMJnHHAH.css">
   </head>
 
   <body>

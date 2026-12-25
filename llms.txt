@@ -2,6 +2,14 @@
 
 > Senior full-stack developer with 10+ years building hotel ERP and PMS front-ends (Ext JS, React), Magento 2 e-commerce and enterprise integrations. Based in Algeria, working remotely.
 
+## About
+
+- Role: Senior Full-Stack Developer & Software Architect
+- Location: Algiers, Algeria (works remotely)
+- Languages: Amazigh, Arabic, English, French, Turkish, Russian
+- Core skills: React, TypeScript, Tailwind CSS, Syncfusion UI, Ext JS / Sencha, Vitest & Playwright, Magento 2 / Adobe Commerce, Akeneo PIM, PHP, Node.js, Go / Golang, Cloudflare Workers & Hono, Firebase, REST API Integration, ERP Development, MySQL / MariaDB, Linux & Nginx, Git & GitHub Actions, JavaScript (ES2023)
+- Contact: mounir.webdev@gmail.com or [book a call](https://mounir1.github.io/#book)
+
 ## Sections
 
 - [Experience](https://mounir1.github.io/#experience): roles, achievements and technologies.
