@@ -13,6 +13,7 @@ import { initialSkills } from "../../src/data/initial-skills";
 import { projectPath, projectSlug } from "../../src/lib/project-slug";
 import { OG_HEIGHT, OG_TYPE, OG_WIDTH, ogCardPath } from "../og/og-card";
 import { metaDescription, pageTitle } from "../../src/lib/page-meta";
+import { PROJECTS_INDEX_HEADING, PROJECTS_INDEX_INTRO, PROJECTS_INDEX_META, PROJECTS_INDEX_PATH } from "../../src/lib/projects-index-meta";
 
 export const SITE = {
   url: "https://mounir1.github.io",
@@ -169,7 +170,7 @@ export function buildLlmsTxt(): string {
     "",
     `- [Experience](${SITE.url}/#experience): roles, achievements and technologies.`,
     `- [Skills](${SITE.url}/#skills): proficiency by technology.`,
-    `- [Projects](${SITE.url}/#projects): selected work with live links and case notes.`,
+    `- [Projects](${SITE.url}${PROJECTS_INDEX_PATH}): every project on one page, by category, with live links and case notes.`,
     `- [Book a call](${SITE.url}/#book): pick a time for a 15–60 minute video or phone call.`,
     `- [CV (PDF)](${SITE.url}/Mounir_Abderrahmani_Resume.pdf)`,
     "",
@@ -208,9 +209,10 @@ export function buildSitemap(lastmod: string, extraPaths: SitemapExtra[] = []): 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- Generated at build time (vite.config.ts → scripts/seo). The home page
-       plus one static page per visible project; Google ignores #fragments. -->
+       plus the projects index and one static page per visible project; Google ignores #fragments. -->
 ${[
   url(`${SITE.url}/`, "1.0", "weekly"),
+  url(`${SITE.url}${PROJECTS_INDEX_PATH}`, "0.8", "weekly"),
   ...visibleProjects().map((p) => url(`${SITE.url}${projectPath(p.title)}`, "0.7", "monthly")),
   ...extraPaths.map((e) => (typeof e === "string" ? { path: e } : e)).map((e) => url(`${SITE.url}${e.path}`, "0.6", "monthly", e.lastmod || lastmod)),
 ].join("\n")}
@@ -261,7 +263,7 @@ function projectJsonLd(p: SeedProject): string {
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Home", item: `${SITE.url}/` },
-        { "@type": "ListItem", position: 2, name: "Projects", item: `${SITE.url}/#projects` },
+        { "@type": "ListItem", position: 2, name: "Projects", item: `${SITE.url}${PROJECTS_INDEX_PATH}` },
         { "@type": "ListItem", position: 3, name: p.title, item: `${SITE.url}${path}` },
       ],
     },
@@ -275,14 +277,14 @@ function projectFallback(p: SeedProject): string {
   const links = [
     p.liveUrl && `<a href="${esc(p.liveUrl)}">Live site</a>`,
     p.githubUrl && `<a href="${esc(p.githubUrl)}">Source code</a>`,
-    `<a href="${SITE.url}/#projects">All projects</a>`,
+    `<a href="${SITE.url}${PROJECTS_INDEX_PATH}">All projects</a>`,
     `<a href="${SITE.url}/#book">Book a call</a>`,
   ].filter(Boolean);
   const facts = [p.role && `Role: ${esc(p.role)}`, p.duration && `Duration: ${esc(p.duration)}`, `Category: ${esc(p.category)}`]
     .filter(Boolean)
     .join(" · ");
   return `<main id="seo-fallback" style="max-width:52rem;margin:0 auto;padding:2.5rem 1.25rem;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.65;">
-      <p><a href="${SITE.url}/">${esc(SITE.name)}</a> › Projects</p>
+      <p><a href="${SITE.url}/">${esc(SITE.name)}</a> › <a href="${SITE.url}${PROJECTS_INDEX_PATH}">Projects</a></p>
       <h1 style="font-size:1.9rem;margin:0 0 .5rem;">${esc(p.title)}</h1>
       <p>${facts}</p>
       <p>${esc(p.longDescription || p.description)}</p>
@@ -433,4 +435,95 @@ export function buildProjectPages(baseHtml: string, preloadChunks: string[] = []
     if (preloads) html = html.replace("</head>", () => `${preloads}\n  </head>`);
     return { path, html };
   });
+}
+
+/** /projects/: CollectionPage (the page) + ItemList (every project page) + breadcrumbs. */
+export function projectsIndexJsonLd(): string {
+  const projects = visibleProjects();
+  const url = `${SITE.url}${PROJECTS_INDEX_PATH}`;
+  const graph = [
+    {
+      "@type": "CollectionPage",
+      "@id": `${url}#page`,
+      url,
+      name: PROJECTS_INDEX_META.title,
+      description: PROJECTS_INDEX_META.description,
+      inLanguage: "en",
+      isPartOf: { "@type": "WebSite", "@id": `${SITE.url}/#website`, name: SITE.name, url: `${SITE.url}/` },
+      about: { "@type": "Person", "@id": `${SITE.url}/#person`, name: SITE.name, url: SITE.url },
+      mainEntity: { "@id": `${url}#list` },
+      breadcrumb: { "@id": `${url}#breadcrumb` },
+    },
+    {
+      "@type": "ItemList",
+      "@id": `${url}#list`,
+      name: "Projects",
+      numberOfItems: projects.length,
+      itemListElement: projects.map((p, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        url: `${SITE.url}${projectPath(p.title)}`,
+        name: p.title,
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${url}#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE.url}/` },
+        { "@type": "ListItem", position: 2, name: "Projects", item: url },
+      ],
+    },
+  ];
+  return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }, null, 2).replace(/</g, "\\u003c");
+}
+
+/** Crawler text for /projects/: every visible project as a link, grouped by category. */
+export function projectsIndexFallback(): string {
+  const projects = visibleProjects();
+  const byCategory = new Map<string, SeedProject[]>();
+  for (const p of projects) byCategory.set(p.category || "Other", [...(byCategory.get(p.category || "Other") ?? []), p]);
+  const groups = [...byCategory.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(
+      ([category, list]) => `<h2>${esc(category)}</h2>
+      <ul>
+        ${list.map((p) => `<li><a href="${projectPath(p.title)}">${esc(p.title)}</a> — ${esc(p.description)}</li>`).join("\n        ")}
+      </ul>`,
+    )
+    .join("\n      ");
+  return `<main id="seo-fallback" style="max-width:52rem;margin:0 auto;padding:2.5rem 1.25rem;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.65;">
+      <p><a href="${SITE.url}/">${esc(SITE.name)}</a> › Projects</p>
+      <h1 style="font-size:1.9rem;margin:0 0 .5rem;">${esc(PROJECTS_INDEX_HEADING)}</h1>
+      <p>${esc(PROJECTS_INDEX_INTRO)}</p>
+      ${groups}
+      <p><a href="${SITE.url}/">Home</a> · <a href="${SITE.url}/#book">Book a call</a></p>
+    </main>`;
+}
+
+/**
+ * dist/projects/index.html, derived from the built home page like the project
+ * pages: its own head, a collection JSON-LD graph and crawler text, and the
+ * ProjectsIndex route chunk preloaded so the app takes over without a spinner.
+ */
+export function buildProjectsIndexPage(baseHtml: string, preloadChunks: string[] = []): { path: string; html: string } {
+  const sub = (h: string, re: RegExp, value: string) => {
+    if (!re.test(h)) throw new Error(`projects index template is missing ${re}`);
+    return h.replace(re, () => value);
+  };
+  let html = rewriteSubpageHead(baseHtml, {
+    kind: "projects index",
+    title: PROJECTS_INDEX_META.title,
+    description: PROJECTS_INDEX_META.description,
+    url: `${SITE.url}${PROJECTS_INDEX_PATH}`,
+    imageAlt: `Selected projects · ${SITE.name}`,
+    card: ogCardPath("page", "projects"),
+  });
+  // A list of work is a website page, not an article.
+  html = html.replace(/<meta property="og:type" content="[^"]*">/, '<meta property="og:type" content="website">');
+  html = sub(html, /<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">\n${projectsIndexJsonLd()}\n    </script>`);
+  html = sub(html, /<main id="seo-fallback"[\s\S]*?<\/main>/, projectsIndexFallback());
+  const preloads = preloadChunks.map((f) => `    <link rel="modulepreload" crossorigin href="/${f}">`).join("\n");
+  if (preloads) html = html.replace("</head>", () => `${preloads}\n  </head>`);
+  return { path: PROJECTS_INDEX_PATH, html };
 }

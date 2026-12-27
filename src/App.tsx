@@ -11,11 +11,12 @@ import { lazy, Suspense } from "react";
 // Home is the landing route for almost every visit: imported eagerly so its
 // code loads with the entry instead of as a second round trip.
 import Index from "./pages/Index";
-import { preloadProjectPage } from "./lib/route-preload";
+import { preloadProjectPage, preloadProjectsIndex } from "./lib/route-preload";
 const Admin    = lazy(() => import("./pages/Admin"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 // main.tsx starts this before mounting on /projects/* (lib/route-preload.ts).
 const ProjectPage = lazy(preloadProjectPage);
+const ProjectsIndex = lazy(preloadProjectsIndex);
 const BlogPost = lazy(() => import("./pages/BlogPost"));
 // Unlisted: the owner sends this link to clients (Admin → Testimonials).
 const TestimonialRequest = lazy(() => import("./pages/TestimonialRequest"));
@@ -59,6 +60,8 @@ const App = () => (
               <Routes>
                 <Route path="/"      element={<Index />} />
                 <Route path="/admin" element={<Admin />} />
+                {/* Matches /projects and /projects/ (React Router ignores a trailing slash). */}
+                <Route path="/projects" element={<ProjectsIndex />} />
                 <Route path="/projects/:slug" element={<ProjectPage />} />
                 <Route path="/blog/:slug" element={<BlogPost />} />
                 <Route path="/testimonial" element={<TestimonialRequest />} />

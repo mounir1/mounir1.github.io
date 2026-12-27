@@ -55,7 +55,7 @@ export default function ProjectPage() {
               <ol className="flex flex-wrap items-center gap-1.5">
                 <li><Link to="/" className="hover:text-primary">Home</Link></li>
                 <li aria-hidden="true">/</li>
-                <li><Link to="/#projects" className="hover:text-primary">Projects</Link></li>
+                <li><Link to="/projects/" className="hover:text-primary">Projects</Link></li>
                 <li aria-hidden="true">/</li>
                 <li className="text-foreground" aria-current="page">{shortTitle(project.title)}</li>
               </ol>

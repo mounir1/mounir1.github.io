@@ -60,7 +60,14 @@ export function cardSpecs(posts: BuildPost[] = []): CardSpec[] {
       footer: `${HOST}/blog/${p.slug}`,
     }),
   );
-  return [home, ...projects, ...writing];
+  const index: CardSpec = {
+    path: ogCardPath("page", "projects"),
+    label: `Portfolio · ${projects.length} projects`,
+    title: "Selected projects — hospitality, e-commerce and integrations",
+    kicker: "Hotel PMS · Magento 2 · React · TypeScript · Node.js",
+    footer: `${HOST}/projects`,
+  };
+  return [home, index, ...projects, ...writing];
 }
 
 const LOGO_BOX = { width: 240, height: 88 };

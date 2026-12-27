@@ -6,28 +6,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Reveal } from "@/components/ui/reveal";
-import { ExternalLink, Github, Search, Filter, X, ArrowUpRight } from "lucide-react";
-import { useProjects, PROJECT_CATEGORIES, type Project } from "@/hooks/useProjects";
+import { ExternalLink, Github, Search, Filter, X, ArrowUpRight, ArrowRight } from "lucide-react";
+import { useProjects, type Project } from "@/hooks/useProjects";
+import { categoryCounts as countCategories, categoryFilters, filterProjects } from "@/lib/project-filters";
 import { ProjectDetails } from "@/components/sections/project-details";
 import { useState, useMemo } from "react";
-
-/**
- * Filter chips are derived from the live project data plus the canonical
- * category vocabulary — so any category set in the admin panel (Hospitality
- * Solutions, ERP Solutions, …) becomes filterable without a code change.
- */
-function useCategoryFilters(projects: { category: string }[]): string[] {
-  return useMemo(() => {
-    const known = new Set<string>(PROJECT_CATEGORIES);
-    projects.forEach((p) => {
-      if (p.category) known.add(p.category);
-    });
-    const used = [...known]
-      .filter((c) => projects.some((p) => p.category === c))
-      .sort((a, b) => a.localeCompare(b));
-    return ["All", ...used];
-  }, [projects]);
-}
+import { Link } from "react-router-dom";
 
 /** Only unusual states get a badge on cards; live/completed is the default. */
 const STATUS_LABELS: Record<string, string> = {
@@ -62,12 +46,8 @@ export const Projects = () => {
   const { projects, featured, others, loading } = useProjects();
   // Seed data renders at once; skeletons only when there is truly nothing yet.
   const showSkeleton = loading && projects.length === 0;
-  const CATEGORIES = useCategoryFilters(projects);
-  const categoryCounts = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const p of projects) counts.set(p.category, (counts.get(p.category) ?? 0) + 1);
-    return counts;
-  }, [projects]);
+  const CATEGORIES = useMemo(() => categoryFilters(projects), [projects]);
+  const categoryCounts = useMemo(() => countCategories(projects), [projects]);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
   const [showAll, setShowAll] = useState(false);
@@ -85,34 +65,8 @@ export const Projects = () => {
     setShowAll(false);
   }
 
-  // Filtered lists
-  const filteredFeatured = useMemo(() => {
-    return featured.filter((p) => {
-      const matchCat = activeCategory === "All" || p.category === activeCategory;
-      const matchSearch =
-        !search ||
-        p.title.toLowerCase().includes(search.toLowerCase()) ||
-        p.description.toLowerCase().includes(search.toLowerCase()) ||
-        (p.technologies || []).some((t) =>
-          t.toLowerCase().includes(search.toLowerCase())
-        );
-      return matchCat && matchSearch;
-    });
-  }, [featured, activeCategory, search]);
-
-  const filteredOthers = useMemo(() => {
-    return others.filter((p) => {
-      const matchCat = activeCategory === "All" || p.category === activeCategory;
-      const matchSearch =
-        !search ||
-        p.title.toLowerCase().includes(search.toLowerCase()) ||
-        p.description.toLowerCase().includes(search.toLowerCase()) ||
-        (p.technologies || []).some((t) =>
-          t.toLowerCase().includes(search.toLowerCase())
-        );
-      return matchCat && matchSearch;
-    });
-  }, [others, activeCategory, search]);
+  const filteredFeatured = useMemo(() => filterProjects(featured, activeCategory, search), [featured, activeCategory, search]);
+  const filteredOthers = useMemo(() => filterProjects(others, activeCategory, search), [others, activeCategory, search]);
 
   const hasFilters = search !== "" || activeCategory !== "All";
   const shownFeatured = hasFilters ? filteredFeatured : filteredFeatured.slice(0, FEATURED_LIMIT);
@@ -495,6 +449,19 @@ export const Projects = () => {
               </div>
             )}
           </div>
+        )}
+
+        {!showSkeleton && projects.length > 0 && (
+          <p className="mt-10 text-center text-sm">
+            <Link
+              to="/projects/"
+              viewTransition
+              className="inline-flex min-h-6 items-center gap-1.5 text-muted-foreground transition-colors hover:text-primary hover:underline"
+            >
+              Browse all {projects.length} projects on one page
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </p>
         )}
       </div>
       <ProjectDetails project={openProject} onClose={() => setOpenProject(null)} />

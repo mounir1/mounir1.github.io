@@ -44,7 +44,8 @@ describe("writeOgCards", () => {
     const specs = cardSpecs([post]);
     expect(specs[0].path).toBe("/og/home.jpg");
     expect(specs.filter((s) => s.path.startsWith("/og/blog/"))).toHaveLength(1);
-    expect(specs.length).toBe(initialProjects.filter((p) => !p.disabled).length + 2);
+    expect(specs.map((s) => s.path)).toContain("/og/projects.jpg");
+    expect(specs.length).toBe(initialProjects.filter((p) => !p.disabled).length + 3); // home, /projects/, one post
     const { files, ms } = await writeOgCards(out, specs);
     expect(files).toHaveLength(specs.length);
     expect(ms).toBeLessThan(10_000);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildAdminPage, buildJsonLd, buildLlmsTxt, buildProjectPages, buildSitemap, buildTestimonialPage, fillRegion, renderFallbackHtml, rewriteSubpageHead, withCardTags } from "./seo-content";
+import { buildAdminPage, buildJsonLd, buildLlmsTxt, buildProjectPages, buildProjectsIndexPage, buildSitemap, buildTestimonialPage, fillRegion, renderFallbackHtml, rewriteSubpageHead, withCardTags } from "./seo-content";
 
 /** Every value in a JSON-LD tree is present: no "", null, undefined or []. */
 const assertNoEmptyValues = (node: unknown, at = "$"): void => {
@@ -174,6 +174,79 @@ describe("project pages", () => {
 
   it("lists every project page in the sitemap", () => {
     const sm = buildSitemap("2026-12-24");
-    expect(sm.match(/<loc>/g)!.length).toBe(buildProjectPages(base).length + 1);
+    expect(sm.match(/<loc>/g)!.length).toBe(buildProjectPages(base).length + 2);
+    expect(sm).toContain("<loc>https://mounir1.github.io/projects/</loc>");
+  });
+});
+
+describe("projects index page", () => {
+  const base = `<html><head><title>x</title><meta name="description" content="d"><link rel="canonical" href="c">
+    <link rel="preload" as="image" href="/profile.webp" type="image/webp" fetchpriority="high">
+    <meta property="og:type" content="profile"><meta property="profile:first_name" content="M">
+    <meta property="og:url" content="u"><meta property="og:title" content="t"><meta property="og:description" content="d">
+    <meta property="og:image" content="i"><meta property="og:image:width" content="1200"><meta property="og:image:alt" content="home alt">
+    <meta name="twitter:url" content="u"><meta name="twitter:title" content="t"><meta name="twitter:description" content="d"><meta name="twitter:image" content="i"><meta name="twitter:image:alt" content="home alt">
+    <link rel="alternate" hreflang="en" href="https://mounir1.github.io/">
+    <script type="application/ld+json">{}</script></head><body><div id="root"><main id="seo-fallback">home</main></div></body></html>`;
+  const decode = (s: string) => s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+  const url = "https://mounir1.github.io/projects/";
+
+  it("has its own head: title ≤ 60, description 120–160, canonical, og and hreflang on /projects/", () => {
+    const { path, html } = buildProjectsIndexPage(base);
+    expect(path).toBe("/projects/");
+    const title = decode(html.match(/<title>([^<]*)<\/title>/)![1]);
+    const desc = decode(html.match(/name="description" content="([^"]*)"/)![1]);
+    expect(title.length, title).toBeLessThanOrEqual(60);
+    expect(title).toMatch(/^Projects/);
+    expect(desc.length, desc).toBeGreaterThanOrEqual(120);
+    expect(desc.length, desc).toBeLessThanOrEqual(160);
+    expect(html).toContain(`<link rel="canonical" href="${url}">`);
+    expect(html).toContain(`<meta property="og:url" content="${url}">`);
+    expect(html).toContain(`<meta name="twitter:url" content="${url}">`);
+    expect(html).toContain('<meta property="og:type" content="website">');
+    expect(html).toContain(`hreflang="en" href="${url}"`);
+    expect(html).not.toMatch(/profile:|\/profile\.webp|home alt/);
+  });
+
+  it("emits CollectionPage + ItemList JSON-LD pointing at every project page, with no empty values", () => {
+    const { html } = buildProjectsIndexPage(base);
+    const raw = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1];
+    const ld = JSON.parse(raw);
+    assertNoEmptyValues(ld);
+    const [page, list, crumbs] = ld["@graph"];
+    expect(page["@type"]).toBe("CollectionPage");
+    expect(page.url).toBe(url);
+    expect(page.mainEntity["@id"]).toBe(list["@id"]);
+    expect(list["@type"]).toBe("ItemList");
+    const projectPaths = buildProjectPages(base).map((p) => `https://mounir1.github.io${p.path}`);
+    expect(list.itemListElement.map((i: { url: string }) => i.url)).toEqual(projectPaths);
+    expect(list.numberOfItems).toBe(projectPaths.length);
+    expect(list.itemListElement.map((i: { position: number }) => i.position)).toEqual(projectPaths.map((_, i) => i + 1));
+    expect(crumbs["@type"]).toBe("BreadcrumbList");
+    expect(crumbs.itemListElement.at(-1).item).toBe(url);
+  });
+
+  it("lists every project as a link in the crawler fallback, under one h1", () => {
+    const { html } = buildProjectsIndexPage(base);
+    const main = html.match(/<main id="seo-fallback"[\s\S]*?<\/main>/)![0];
+    expect(main.match(/<h1/g)).toHaveLength(1);
+    expect(html.match(/<h1/g)).toHaveLength(1);
+    expect(main).not.toMatch(/<script/i);
+    for (const { path } of buildProjectPages(base)) expect(main).toContain(`<a href="${path}">`);
+  });
+
+  it("preloads the route chunks it is given and fails loudly on a broken template", () => {
+    const { html } = buildProjectsIndexPage(base, ["assets/js/ProjectsIndex-abc.js"]);
+    expect(html).toContain('<link rel="modulepreload" crossorigin href="/assets/js/ProjectsIndex-abc.js">');
+    expect(() => buildProjectsIndexPage("<html></html>")).toThrow(/missing/);
+  });
+
+  it("project pages put /projects/ (not /#projects) in their breadcrumbs, and llms.txt links it", () => {
+    for (const { html } of buildProjectPages(base)) {
+      const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]);
+      expect(ld["@graph"][1].itemListElement[1].item).toBe(url);
+      expect(html).not.toContain("/#projects");
+    }
+    expect(buildLlmsTxt()).toContain(`[Projects](${url})`);
   });
 });
