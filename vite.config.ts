@@ -4,7 +4,16 @@ import path from "path";
 import { mkdirSync, readFileSync, writeFileSync } from "fs";
 import type { Plugin } from "vite";
 import { buildPostPages, fetchPublishedPosts, postSitemapEntries } from "./scripts/seo/blog-pages";
-import { buildAdminPage, buildJsonLd, buildLlmsTxt, buildProjectPages, buildSitemap, fillRegion, renderFallbackHtml } from "./scripts/seo/seo-content";
+import {
+  buildAdminPage,
+  buildJsonLd,
+  buildLlmsTxt,
+  buildProjectPages,
+  buildProjectsIndexPage,
+  buildSitemap,
+  fillRegion,
+  renderFallbackHtml,
+} from "./scripts/seo/seo-content";
 
 /**
  * Generates the SEO surface from src/data: the crawler fallback inside #root,
@@ -16,13 +25,16 @@ function seoPlugin(): Plugin {
   // ProjectPage is a lazy route: on a direct visit its chunk would only be
   // requested after the entry runs. The static project pages preload it.
   let projectPageChunks: string[] = [];
+  let projectsIndexChunks: string[] = [];
   return {
     name: "portfolio-seo",
     generateBundle(_options, bundle) {
-      const page = Object.values(bundle).find(
-        (c) => c.type === "chunk" && c.facadeModuleId?.replace(/\\/g, "/").endsWith("/src/pages/ProjectPage.tsx"),
-      );
-      if (page && page.type === "chunk") projectPageChunks = [page.fileName, ...page.imports];
+      const chunkOf = (file: string) => {
+        const c = Object.values(bundle).find((c) => c.type === "chunk" && c.facadeModuleId?.replace(/\\/g, "/").endsWith(file));
+        return c && c.type === "chunk" ? [c.fileName, ...c.imports] : [];
+      };
+      projectPageChunks = chunkOf("/src/pages/ProjectPage.tsx");
+      projectsIndexChunks = chunkOf("/src/pages/ProjectsIndex.tsx");
     },
     configResolved(config) {
       outDir = path.resolve(config.root, config.build.outDir);
@@ -50,6 +62,10 @@ function seoPlugin(): Plugin {
         mkdirSync(dir, { recursive: true });
         writeFileSync(path.join(dir, "index.html"), page.html);
       }
+      // /projects/ is a real page (200 on a hard refresh), not the home page's #projects.
+      const index = buildProjectsIndexPage(base, projectsIndexChunks.filter((f) => !base.includes(f)));
+      mkdirSync(path.join(outDir, index.path), { recursive: true });
+      writeFileSync(path.join(outDir, index.path, "index.html"), index.html);
       const baseForPosts = readFileSync(path.join(outDir, "index.html"), "utf8");
       for (const page of buildPostPages(baseForPosts, posts)) {
         const dir = path.join(outDir, page.path);

@@ -124,6 +124,51 @@ describe("project pages", () => {
   });
 });
 
+describe("projects index", () => {
+  it("serves /projects/ directly, filters, and opens a project", async () => {
+    expect((await fetch(`${BASE}/projects/`)).status).toBe(200);
+    const { page, errors } = await openPage(browser);
+    await page.goto(`${BASE}/projects/`, { waitUntil: "load" });
+    // The app replaced the static fallback with the real page (one h1).
+    await until(() => page.evaluate(() => !document.getElementById("seo-fallback") && !!document.querySelector('[aria-label="Sort projects"]')), 20_000);
+    expect(await page.evaluate(() => [...document.querySelectorAll("h1")].map((h) => h.textContent))).toEqual(["Projects"]);
+    expect(await page.evaluate(head)).toMatchObject({ canonical: "https://mounir1.github.io/projects/" });
+    const ld = JSON.parse(await page.$eval('script[type="application/ld+json"]', (s) => s.textContent ?? ""));
+    expect(ld["@graph"][0]["@type"]).toBe("CollectionPage");
+
+    const cards = () => page.$$eval("main ul > li h2 a", (as) => as.map((a) => (a as HTMLAnchorElement).pathname));
+    const all = await cards();
+    expect(all.length).toBeGreaterThan(10);
+    await page.type('input[aria-label="Search projects"]', "QuickKeep");
+    await until(() => cards().then((c) => (c.length > 0 && c.length < all.length ? c : null)));
+    expect(await page.evaluate(() => location.search)).toBe("?q=QuickKeep");
+    // Clicked in the page: the live Firestore snapshot can re-render the list
+    // between finding a handle and clicking it.
+    await until(() =>
+      page.evaluate(() => {
+        const a = [...document.querySelectorAll<HTMLAnchorElement>("main h2 a")].find((x) => x.textContent?.startsWith("QuickKeep"));
+        a?.click();
+        return location.pathname === "/projects/quickkeep/";
+      }),
+    );
+    const h1 = await until(() => page.evaluate(() => document.querySelector("article h1")?.textContent ?? ""));
+    expect(h1).toMatch(/^QuickKeep/);
+    expect(await page.evaluate(head)).toMatchObject({ canonical: "https://mounir1.github.io/projects/quickkeep/" });
+
+    // Its breadcrumb leads back to the index by client navigation.
+    await until(() =>
+      page.evaluate(() => {
+        if (location.pathname !== "/projects/")
+          [...document.querySelectorAll<HTMLAnchorElement>('nav[aria-label="Breadcrumb"] a')].find((a) => a.textContent === "Projects")?.click();
+        return location.pathname === "/projects/" && !!document.querySelector('[aria-label="Sort projects"]');
+      }),
+    );
+    expect(await page.evaluate(head)).toMatchObject({ canonical: "https://mounir1.github.io/projects/" });
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+});
+
 describe("blog", () => {
   it("shows a noindex 404 for an unknown post", async () => {
     const { page } = await openPage(browser);
@@ -248,7 +293,9 @@ describe("command palette", () => {
     expect(active).toMatch(/^QuickKeep/);
     await page.keyboard.press("Enter");
     await until(() => page.evaluate(() => location.pathname === "/projects/quickkeep/"));
-    const h1 = await until(() => page.evaluate(() => document.querySelector("main h1, article h1")?.textContent ?? ""));
+    // The URL changes first; the home page stays painted (with its own h1)
+    // until the lazy route chunk is in, so wait for the project's heading.
+    const h1 = await until(() => page.evaluate(() => document.querySelector("article h1")?.textContent ?? ""));
     expect(h1).toMatch(/^QuickKeep/);
     expect(errors).toEqual([]);
     await page.close();

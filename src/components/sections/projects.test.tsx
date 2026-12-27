@@ -105,6 +105,11 @@ describe("Projects filters", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Showing 1 project");
   });
 
+  it("links to the full /projects/ page", () => {
+    renderProjects();
+    expect(screen.getByRole("link", { name: /Browse all 4 projects/ })).toHaveAttribute("href", "/projects/");
+  });
+
   it("shows six featured cards first and moves the rest under More Projects", () => {
     state.projects = Array.from({ length: 8 }, (_, i) => p(`F${i}`, { priority: 100 - i }));
     renderProjects();

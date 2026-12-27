@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
-import { preloadProjectPage } from './lib/route-preload';
+import { preloadProjectPage, preloadProjectsIndex } from './lib/route-preload';
 import './index.css';
 import { ErrorBoundary } from './components/ui/error-boundary';
 import { isServiceWorkerDisableRequested, purgeServiceWorker } from './utils/sw-registration';
@@ -48,11 +48,12 @@ const mount = () =>
 // Only when this document IS a static project page: an unknown slug arrives
 // via 404.html -> the home document with the path restored, and holding that
 // back would show the home page's static content until the chunk loads.
-const isStaticProjectPage =
-  typeof document !== 'undefined' &&
-  /\/projects\/[^/]+\/$/.test(document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href ?? '');
-if (isStaticProjectPage) {
+const canonical =
+  typeof document !== 'undefined' ? document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href ?? '' : '';
+if (/\/projects\/[^/]+\/$/.test(canonical)) {
   void preloadProjectPage().then(mount, mount);
+} else if (/\/projects\/$/.test(canonical)) {
+  void preloadProjectsIndex().then(mount, mount);
 } else {
   mount();
 }
