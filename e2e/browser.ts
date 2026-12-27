@@ -35,12 +35,25 @@ export async function openPage(browser: Browser, viewport = { width: 1280, heigh
   const page = await browser.newPage();
   await page.setViewport(viewport);
   const errors: string[] = [];
+  // Analytics starts 3 s after load; blocking its installations call above
+  // makes Firebase log one bare "TypeError: Failed to fetch". That one is
+  // ours, so each blocked call excuses exactly one such line.
+  let blockedFetches = 0;
   page.on("pageerror", (e) => errors.push(`pageerror: ${(e as Error).message}`));
   page.on("console", (m) => {
-    if (m.type() === "error" && !IGNORED_ERRORS.test(m.text())) errors.push(m.text());
+    if (m.type() !== "error" || IGNORED_ERRORS.test(m.text())) return;
+    if (m.text() === "TypeError: Failed to fetch" && blockedFetches > 0) {
+      blockedFetches--;
+      return;
+    }
+    errors.push(m.text());
   });
   await page.setRequestInterception(true);
-  page.on("request", (r) => (BLOCKED.test(r.url()) ? r.abort("blockedbyclient") : r.continue()));
+  page.on("request", (r) => {
+    if (!BLOCKED.test(r.url())) return void r.continue();
+    if (/firebaseinstallations/.test(r.url())) blockedFetches++;
+    void r.abort("blockedbyclient");
+  });
   return { page, errors };
 }
 
