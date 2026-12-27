@@ -129,9 +129,12 @@ export default defineConfig(({ mode }) => ({
             return undefined;
           }
 
-          // ── Lucide icons ───────────────────────────────────────────────
+          // Lucide is NOT grouped either: icons are per-file ESM modules, so
+          // each one ships with the code that renders it. One icons-vendor
+          // chunk put every admin icon on first paint (and pulled React in
+          // with it, since a group captures its dependencies).
           if (id.includes("node_modules/lucide-react")) {
-            return "icons-vendor";
+            return undefined;
           }
 
           // ── TanStack Query ─────────────────────────────────────────────
@@ -162,11 +165,10 @@ export default defineConfig(({ mode }) => ({
             return "theming-vendor";
           }
 
-          // ── Everything else from node_modules ───────────────────────────
-          if (id.includes("node_modules/")) {
-            return "misc-vendor";
-          }
-
+          // No catch-all vendor group: one "misc-vendor" captured react-dom
+          // (a group takes its modules' dependencies with it) next to
+          // floating-ui, react-remove-scroll and tslib that only lazy dialogs
+          // use, all on first paint. Everything else splits with its importer.
           // App code splits naturally per route via React.lazy()
         },
 

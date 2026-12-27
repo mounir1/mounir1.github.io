@@ -248,7 +248,16 @@ describe("command palette", () => {
     expect(active).toMatch(/^QuickKeep/);
     await page.keyboard.press("Enter");
     await until(() => page.evaluate(() => location.pathname === "/projects/quickkeep/"));
-    const h1 = await until(() => page.evaluate(() => document.querySelector("main h1, article h1")?.textContent ?? ""));
+    // The router keeps the home page on screen while the lazy route chunk
+    // loads (a transition), so wait for the project's own heading.
+    const h1 = await until(
+      () =>
+        page.evaluate(() => {
+          const t = document.querySelector("main h1, article h1")?.textContent ?? "";
+          return /^QuickKeep/.test(t) ? t : "";
+        }),
+      15_000,
+    );
     expect(h1).toMatch(/^QuickKeep/);
     expect(errors).toEqual([]);
     await page.close();
