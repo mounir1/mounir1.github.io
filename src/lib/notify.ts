@@ -5,7 +5,7 @@ import { appointmentSummary, type Appointment } from "@/lib/appointments";
  * The bot token lives only in the Worker; the browser just posts the summary.
  * No URL configured → no-op, so the site works the same without the Worker.
  */
-export interface OwnerNotification {
+export interface MessageNotification {
   kind: "message" | "appointment" | "test";
   id?: string;
   name: string;
@@ -19,6 +19,20 @@ export interface OwnerNotification {
   appointment?: Pick<Appointment, "start" | "durationMinutes" | "timezone" | "mode">;
   page?: string;
 }
+
+/** A client sent a testimonial from /testimonial; it waits for approval in Admin. */
+export interface TestimonialNotification {
+  kind: "testimonial";
+  id?: string;
+  name: string;
+  role?: string;
+  company?: string;
+  project?: string;
+  rating?: number;
+  message: string;
+}
+
+export type OwnerNotification = MessageNotification | TestimonialNotification;
 
 export const NOTIFY_URL: string | undefined = import.meta.env.VITE_NOTIFY_URL;
 
@@ -56,7 +70,7 @@ export function notifyOwner(payload: OwnerNotification, url: string | undefined 
   const body = {
     ...payload,
     message: payload.message.slice(0, 1500),
-    appointmentText: payload.appointment ? appointmentSummary(payload.appointment) : undefined,
+    appointmentText: payload.kind !== "testimonial" && payload.appointment ? appointmentSummary(payload.appointment) : undefined,
   };
   return fetch(url, {
     method: "POST",

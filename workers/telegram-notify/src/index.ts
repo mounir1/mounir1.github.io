@@ -1,7 +1,8 @@
 /**
- * Telegram notifier for the portfolio contact form.
+ * Telegram notifier for the portfolio contact form and testimonial requests.
  *
- *   POST /notify    — the site posts a summary after a message / call request is
+ *   POST /notify    — the site posts a summary after a message, call request or
+ *                     testimonial (kind "testimonial", no email) is
  *                     stored in Firestore; this forwards it to the owner's chat.
  *   POST /telegram  — Telegram webhook for the bot's own commands (/start, /id,
  *                     /help, /status). Guarded by the webhook secret header.
@@ -22,7 +23,7 @@ export interface Env {
   LIMITER?: { limit(opts: { key: string }): Promise<{ success: boolean }> };
 }
 
-export interface NotifyPayload {
+export interface MessagePayload {
   kind: "message" | "appointment" | "test";
   id?: string;
   name: string;
@@ -36,6 +37,20 @@ export interface NotifyPayload {
   appointmentText?: string;
   page?: string;
 }
+
+/** A client sent a testimonial from /testimonial; it waits for approval in Admin. No email is collected. */
+export interface TestimonialPayload {
+  kind: "testimonial";
+  id?: string;
+  name: string;
+  role?: string;
+  company?: string;
+  project?: string;
+  rating?: number;
+  message: string;
+}
+
+export type NotifyPayload = MessagePayload | TestimonialPayload;
 
 const MAX_BODY = 8_000;
 const TYPE_LABELS: Record<string, string> = {
@@ -58,8 +73,23 @@ export function parsePayload(raw: unknown): NotifyPayload | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
   const name = str(r.name, 100);
-  const email = str(r.email, 200);
   const message = str(r.message, 1500);
+  if (r.kind === "testimonial") {
+    // Same limits as the testimonial_submissions rules (content is 40–1200 there).
+    if (!name || !message || message.length < 40) return null;
+    const rating = typeof r.rating === "number" && Number.isInteger(r.rating) && r.rating >= 1 && r.rating <= 5 ? r.rating : undefined;
+    return {
+      kind: "testimonial",
+      id: str(r.id, 64),
+      name,
+      role: str(r.role, 100),
+      company: str(r.company, 120),
+      project: str(r.project, 120),
+      rating,
+      message: message.slice(0, 1200),
+    };
+  }
+  const email = str(r.email, 200);
   if (!name || !email || !message || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return null;
   const kind = r.kind === "appointment" ? "appointment" : r.kind === "test" ? "test" : "message";
   return {
@@ -83,7 +113,18 @@ export function receivedAt(now: Date): string {
   return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Algiers" }).format(now);
 }
 
+export function formatTestimonial(p: TestimonialPayload, now: Date = new Date()): string {
+  const who = [p.name, p.role, p.company].filter(Boolean).map((s) => escapeHtml(s as string)).join(" · ");
+  const lines = ["⭐ <b>New testimonial to review</b>", "", `👤 ${who}`];
+  if (p.rating) lines.push(`${"★".repeat(p.rating)}${"☆".repeat(5 - p.rating)} (${p.rating}/5)`);
+  if (p.project) lines.push(`📁 ${escapeHtml(p.project)}`);
+  lines.push("", `“${escapeHtml(p.message)}”`);
+  lines.push("", `<i>Received ${receivedAt(now)} (Algiers) · pending approval</i>`);
+  return lines.join("\n").slice(0, 4000);
+}
+
 export function formatNotification(p: NotifyPayload, now: Date = new Date()): string {
+  if (p.kind === "testimonial") return formatTestimonial(p, now);
   if (p.kind === "test") return "🔔 <b>Test notification</b>\n\nSent from Admin → Settings. Messages and call requests will arrive here like this.";
   const lines: string[] = [];
   lines.push(p.kind === "appointment" ? "📅 <b>New call request</b>" : `✉️ <b>New message</b> · ${escapeHtml(TYPE_LABELS[p.type] ?? p.type)}`);
@@ -149,6 +190,17 @@ export async function sendTelegram(
   return res.ok;
 }
 
+/** ADMIN_URL points at the inbox tab; other tabs share its page with another hash. */
+export function adminTabUrl(env: Env, tab: string): string {
+  try {
+    const url = new URL(env.ADMIN_URL ?? "https://mounir1.github.io/admin");
+    url.hash = tab;
+    return url.toString();
+  } catch {
+    return `https://mounir1.github.io/admin#${tab}`;
+  }
+}
+
 async function handleNotify(req: Request, env: Env, fetcher: typeof fetch): Promise<Response> {
   const origin = allowedOrigin(req, env);
   const headers = cors(origin);
@@ -169,8 +221,11 @@ async function handleNotify(req: Request, env: Env, fetcher: typeof fetch): Prom
   const payload = parsePayload(raw);
   if (!payload) return new Response("invalid payload", { status: 400, headers });
 
-  const admin = env.ADMIN_URL ?? "https://mounir1.github.io/admin#messages";
-  const ok = await sendTelegram(env, env.TELEGRAM_CHAT_ID, formatNotification(payload), [{ text: "Open inbox", url: admin }], fetcher);
+  const button =
+    payload.kind === "testimonial"
+      ? { text: "Review testimonial", url: adminTabUrl(env, "testimonials") }
+      : { text: "Open inbox", url: env.ADMIN_URL ?? "https://mounir1.github.io/admin#messages" };
+  const ok = await sendTelegram(env, env.TELEGRAM_CHAT_ID, formatNotification(payload), [button], fetcher);
   return new Response(null, { status: ok ? 204 : 502, headers });
 }
 

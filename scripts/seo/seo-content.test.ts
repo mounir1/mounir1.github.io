@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildAdminPage, buildJsonLd, buildLlmsTxt, buildProjectPages, buildSitemap, fillRegion, renderFallbackHtml, rewriteSubpageHead } from "./seo-content";
+import { buildAdminPage, buildJsonLd, buildLlmsTxt, buildProjectPages, buildSitemap, buildTestimonialPage, fillRegion, renderFallbackHtml, rewriteSubpageHead } from "./seo-content";
 
 /** Every value in a JSON-LD tree is present: no "", null, undefined or []. */
 const assertNoEmptyValues = (node: unknown, at = "$"): void => {
@@ -109,6 +109,20 @@ describe("project pages", () => {
     expect(html).toContain('<div id="root">');
     expect(html).toContain('<meta property="og:url" content="https://mounir1.github.io/admin">');
     expect(() => buildAdminPage("<html></html>")).toThrow(/missing/);
+  });
+
+  it("writes a noindex testimonial-request shell with its own preview text", () => {
+    const html = buildTestimonialPage(base.replace("<title>x</title>", '<title>x</title><meta name="robots" content="index, follow">'));
+    expect(html).toContain("<title>Share your feedback — Mounir Abderrahmani</title>");
+    expect(html).toContain('<meta name="robots" content="noindex, nofollow">');
+    expect(html).toContain('<link rel="canonical" href="https://mounir1.github.io/testimonial/">');
+    expect(html).toContain('<meta property="og:url" content="https://mounir1.github.io/testimonial/">');
+    expect(html).toContain('<meta name="twitter:url" content="https://mounir1.github.io/testimonial/">');
+    expect(html).toContain('<meta property="og:title" content="Share your feedback — Mounir Abderrahmani">');
+    expect(html).toMatch(/<meta name="description" content="Worked with Mounir Abderrahmani\?/);
+    expect(html).toMatch(/<meta name="twitter:description" content="Worked with/);
+    expect(html).not.toMatch(/application\/ld\+json|seo-fallback|\/profile\.webp/);
+    expect(() => buildTestimonialPage("<html></html>")).toThrow(/missing/);
   });
 
   it("fails loudly when the template loses a tag it rewrites", () => {

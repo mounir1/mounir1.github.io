@@ -13,6 +13,7 @@ import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui
 import { GuardedDialogContent as DialogContent } from "@/components/admin/guarded-dialog";
 import { useTestimonials, DEFAULT_TESTIMONIAL, type Testimonial, type TestimonialInput } from "@/hooks/useTestimonials";
 import { logAdminEvent } from "@/lib/admin-events";
+import { TestimonialSubmissions } from "@/components/admin/TestimonialSubmissions";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Edit, Trash2, Eye, EyeOff, Star, MessageSquare, ExternalLink, Loader2, Download } from "lucide-react";
 
@@ -141,6 +142,9 @@ export function TestimonialsTab() {
         </div>
       </div>
 
+      {/* Client submissions from /testimonial, waiting for approval */}
+      <TestimonialSubmissions />
+
       {/* Loading */}
       {loading && (
         <div className="flex items-center justify-center py-16">
@@ -154,7 +158,7 @@ export function TestimonialsTab() {
           <CardContent className="py-14 text-center text-muted-foreground">
             <MessageSquare className="h-12 w-12 mx-auto mb-3 opacity-30" />
             <p className="font-medium">No testimonials yet</p>
-            <p className="text-sm">Add your first client review to build social proof.</p>
+            <p className="text-sm">Copy the request link above and send it to a client, or add a review by hand.</p>
           </CardContent>
         </Card>
       )}
