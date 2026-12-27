@@ -56,7 +56,7 @@ describe("ProjectPage", () => {
     open("beta");
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Beta — tagline");
-    expect(screen.getByRole("link", { name: "All projects" })).toHaveAttribute("href", "/#projects");
+    expect(screen.getByRole("link", { name: "All projects" })).toHaveAttribute("href", "/projects/");
     expect(screen.getByRole("button", { name: "Toggle theme" })).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: /Search the site/ }).length).toBeGreaterThan(0);
   });

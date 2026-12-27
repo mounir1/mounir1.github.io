@@ -40,7 +40,7 @@ export default function ProjectPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <SubpageHeader back={{ to: "/#projects", label: "All projects" }} />
+      <SubpageHeader back={{ to: "/projects/", label: "All projects" }} />
 
       <main className="mx-auto max-w-4xl px-6 py-10 md:py-14">
         {!project ? (

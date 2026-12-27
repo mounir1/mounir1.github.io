@@ -104,13 +104,13 @@ describe("project pages", () => {
 
     const [all] = await page.$$('xpath/.//a[contains(., "All projects")]');
     await all.click();
-    await until(() => page.evaluate(() => location.pathname === "/"));
+    await until(() => page.evaluate(() => location.pathname === "/projects/"));
     await until(() =>
-      page.evaluate(() => document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href === "https://mounir1.github.io/"),
+      page.evaluate(() => document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href === "https://mounir1.github.io/projects/"),
     );
-    const homeHead = await page.evaluate(head);
-    expect(homeHead.canonical).toBe("https://mounir1.github.io/");
-    expect(homeHead.title).toMatch(/^Mounir Abderrahmani/);
+    const indexHead = await page.evaluate(head);
+    expect(indexHead.canonical).toBe("https://mounir1.github.io/projects/");
+    expect(indexHead.title).toMatch(/Mounir Abderrahmani/);
     await page.close();
   });
 

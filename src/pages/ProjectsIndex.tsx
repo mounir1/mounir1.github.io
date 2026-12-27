@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowLeft, CalendarClock, Search, X } from "lucide-react";
+import { CalendarClock, Search, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { SubpageHeader } from "@/components/ui/subpage-header";
 import { useProjects, type Project } from "@/hooks/useProjects";
 import { STATUS_LABELS } from "@/lib/project-display";
 import { projectPath } from "@/lib/project-slug";
@@ -140,26 +141,7 @@ export default function ProjectsIndex() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-6">
-          <Link to="/" className="whitespace-nowrap font-semibold tracking-tight hover:text-primary">
-            Mounir<span className="hidden sm:inline"> Abderrahmani</span>
-          </Link>
-          <nav className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" asChild>
-              <Link to="/" viewTransition>
-                <ArrowLeft className="mr-1.5 h-4 w-4" aria-hidden="true" /> Home
-              </Link>
-            </Button>
-            <Button size="sm" asChild>
-              <Link to="/#book" aria-label="Book a call">
-                <CalendarClock className="h-4 w-4 sm:mr-1.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Book a call</span>
-              </Link>
-            </Button>
-          </nav>
-        </div>
-      </header>
+      <SubpageHeader back={{ to: "/", label: "Home" }} containerClassName="max-w-6xl" />
 
       <main className="mx-auto max-w-6xl px-6 py-10 md:py-14">
         <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted-foreground">
