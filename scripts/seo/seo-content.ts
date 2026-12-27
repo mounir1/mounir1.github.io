@@ -10,7 +10,8 @@
 import { initialProjects } from "../../src/data/initial-projects";
 import { initialExperience } from "../../src/data/initial-experience";
 import { initialSkills } from "../../src/data/initial-skills";
-import { projectPath } from "../../src/lib/project-slug";
+import { projectPath, projectSlug } from "../../src/lib/project-slug";
+import { OG_HEIGHT, OG_TYPE, OG_WIDTH, ogCardPath } from "../og/og-card";
 import { metaDescription, pageTitle } from "../../src/lib/page-meta";
 
 export const SITE = {
@@ -298,13 +299,14 @@ function projectFallback(p: SeedProject): string {
  * Rewrites the home page head for a sub-page (project or blog post): title,
  * description, canonical, Open Graph / Twitter tags and hreflang all point at
  * the page itself. Title and description are plain text; they are escaped
- * here. Profile-only tags and the home page's LCP preload are removed. The
- * default share image keeps its known size; a page's own image only gets an
- * alt text, since its size is not known at build time.
+ * here. Profile-only tags and the home page's LCP preload are removed. A
+ * generated share card (`card`, from ogCardPath) wins over `image` and carries
+ * its 1200×630 JPEG size; the default image keeps its known size; any other
+ * image only gets an alt text, since its size is not known at build time.
  */
 export function rewriteSubpageHead(
   baseHtml: string,
-  page: { kind: string; title: string; description: string; url: string; image?: string; imageAlt: string },
+  page: { kind: string; title: string; description: string; url: string; image?: string; card?: string; imageAlt: string },
 ): string {
   const sub = (html: string, re: RegExp, value: string) => {
     if (!re.test(html)) throw new Error(`${page.kind} page template is missing ${re}`);
@@ -312,7 +314,7 @@ export function rewriteSubpageHead(
   };
   const title = esc(page.title);
   const desc = esc(page.description);
-  const image = page.image ? absolute(page.image) : SITE.image;
+  const image = page.card ? absolute(page.card) : page.image ? absolute(page.image) : SITE.image;
   const alt = esc(page.imageAlt);
   let html = baseHtml;
   html = sub(html, /<title>[^<]*<\/title>/, `<title>${title}</title>`);
@@ -330,12 +332,31 @@ export function rewriteSubpageHead(
   // Profile-only tags and the home-page LCP preload do not belong on a sub-page.
   html = html.replace(/\s*<meta property="profile:[^"]+" content="[^"]*">/g, "");
   html = html.replace(/\s*<link rel="preload" as="image" href="\/profile\.webp"[^>]*>/, "");
-  // Image size/type describe og-image.jpg only; the alt text is per page.
-  if (page.image) html = html.replace(/\s*<meta property="og:image:(width|height|type)" content="[^"]*">/g, "");
+  // Size/type tags describe the card or og-image.jpg, never a page's own image; the alt text is per page.
+  if (page.card) html = withCardTags(html);
+  else if (page.image) html = html.replace(/\s*<meta property="og:image:(width|height|type)" content="[^"]*">/g, "");
   html = html.replace(/<meta property="og:image:alt" content="[^"]*">/, () => `<meta property="og:image:alt" content="${alt}">`);
   html = html.replace(/<meta name="twitter:image:alt" content="[^"]*">/, () => `<meta name="twitter:image:alt" content="${alt}">`);
   // hreflang must name this page: pointing at "/" says the page is a copy of home.
   html = html.replace(/(<link rel="alternate" hreflang="[^"]+" href=")[^"]*(">)/g, (_m, a: string, b: string) => `${a}${page.url}${b}`);
+  return html;
+}
+
+/** Sets og:image:width/height/type to the generated card's and twitter:card to the large preview, adding missing tags. */
+export function withCardTags(html: string): string {
+  const tags: Array<[string, string, string]> = [
+    ["property", "og:image:width", String(OG_WIDTH)],
+    ["property", "og:image:height", String(OG_HEIGHT)],
+    ["property", "og:image:type", OG_TYPE],
+    ["name", "twitter:card", "summary_large_image"],
+  ];
+  for (const [attr, key, value] of tags) {
+    const tag = `<meta ${attr}="${key}" content="${value}">`;
+    const re = new RegExp(`<meta ${attr}="${key.replace(/[.:]/g, "\\$&")}" content="[^"]*">`);
+    const anchor = attr === "name" ? /<meta name="twitter:image" content="[^"]*">/ : /<meta property="og:image" content="[^"]*">/;
+    if (re.test(html)) html = html.replace(re, () => tag);
+    else html = html.replace(anchor, (m) => (attr === "name" ? `${tag}\n    ${m}` : `${m}\n    ${tag}`));
+  }
   return html;
 }
 
@@ -376,7 +397,8 @@ export function buildProjectPages(baseHtml: string, preloadChunks: string[] = []
       description: metaDescription(p.description),
       url: `${SITE.url}${path}`,
       image: p.image || undefined,
-      imageAlt: p.image ? `${p.title} screenshot` : `${SITE.name} — ${SITE.jobTitle}`,
+      card: ogCardPath("project", projectSlug(p.title)),
+      imageAlt: `${p.title} · project by ${SITE.name}`,
     });
     const sub = (h: string, re: RegExp, value: string) => {
       if (!re.test(h)) throw new Error(`project page template is missing ${re}`);
