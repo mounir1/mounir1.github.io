@@ -326,6 +326,13 @@ src/
     `.webp` is a 202 KB PNG), and no `*-source.*` master may sit in `public/`.
 
 
+### Share cards (Open Graph images)
+
+- `scripts/og/` renders a 1200×630 JPEG card per static page into `dist/og/` during the build (seoPlugin `closeBundle` → `writeOgCards(outDir, cardSpecs(posts))`): home → `og/home.jpg`, projects → `og/<slug>.jpg`, posts → `og/blog/<slug>.jpg`. Build output only; never commit them to `public/`.
+- Pages name their card with `ogCardPath()` passed as `card` to `rewriteSubpageHead()`, which sets og:image/twitter:image plus width, height, type and `summary_large_image`. A card that fails to render fails the build rather than shipping a broken og:image.
+- New static page: add a `CardSpec` with `path: ogCardPath("page", "<slug>")` to `cardSpecs()` and pass the same path as `card`.
+- Text fits by a measured width model (`charWidth`, DejaVu Sans Bold rounded up). `og-images.test.ts` checks it against the font the machine renders with, so a CI font change shows up as a test failure, not clipped text. JPEG only: PNG measured 2–6× larger on the gradient.
+
 ### Blog
 
 - Data: Firestore `posts` (`src/lib/blog.ts` types + Markdown subset parser, `src/hooks/usePosts.ts`). Rules: anyone reads `published == true`, owner writes with a validated slug; the public query must filter `published == true` or it is refused.
