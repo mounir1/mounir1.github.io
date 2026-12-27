@@ -94,13 +94,13 @@
       "@id": "https://mounir1.github.io/projects/domino-table/#work",
       "name": "Domino Table — Offline-First Score Counter PWA",
       "headline": "Domino Table — Offline-First Score Counter PWA",
-      "description": "A small, deliberately focused app: keep score for a game of dominoes on a phone, without a network. Mobile-first layout, canvas-confetti for the win state, Firebase for sync where it is available and full offline behaviour where it is not. Deployed on Firebase Hosting with a generated OG image and a dedicated SEO/PageSpeed pass.",
+      "description": "A small, deliberately focused app: keep score for a game of dominoes on a phone, without a network. A camera scanner counts the pips on the tiles left in a hand with an in-browser computer-vision pipeline (it copes with tilted and quarter-turned tiles), so nobody adds them up by hand. Players at the same table join with a short table code and scores sync through Firebase where a connection exists; a build-time service worker precaches every bundle, so the game keeps going where it does not. The interface, a how-to-play guide and the privacy page are available in French, English and Arabic. Deployed on Firebase Hosting with Firebase kept off the first-paint path.",
       "url": "https://mounir1.github.io/projects/domino-table/",
       "mainEntityOfPage": "https://mounir1.github.io/projects/domino-table/",
       "inLanguage": "en",
       "image": "https://mounir1.github.io/project-domino-table.webp",
       "genre": "Mobile Application",
-      "keywords": "React, TypeScript, Vite, Firebase, Tailwind CSS, PWA",
+      "keywords": "React 19, TypeScript, Vite 8, Firebase, Canvas API, Tailwind CSS, PWA",
       "dateCreated": "2026-09-24",
       "sameAs": "https://domino-table.web.app/",
       "author": {
@@ -213,7 +213,7 @@
         events.forEach(function (e) { window.addEventListener(e, load, { capture: true, passive: true, once: true }); });
       })();
     </script>
-    <script type="module" crossorigin src="/assets/js/index-DEvd9TS5.js"></script>
+    <script type="module" crossorigin src="/assets/js/index-B978EXGP.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/js/rolldown-runtime-BkTYQBJ3.js">
     <link rel="modulepreload" crossorigin href="/assets/js/react-vendor-BRanfLT5.js">
     <link rel="modulepreload" crossorigin href="/assets/js/router-vendor-MveKZuX6.js">
@@ -222,17 +222,17 @@
     <link rel="modulepreload" crossorigin href="/assets/js/createLucideIcon-lkV5LnQC.js">
     <link rel="modulepreload" crossorigin href="/assets/js/dist-BAdLfys1.js">
     <link rel="stylesheet" crossorigin href="/assets/css/index-Cn5w1tNm.css">
-      <link rel="modulepreload" crossorigin href="/assets/js/ProjectPage-BZk_qmOD.js">
+      <link rel="modulepreload" crossorigin href="/assets/js/ProjectPage-CW8sblCl.js">
     <link rel="modulepreload" crossorigin href="/assets/js/arrow-left-BPr8WeY5.js">
     <link rel="modulepreload" crossorigin href="/assets/js/arrow-right-CQ1Lbrc8.js">
     <link rel="modulepreload" crossorigin href="/assets/js/external-link-jfjS-q2M.js">
-    <link rel="modulepreload" crossorigin href="/assets/js/subpage-header-B-D1Pjh6.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/subpage-header-Cy7j2fUJ.js">
     <link rel="modulepreload" crossorigin href="/assets/js/check-C8LErUpE.js">
     <link rel="modulepreload" crossorigin href="/assets/js/link-2-BUvhyCz3.js">
-    <link rel="modulepreload" crossorigin href="/assets/js/project-slug-DwuFzUTc.js">
-    <link rel="modulepreload" crossorigin href="/assets/js/project-details-D-ThgI9D.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/project-slug-F6NWxJTR.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/project-details-Dg8yvV-w.js">
     <link rel="modulepreload" crossorigin href="/assets/js/project-display-DATKTyYZ.js">
-    <link rel="modulepreload" crossorigin href="/assets/js/NotFound-C5EERpyV.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/NotFound-De9LyJx-.js">
   </head>
 
   <body>
@@ -275,15 +275,15 @@
       <p><a href="https://mounir1.github.io/">Mounir Abderrahmani</a> › <a href="https://mounir1.github.io/projects/">Projects</a></p>
       <h1 style="font-size:1.9rem;margin:0 0 .5rem;">Domino Table — Offline-First Score Counter PWA</h1>
       <p>Role: Project Owner &amp; Developer · Duration: Ongoing · Category: Mobile Application</p>
-      <p>A small, deliberately focused app: keep score for a game of dominoes on a phone, without a network. Mobile-first layout, canvas-confetti for the win state, Firebase for sync where it is available and full offline behaviour where it is not. Deployed on Firebase Hosting with a generated OG image and a dedicated SEO/PageSpeed pass.</p>
+      <p>A small, deliberately focused app: keep score for a game of dominoes on a phone, without a network. A camera scanner counts the pips on the tiles left in a hand with an in-browser computer-vision pipeline (it copes with tilted and quarter-turned tiles), so nobody adds them up by hand. Players at the same table join with a short table code and scores sync through Firebase where a connection exists; a build-time service worker precaches every bundle, so the game keeps going where it does not. The interface, a how-to-play guide and the privacy page are available in French, English and Arabic. Deployed on Firebase Hosting with Firebase kept off the first-paint path.</p>
       <h2>Highlights</h2>
-      <ul><li>Installable PWA with a full icon and maskable-icon set</li><li>Multi-player live scoring that survives a dropped connection</li><li>Deployed to Firebase Hosting with generated OG image for social previews</li><li>Dedicated SEO and PageSpeed optimisation pass before release</li></ul>
+      <ul><li>Camera scanner that counts domino pips in the browser, including tilted and quarter-turned tiles</li><li>Multi-player live scoring by table code that survives a dropped connection</li><li>French, English and Arabic interface, with guide and privacy pages in all three</li><li>Build-time service worker precaches every bundle for full offline play</li><li>Installable PWA with a full icon and maskable-icon set</li><li>Firestore rules scope sessions to their user and validate games and score events</li></ul>
       <h2>Challenges</h2>
-      <ul><li>A score counter that fails mid-game is worse than no score counter</li><li>Keeping the mobile viewport correct across notches and orientation changes</li></ul>
+      <ul><li>A score counter that fails mid-game is worse than no score counter</li><li>Keeping the mobile viewport correct across notches and orientation changes</li><li>Reading pips reliably from a hand-held photo of tiles at any angle</li></ul>
       <h2>Solutions</h2>
-      <ul><li>Offline-first state so gameplay never depends on a round trip</li><li>Mobile-first layout with a generated OG image for link previews</li></ul>
+      <ul><li>Offline-first state so gameplay never depends on a round trip</li><li>Mobile-first layout with a generated OG image for link previews</li><li>Frames are downscaled before the vision pipeline runs, keeping it fast on phones; uncertain tiles are flagged for the player to confirm</li></ul>
       <h2>Stack</h2>
-      <p>React · TypeScript · Vite · Firebase · Tailwind CSS · PWA</p>
+      <p>React 19 · TypeScript · Vite 8 · Firebase · Canvas API · Tailwind CSS · PWA</p>
       <p><a href="https://domino-table.web.app/">Live site</a> · <a href="https://mounir1.github.io/projects/">All projects</a> · <a href="https://mounir1.github.io/#book">Book a call</a></p>
     </main>
     </div>

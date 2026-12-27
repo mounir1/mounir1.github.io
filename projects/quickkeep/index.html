@@ -38,7 +38,7 @@
 
     <!-- Primary Meta Tags -->
     <title>QuickKeep — Offline-First Personal Workspace PWA</title>
-    <meta name="description" content="Installable personal workspace for notes, tasks, checklists, projects and tickets. React 19 + Vite 8 + Tailwind v4 on Firebase Auth/Firestore: works with…">
+    <meta name="description" content="Installable workspace for notes, tasks, projects, tickets, a calendar and an encrypted vault. React 19 + Vite 8 + Tailwind v4 on Firebase Auth/Firestore…">
     <meta name="author" content="Mounir Abderrahmani">
     <meta name="keywords" content="Mounir Abderrahmani, Senior Full Stack Developer, React Expert, Node.js Developer, TypeScript Developer, Magento Developer, Firebase Expert, ERP Integration, Web Developer Algeria">
 
@@ -64,7 +64,7 @@
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://mounir1.github.io/projects/quickkeep/">
     <meta property="og:title" content="QuickKeep — Offline-First Personal Workspace PWA">
-    <meta property="og:description" content="Installable personal workspace for notes, tasks, checklists, projects and tickets. React 19 + Vite 8 + Tailwind v4 on Firebase Auth/Firestore: works with…">
+    <meta property="og:description" content="Installable workspace for notes, tasks, projects, tickets, a calendar and an encrypted vault. React 19 + Vite 8 + Tailwind v4 on Firebase Auth/Firestore…">
     <meta property="og:image" content="https://mounir1.github.io/og/quickkeep.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -77,7 +77,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://mounir1.github.io/projects/quickkeep/">
     <meta name="twitter:title" content="QuickKeep — Offline-First Personal Workspace PWA">
-    <meta name="twitter:description" content="Installable personal workspace for notes, tasks, checklists, projects and tickets. React 19 + Vite 8 + Tailwind v4 on Firebase Auth/Firestore: works with…">
+    <meta name="twitter:description" content="Installable workspace for notes, tasks, projects, tickets, a calendar and an encrypted vault. React 19 + Vite 8 + Tailwind v4 on Firebase Auth/Firestore…">
     <meta name="twitter:image" content="https://mounir1.github.io/og/quickkeep.jpg">
     <meta name="twitter:image:alt" content="QuickKeep — Offline-First Personal Workspace PWA · project by Mounir Abderrahmani">
     <meta name="twitter:creator" content="@mounir1badi">
@@ -94,13 +94,13 @@
       "@id": "https://mounir1.github.io/projects/quickkeep/#work",
       "name": "QuickKeep — Offline-First Personal Workspace PWA",
       "headline": "QuickKeep — Offline-First Personal Workspace PWA",
-      "description": "A self-directed workspace app built around one requirement — it must not stop working when the network does. Local cache hydrates the UI instantly on cold start, Firestore onSnapshot listeners propagate changes in real time, and vite-plugin-pwa (Workbox) precaches the shell so the app is installable and usable offline. On top of that: priorities, due dates, reminders, sections, tags and per-project progress derived from linked tasks; full CRUD with soft-delete across notes, lists, docs and tickets; and workspace collaboration through invites, a member roster and share links (VIEW / COMMENT / EDIT / FULL). An import pipeline turns plain-text project to-do lists into tasks and reference notes, and running it again updates rather than duplicates. Firestore security rules are covered by a dedicated emulator-backed test suite.",
+      "description": "A self-directed workspace app built around one requirement — it must not stop working when the network does. Local cache hydrates the UI instantly on cold start, Firestore onSnapshot listeners propagate changes in real time, and vite-plugin-pwa (Workbox) precaches the shell so the app is installable and usable offline. On top of that: priorities, due dates, sections, tags, task relations and per-project progress derived from linked tasks; links between notes, lists, tickets and docs, with search that opens the item and Undo on every delete; a calendar with repeating events, reminders, locations, a week view and .ics (RFC 5545) export; and a subscriptions tracker with monthly totals per currency and renewal reminders. Team workspaces share projects, tasks, notes and groups, with an activity feed and assignment alerts. One notification bell gathers event reminders, team assignments and renewals, with in-app toasts and optional desktop notifications. The vault keeps passwords, cards, bank accounts, identities and secure notes encrypted in the browser (AES-GCM; the vault key is wrapped with a key derived from the master password by PBKDF2-SHA256, 600k iterations), locks itself after 10 minutes and exports encrypted backups. An import pipeline turns plain-text project to-do lists into tasks and reference notes, and running it again updates rather than duplicates. Firestore security rules are covered by a dedicated emulator-backed test suite, including a two-account team test.",
       "url": "https://mounir1.github.io/projects/quickkeep/",
       "mainEntityOfPage": "https://mounir1.github.io/projects/quickkeep/",
       "inLanguage": "en",
       "image": "https://mounir1.github.io/project-quickkeep.webp",
       "genre": "Web Application",
-      "keywords": "React 19, TypeScript, Vite 8, Tailwind CSS v4, Firebase, Firestore, vite-plugin-pwa, Vitest",
+      "keywords": "React 19, TypeScript, Vite 8, Tailwind CSS v4, Firebase, Firestore, Web Crypto API, vite-plugin-pwa, Vitest",
       "dateCreated": "2026-09-24",
       "sameAs": "https://quick-keep.web.app",
       "author": {
@@ -213,7 +213,7 @@
         events.forEach(function (e) { window.addEventListener(e, load, { capture: true, passive: true, once: true }); });
       })();
     </script>
-    <script type="module" crossorigin src="/assets/js/index-DEvd9TS5.js"></script>
+    <script type="module" crossorigin src="/assets/js/index-B978EXGP.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/js/rolldown-runtime-BkTYQBJ3.js">
     <link rel="modulepreload" crossorigin href="/assets/js/react-vendor-BRanfLT5.js">
     <link rel="modulepreload" crossorigin href="/assets/js/router-vendor-MveKZuX6.js">
@@ -222,17 +222,17 @@
     <link rel="modulepreload" crossorigin href="/assets/js/createLucideIcon-lkV5LnQC.js">
     <link rel="modulepreload" crossorigin href="/assets/js/dist-BAdLfys1.js">
     <link rel="stylesheet" crossorigin href="/assets/css/index-Cn5w1tNm.css">
-      <link rel="modulepreload" crossorigin href="/assets/js/ProjectPage-BZk_qmOD.js">
+      <link rel="modulepreload" crossorigin href="/assets/js/ProjectPage-CW8sblCl.js">
     <link rel="modulepreload" crossorigin href="/assets/js/arrow-left-BPr8WeY5.js">
     <link rel="modulepreload" crossorigin href="/assets/js/arrow-right-CQ1Lbrc8.js">
     <link rel="modulepreload" crossorigin href="/assets/js/external-link-jfjS-q2M.js">
-    <link rel="modulepreload" crossorigin href="/assets/js/subpage-header-B-D1Pjh6.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/subpage-header-Cy7j2fUJ.js">
     <link rel="modulepreload" crossorigin href="/assets/js/check-C8LErUpE.js">
     <link rel="modulepreload" crossorigin href="/assets/js/link-2-BUvhyCz3.js">
-    <link rel="modulepreload" crossorigin href="/assets/js/project-slug-DwuFzUTc.js">
-    <link rel="modulepreload" crossorigin href="/assets/js/project-details-D-ThgI9D.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/project-slug-F6NWxJTR.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/project-details-Dg8yvV-w.js">
     <link rel="modulepreload" crossorigin href="/assets/js/project-display-DATKTyYZ.js">
-    <link rel="modulepreload" crossorigin href="/assets/js/NotFound-C5EERpyV.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/NotFound-De9LyJx-.js">
   </head>
 
   <body>
@@ -275,15 +275,15 @@
       <p><a href="https://mounir1.github.io/">Mounir Abderrahmani</a> › <a href="https://mounir1.github.io/projects/">Projects</a></p>
       <h1 style="font-size:1.9rem;margin:0 0 .5rem;">QuickKeep — Offline-First Personal Workspace PWA</h1>
       <p>Role: Project Owner &amp; Developer · Duration: Ongoing · Category: Web Application</p>
-      <p>A self-directed workspace app built around one requirement — it must not stop working when the network does. Local cache hydrates the UI instantly on cold start, Firestore onSnapshot listeners propagate changes in real time, and vite-plugin-pwa (Workbox) precaches the shell so the app is installable and usable offline. On top of that: priorities, due dates, reminders, sections, tags and per-project progress derived from linked tasks; full CRUD with soft-delete across notes, lists, docs and tickets; and workspace collaboration through invites, a member roster and share links (VIEW / COMMENT / EDIT / FULL). An import pipeline turns plain-text project to-do lists into tasks and reference notes, and running it again updates rather than duplicates. Firestore security rules are covered by a dedicated emulator-backed test suite.</p>
+      <p>A self-directed workspace app built around one requirement — it must not stop working when the network does. Local cache hydrates the UI instantly on cold start, Firestore onSnapshot listeners propagate changes in real time, and vite-plugin-pwa (Workbox) precaches the shell so the app is installable and usable offline. On top of that: priorities, due dates, sections, tags, task relations and per-project progress derived from linked tasks; links between notes, lists, tickets and docs, with search that opens the item and Undo on every delete; a calendar with repeating events, reminders, locations, a week view and .ics (RFC 5545) export; and a subscriptions tracker with monthly totals per currency and renewal reminders. Team workspaces share projects, tasks, notes and groups, with an activity feed and assignment alerts. One notification bell gathers event reminders, team assignments and renewals, with in-app toasts and optional desktop notifications. The vault keeps passwords, cards, bank accounts, identities and secure notes encrypted in the browser (AES-GCM; the vault key is wrapped with a key derived from the master password by PBKDF2-SHA256, 600k iterations), locks itself after 10 minutes and exports encrypted backups. An import pipeline turns plain-text project to-do lists into tasks and reference notes, and running it again updates rather than duplicates. Firestore security rules are covered by a dedicated emulator-backed test suite, including a two-account team test.</p>
       <h2>Highlights</h2>
-      <ul><li>Live on Firebase Hosting at quick-keep.web.app</li><li>Offline-first architecture — cached shell and local hydration, no blank screen on cold start</li><li>Real-time multi-device sync via Firestore onSnapshot with no polling</li><li>Workspace collaboration: invites, member roster and tiered share links (VIEW/COMMENT/EDIT/FULL)</li><li>Repeatable import of plain-text to-do lists as tasks and notes: re-runs update, never duplicate</li><li>Firestore rules covered by emulator-backed rules tests alongside unit tests</li><li>Installable PWA (vite-plugin-pwa) with layout space reserved up front, so pages do not shift as they load</li></ul>
+      <ul><li>Live on Firebase Hosting at quick-keep.web.app</li><li>Offline-first architecture — cached shell and local hydration, no blank screen on cold start</li><li>Real-time multi-device sync via Firestore onSnapshot with no polling</li><li>Workspace collaboration: invites, member roster and tiered share links (VIEW/COMMENT/EDIT/FULL)</li><li>Team workspaces with shared projects, tasks, notes and groups, an activity feed and assignment alerts</li><li>Client-side encrypted vault: AES-GCM items, PBKDF2-SHA256 (600k) key wrapping, 10-minute auto-lock, encrypted backup and restore</li><li>Calendar with repeating events, reminders and .ics (RFC 5545) export; subscription renewals in the same notification bell</li><li>Repeatable import of plain-text to-do lists as tasks and notes: re-runs update, never duplicate</li><li>Firestore rules covered by emulator-backed rules tests, including a two-account team test</li><li>Installable PWA (vite-plugin-pwa) with home-screen shortcuts to Tasks, Notes and Calendar</li><li>Script Content-Security-Policy with hashed inline scripts; the build fails if a hash drifts</li></ul>
       <h2>Challenges</h2>
-      <ul><li>Keeping the UI fully usable with the network down, not merely degrading</li><li>Reconciling local state with Firestore without flicker on every reconnect</li><li>Testing security rules deterministically against an emulator</li></ul>
+      <ul><li>Keeping the UI fully usable with the network down, not merely degrading</li><li>Reconciling local state with Firestore without flicker on every reconnect</li><li>Testing security rules deterministically against an emulator</li><li>Storing secrets in a synced database without the server ever being able to read them</li></ul>
       <h2>Solutions</h2>
-      <ul><li>Local cache hydrates first paint; onSnapshot reconciles once the listener attaches</li><li>Stable document ids make a repeated import an update rather than a duplicate</li><li>Emulator-backed rules tests run separately from the fast unit suite</li></ul>
+      <ul><li>Local cache hydrates first paint; onSnapshot reconciles once the listener attaches</li><li>Stable document ids make a repeated import an update rather than a duplicate</li><li>Emulator-backed rules tests run separately from the fast unit suite</li><li>A random vault key encrypts every item in the browser; Firestore holds only ciphertext and the password-wrapped key, so changing the password re-wraps one key instead of re-encrypting everything</li></ul>
       <h2>Stack</h2>
-      <p>React 19 · TypeScript · Vite 8 · Tailwind CSS v4 · Firebase · Firestore · vite-plugin-pwa · Vitest</p>
+      <p>React 19 · TypeScript · Vite 8 · Tailwind CSS v4 · Firebase · Firestore · Web Crypto API · vite-plugin-pwa · Vitest</p>
       <p><a href="https://quick-keep.web.app">Live site</a> · <a href="https://mounir1.github.io/projects/">All projects</a> · <a href="https://mounir1.github.io/#book">Book a call</a></p>
     </main>
     </div>

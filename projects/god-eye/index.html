@@ -94,12 +94,12 @@
       "@id": "https://mounir1.github.io/projects/god-eye/#work",
       "name": "GOD EYE — AI Evidence Handling & Verification Platform",
       "headline": "GOD EYE — AI Evidence Handling & Verification Platform",
-      "description": "Designed around one refusal: never ask a model, in one prompt, whether a war crime occurred. The pipeline is seven small testable stages (Receive to Review), uploaded content is treated as untrusted data and never as instructions, and each finding carries its evidence, corroboration rules and open gaps. What ships today is the publication tier — a Next.js 14 static export with the finding explorer, news desk, challenge register, methodology and submission portal, where every evidence locator is a hand-verified page-level deep link and the dataset is explicitly labelled as showcase data. Record pages publish Dataset and BreadcrumbList JSON-LD, canonical URLs and an llms.txt for agents; the Firebase Hosting target serves the export under a strict CSP with HSTS preload and immutable asset caching. The Go module (pgx/v5, uuid, testify) and godeye_schema.sql define the backend lifecycle but do not build yet — go build fails on missing go.sum entries and go mod tidy needs a newer toolchain than the machine has.",
+      "description": "Designed around one refusal: never ask a model, in one prompt, whether a war crime occurred. The pipeline is seven small testable stages (Receive to Review), uploaded content is treated as untrusted data and never as instructions, and each finding carries its evidence, corroboration rules and open gaps. What ships today is the publication tier — a Next.js 14 static export with the finding explorer, news desk, challenge register, methodology and submission portal, where every evidence locator is a hand-verified page-level deep link and the dataset is explicitly labelled as showcase data. Record pages publish Dataset and BreadcrumbList JSON-LD, canonical URLs and an llms.txt for agents; the Firebase Hosting target serves the export under a strict CSP with HSTS preload and immutable asset caching. The site also has dark mode, Ctrl/⌘+K search across records and a /verify page that hashes a file locally with SHA-256 to compare it with a published record. The Go backend (pgx/v5) ingests evidence into PostgreSQL, where database triggers make every table append-only and chain each audit event to the previous one by hash; VerifyChain walks the chain and reports the first tampered event. Integration tests run those guarantees against a real PostgreSQL 16 (an embedded throwaway server locally, a service container in the CI workflow). The backend is not deployed yet.",
       "url": "https://mounir1.github.io/projects/god-eye/",
       "mainEntityOfPage": "https://mounir1.github.io/projects/god-eye/",
       "inLanguage": "en",
       "genre": "Web Application",
-      "keywords": "Next.js, React, TypeScript, Tailwind CSS, Go, Firebase Hosting",
+      "keywords": "Next.js, React, TypeScript, Tailwind CSS, Go, PostgreSQL, Firebase Hosting",
       "dateCreated": "2026-10-09",
       "sameAs": "https://godseye-app.web.app",
       "author": {
@@ -212,7 +212,7 @@
         events.forEach(function (e) { window.addEventListener(e, load, { capture: true, passive: true, once: true }); });
       })();
     </script>
-    <script type="module" crossorigin src="/assets/js/index-DEvd9TS5.js"></script>
+    <script type="module" crossorigin src="/assets/js/index-B978EXGP.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/js/rolldown-runtime-BkTYQBJ3.js">
     <link rel="modulepreload" crossorigin href="/assets/js/react-vendor-BRanfLT5.js">
     <link rel="modulepreload" crossorigin href="/assets/js/router-vendor-MveKZuX6.js">
@@ -221,17 +221,17 @@
     <link rel="modulepreload" crossorigin href="/assets/js/createLucideIcon-lkV5LnQC.js">
     <link rel="modulepreload" crossorigin href="/assets/js/dist-BAdLfys1.js">
     <link rel="stylesheet" crossorigin href="/assets/css/index-Cn5w1tNm.css">
-      <link rel="modulepreload" crossorigin href="/assets/js/ProjectPage-BZk_qmOD.js">
+      <link rel="modulepreload" crossorigin href="/assets/js/ProjectPage-CW8sblCl.js">
     <link rel="modulepreload" crossorigin href="/assets/js/arrow-left-BPr8WeY5.js">
     <link rel="modulepreload" crossorigin href="/assets/js/arrow-right-CQ1Lbrc8.js">
     <link rel="modulepreload" crossorigin href="/assets/js/external-link-jfjS-q2M.js">
-    <link rel="modulepreload" crossorigin href="/assets/js/subpage-header-B-D1Pjh6.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/subpage-header-Cy7j2fUJ.js">
     <link rel="modulepreload" crossorigin href="/assets/js/check-C8LErUpE.js">
     <link rel="modulepreload" crossorigin href="/assets/js/link-2-BUvhyCz3.js">
-    <link rel="modulepreload" crossorigin href="/assets/js/project-slug-DwuFzUTc.js">
-    <link rel="modulepreload" crossorigin href="/assets/js/project-details-D-ThgI9D.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/project-slug-F6NWxJTR.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/project-details-Dg8yvV-w.js">
     <link rel="modulepreload" crossorigin href="/assets/js/project-display-DATKTyYZ.js">
-    <link rel="modulepreload" crossorigin href="/assets/js/NotFound-C5EERpyV.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/NotFound-De9LyJx-.js">
   </head>
 
   <body>
@@ -274,15 +274,15 @@
       <p><a href="https://mounir1.github.io/">Mounir Abderrahmani</a> › <a href="https://mounir1.github.io/projects/">Projects</a></p>
       <h1 style="font-size:1.9rem;margin:0 0 .5rem;">GOD EYE — AI Evidence Handling &amp; Verification Platform</h1>
       <p>Role: Project Owner &amp; Developer · Duration: Ongoing · Category: Web Application</p>
-      <p>Designed around one refusal: never ask a model, in one prompt, whether a war crime occurred. The pipeline is seven small testable stages (Receive to Review), uploaded content is treated as untrusted data and never as instructions, and each finding carries its evidence, corroboration rules and open gaps. What ships today is the publication tier — a Next.js 14 static export with the finding explorer, news desk, challenge register, methodology and submission portal, where every evidence locator is a hand-verified page-level deep link and the dataset is explicitly labelled as showcase data. Record pages publish Dataset and BreadcrumbList JSON-LD, canonical URLs and an llms.txt for agents; the Firebase Hosting target serves the export under a strict CSP with HSTS preload and immutable asset caching. The Go module (pgx/v5, uuid, testify) and godeye_schema.sql define the backend lifecycle but do not build yet — go build fails on missing go.sum entries and go mod tidy needs a newer toolchain than the machine has.</p>
+      <p>Designed around one refusal: never ask a model, in one prompt, whether a war crime occurred. The pipeline is seven small testable stages (Receive to Review), uploaded content is treated as untrusted data and never as instructions, and each finding carries its evidence, corroboration rules and open gaps. What ships today is the publication tier — a Next.js 14 static export with the finding explorer, news desk, challenge register, methodology and submission portal, where every evidence locator is a hand-verified page-level deep link and the dataset is explicitly labelled as showcase data. Record pages publish Dataset and BreadcrumbList JSON-LD, canonical URLs and an llms.txt for agents; the Firebase Hosting target serves the export under a strict CSP with HSTS preload and immutable asset caching. The site also has dark mode, Ctrl/⌘+K search across records and a /verify page that hashes a file locally with SHA-256 to compare it with a published record. The Go backend (pgx/v5) ingests evidence into PostgreSQL, where database triggers make every table append-only and chain each audit event to the previous one by hash; VerifyChain walks the chain and reports the first tampered event. Integration tests run those guarantees against a real PostgreSQL 16 (an embedded throwaway server locally, a service container in the CI workflow). The backend is not deployed yet.</p>
       <h2>Highlights</h2>
-      <ul><li>Public front end live at godseye-app.web.app — 60-finding showcase, news desk and challenge register</li><li>67-page static export: 7 route pages plus 60 finding records, no rendering runtime in production</li><li>120 evidence references hand-verified to page-level deep links, link gate at 0 failures</li><li>Hardened hosting: strict CSP, HSTS preload, nosniff, frame denial, immutable asset caching</li><li>Seven-stage AI pipeline, evidence ledger and threat model written up as versioned blueprints plus a project audit</li><li>Dataset, BreadcrumbList and canonical metadata published per record page, with an llms.txt for agents</li></ul>
+      <ul><li>Public front end live at godseye-app.web.app — 60-finding showcase, news desk and challenge register</li><li>67-page static export: 7 route pages plus 60 finding records, no rendering runtime in production</li><li>120 evidence references hand-verified to page-level deep links, link gate at 0 failures</li><li>Hardened hosting: strict CSP, HSTS preload, nosniff, frame denial, immutable asset caching</li><li>Go evidence ledger on PostgreSQL: append-only tables and a hash-chained audit log, with tamper detection proven by integration tests on a real database</li><li>In-browser SHA-256 checker (/verify), Ctrl/⌘+K record search and dark mode on the public site</li><li>Seven-stage AI pipeline and threat model written up as versioned blueprints plus a project audit</li><li>Dataset, BreadcrumbList and canonical metadata published per record page, with an llms.txt for agents</li></ul>
       <h2>Challenges</h2>
       <ul><li>Keeping verification provenance attached to material through publication</li><li>Shipping a large documentation surface without a server-rendering runtime</li><li>Making a claim about an evidence record that survives a public dispute</li></ul>
       <h2>Solutions</h2>
       <ul><li>Static export of the full web tier, served straight from Firebase Hosting</li><li>Blueprint chapters and audit reports kept as versioned reference documents</li><li>Disputes handled as a published challenge register, with per-finding counts merged at build</li></ul>
       <h2>Stack</h2>
-      <p>Next.js · React · TypeScript · Tailwind CSS · Go · Firebase Hosting</p>
+      <p>Next.js · React · TypeScript · Tailwind CSS · Go · PostgreSQL · Firebase Hosting</p>
       <p><a href="https://godseye-app.web.app">Live site</a> · <a href="https://mounir1.github.io/projects/">All projects</a> · <a href="https://mounir1.github.io/#book">Book a call</a></p>
     </main>
     </div>
