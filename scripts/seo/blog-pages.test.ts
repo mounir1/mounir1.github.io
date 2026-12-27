@@ -38,6 +38,9 @@ describe("blog pages", () => {
     expect(ld["@graph"][0].description).toBe("Why.");
     expect(ld["@graph"][0].keywords).toBe("Odoo");
     expect(page.html.match(/name="description" content="([^"]*)"/)![1]).toMatch(/^Why\. By Mounir Abderrahmani/);
+    expect(page.html.match(/property="og:image" content="[^"]*"/g)).toEqual(['property="og:image" content="https://mounir1.github.io/og/blog/odoo-retail.jpg"']);
+    expect(page.html).toContain('<meta name="twitter:image" content="https://mounir1.github.io/og/blog/odoo-retail.jpg">');
+    expect(page.html).toContain('<meta property="og:image:type" content="image/jpeg">');
   });
 
   it("omits empty JSON-LD values and fits long titles", () => {

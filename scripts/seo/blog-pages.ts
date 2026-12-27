@@ -10,6 +10,7 @@
  */
 import { parseMarkdown, postPath, type Inline } from "../../src/lib/blog";
 import { metaDescription, pageTitle } from "../../src/lib/page-meta";
+import { ogCardPath } from "../og/og-card";
 import { absolute, rewriteSubpageHead, SITE, type SitemapExtra } from "./seo-content";
 
 export interface BuildPost {
@@ -154,7 +155,8 @@ export function buildPostPages(baseHtml: string, posts: BuildPost[]): Array<{ pa
       description,
       url,
       image: p.coverImage,
-      imageAlt: p.coverImage ? p.title : `${SITE.name} — ${SITE.jobTitle}`,
+      card: ogCardPath("post", p.slug),
+      imageAlt: `${p.title} · by ${SITE.name}`,
     });
     html = sub(html, /<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">\n${ld}\n    </script>`);
     html = sub(

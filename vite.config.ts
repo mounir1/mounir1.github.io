@@ -4,6 +4,7 @@ import path from "path";
 import { mkdirSync, readFileSync, writeFileSync } from "fs";
 import type { Plugin } from "vite";
 import { buildPostPages, fetchPublishedPosts, postSitemapEntries } from "./scripts/seo/blog-pages";
+import { cardSpecs, writeOgCards } from "./scripts/og/og-images";
 import { buildAdminPage, buildJsonLd, buildLlmsTxt, buildProjectPages, buildSitemap, fillRegion, renderFallbackHtml } from "./scripts/seo/seo-content";
 
 /**
@@ -33,6 +34,9 @@ function seoPlugin(): Plugin {
     async closeBundle() {
       // Published blog posts (public Firestore read; [] when offline).
       const posts = process.env.SEO_SKIP_BLOG === "1" ? [] : await fetchPublishedPosts();
+      // 1200×630 share cards (dist/og/), one per static page; the pages below point at them.
+      const og = await writeOgCards(outDir, cardSpecs(posts));
+      console.log(`[seo] ${og.files.length} share cards in ${og.ms} ms`);
       const postsTxt = posts.length
         ? `\n## Writing\n\n${posts.map((p) => `- [${p.title}](https://mounir1.github.io/blog/${p.slug}/): ${p.excerpt}`).join("\n")}\n`
         : "";

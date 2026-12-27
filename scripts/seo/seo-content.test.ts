@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildAdminPage, buildJsonLd, buildLlmsTxt, buildProjectPages, buildSitemap, fillRegion, renderFallbackHtml, rewriteSubpageHead } from "./seo-content";
+import { buildAdminPage, buildJsonLd, buildLlmsTxt, buildProjectPages, buildSitemap, fillRegion, renderFallbackHtml, rewriteSubpageHead, withCardTags } from "./seo-content";
 
 /** Every value in a JSON-LD tree is present: no "", null, undefined or []. */
 const assertNoEmptyValues = (node: unknown, at = "$"): void => {
@@ -92,9 +92,11 @@ describe("project pages", () => {
       expect(desc.length, desc).toBeLessThanOrEqual(160);
       // hreflang names the page itself, not the home page.
       expect(html.match(/hreflang="[^"]+" href="([^"]*)"/g)!.every((t) => t.endsWith(`href="https://mounir1.github.io${path}"`))).toBe(true);
-      // og-image.jpg's declared size stays only when it is the image in use.
-      const image = html.match(/property="og:image" content="([^"]*)"/)![1];
-      expect(html.includes("og:image:width")).toBe(image === "https://mounir1.github.io/og-image.jpg");
+      // Each page shares its own generated card, never the WebP cover.
+      const card = `https://mounir1.github.io/og/${path.split("/")[2]}.jpg`;
+      expect(html.match(/property="og:image" content="([^"]*)"/g)).toEqual([`property="og:image" content="${card}"`]);
+      expect(html).toContain(`<meta name="twitter:image" content="${card}">`);
+      expect(html).toContain('<meta property="og:image:width" content="1200">');
     }
     expect(new Set(pages.map((p) => p.html.match(/<title>([^<]*)<\/title>/)![1])).size).toBe(pages.length);
     expect(new Set(pages.map((p) => p.html.match(/name="description" content="([^"]*)"/)![1])).size).toBe(pages.length);
@@ -121,6 +123,32 @@ describe("project pages", () => {
     expect(html).toContain('<meta name="description" content="&lt;x&gt;">');
     expect(html).toContain('<meta property="og:image:width" content="1200">');
     expect(html).toContain('<meta name="twitter:image:alt" content="alt">');
+  });
+
+  it("points a page with a card at it, with its size, type and large Twitter preview", () => {
+    const noTwitterCard = base.replace(/<meta name="twitter:card"[^>]*>/, "");
+    const html = rewriteSubpageHead(noTwitterCard, {
+      kind: "test",
+      title: "T",
+      description: "D",
+      url: "https://mounir1.github.io/x/",
+      image: "/cover.webp",
+      card: "/og/x.jpg",
+      imageAlt: 'X "card"',
+    });
+    const one = (re: RegExp) => expect(html.match(new RegExp(re, "g")) ?? [], String(re)).toHaveLength(1);
+    one(/<meta property="og:image" content="https:\/\/mounir1\.github\.io\/og\/x\.jpg">/);
+    one(/<meta name="twitter:image" content="https:\/\/mounir1\.github\.io\/og\/x\.jpg">/);
+    one(/<meta property="og:image:width" content="1200">/);
+    one(/<meta property="og:image:height" content="630">/);
+    one(/<meta property="og:image:type" content="image\/jpeg">/);
+    one(/<meta name="twitter:card" content="summary_large_image">/);
+    one(/<meta property="og:image:alt" content="X &quot;card&quot;">/);
+    one(/<meta name="twitter:image:alt" content="X &quot;card&quot;">/);
+    expect(html.match(/property="og:image"/g)).toHaveLength(1);
+    expect(html).not.toContain("cover.webp");
+    // Idempotent: tags already present are updated, not duplicated.
+    expect(withCardTags(withCardTags(html))).toBe(html);
   });
 
   it("uses a per-entry lastmod in the sitemap when one is given", () => {
