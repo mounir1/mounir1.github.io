@@ -16,8 +16,23 @@ describe("DeferredSection", () => {
       disconnect() {}
     }
     vi.stubGlobal("IntersectionObserver", FakeIO);
+    window.__appPainted = true;
   });
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    window.__appPainted = undefined;
+  });
+
+  it("waits for the app:painted signal before observing", async () => {
+    window.__appPainted = undefined;
+    const { DeferredSection } = await import("./deferred-section");
+    render(<DeferredSection id="experience"><p>Body</p></DeferredSection>);
+    expect(observed).toHaveLength(0);
+    act(() => {
+      window.dispatchEvent(new Event("app:painted"));
+    });
+    expect(observed).toHaveLength(1);
+  });
 
   it("renders an id-carrying placeholder until the section nears the viewport", async () => {
     const { DeferredSection } = await import("./deferred-section");

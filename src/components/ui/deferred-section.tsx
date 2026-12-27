@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { APP_PAINTED_EVENT } from "@/lib/app-painted";
 
 /**
  * Mounts a below-the-fold section only when it nears the viewport, or when
@@ -69,9 +70,23 @@ export function DeferredSection({
       },
       { rootMargin: "1000px 0px" },
     );
-    if (ref.current) io.observe(ref.current);
+    // Start observing only once the page has painted: on a phone the first
+    // section sits inside the 1000 px margin, so it used to fetch and render
+    // its chunk in the middle of the hero's paint and delay the LCP text.
+    const el = ref.current;
+    const observe = () => {
+      if (el) io.observe(el);
+    };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    if (window.__appPainted) observe();
+    else {
+      window.addEventListener(APP_PAINTED_EVENT, observe, { once: true });
+      timer = setTimeout(observe, 3000);
+    }
     return () => {
       window.removeEventListener(REVEAL_ALL, reveal);
+      window.removeEventListener(APP_PAINTED_EVENT, observe);
+      if (timer !== undefined) clearTimeout(timer);
       io.disconnect();
     };
   }, [show]);
