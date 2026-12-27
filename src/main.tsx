@@ -16,20 +16,11 @@ if (typeof window !== 'undefined' && isServiceWorkerDisableRequested(window.loca
   });
 }
 
-// ── Lazy-init Firebase Analytics after the page is fully interactive ──────────
-// The import is dynamic on purpose: `./lib/firebase` statically pulls in
-// firebase/app + firebase/firestore (~380 kB), and a static import here would
-// put that whole chunk on the landing page's critical path to ship a single
-// analytics beacon that fires 3 seconds after `load` anyway.
-if (typeof window !== 'undefined') {
-  window.addEventListener('load', () => {
-    setTimeout(() => {
-      void import('./lib/firebase').then(({ initFirebaseAnalytics }) => {
-        initFirebaseAnalytics();
-      });
-    }, 3000);
-  }, { once: true });
-}
+// Analytics: gtag.js in index.html (after app:painted) is the only tracker.
+// Firebase Analytics used to start here too, 3 s after load, with the SAME
+// measurement ID: a second GA client on one property (risking double
+// page_view counts), plus firebase/analytics and firebaseinstallations calls
+// on every visit. Removed 2026-12-27; do not re-add getAnalytics alongside gtag.
 
 // ── Mount ─────────────────────────────────────────────────────────────────────
 const mount = () =>

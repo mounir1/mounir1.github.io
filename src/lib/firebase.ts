@@ -10,7 +10,6 @@ import { firebaseConfig, hasRequiredConfig, isFirebaseEnabled } from './firebase
 // synchronous entry-point bundle as small as possible.
 // – firebase/auth    → loaded only when Admin page mounts
 // – firebase/storage → loaded only when image-upload is triggered
-// – firebase/analytics → loaded only in production after page is interactive
 
 // The public hooks import isFirebaseEnabled / hasRequiredConfig from
 // ./firebase-config, which carries no firebase/* import, so nothing above the
@@ -86,14 +85,3 @@ export async function getFirebaseStorage() {
   return getStorage(app);
 }
 
-// ─── Lazy analytics loader ────────────────────────────────────────────────────
-export async function initFirebaseAnalytics() {
-  if (!app || !import.meta.env.PROD || typeof window === 'undefined') return;
-  if (!firebaseConfig.measurementId) return;
-  try {
-    const { getAnalytics } = await import('firebase/analytics');
-    getAnalytics(app);
-  } catch {
-    // analytics failure must never break the app
-  }
-}

@@ -69,10 +69,4 @@ describe("firebase config validation", () => {
     });
   });
 
-  describe("initFirebaseAnalytics", () => {
-    it("does not throw in development", { timeout: 20_000 }, async () => {
-      const mod = await import("@/lib/firebase");
-      await expect(mod.initFirebaseAnalytics()).resolves.toBeUndefined();
-    });
-  });
 });
