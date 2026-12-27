@@ -22,7 +22,7 @@ Long-form history and rationale stay in `ROADMAP.md`; this file is the actionabl
 - [x] **First load 148 → 105 kB gz** — dropped unused React Query/Tooltip providers and the catch-all vendor chunk; lazy toaster; below-fold sections start after first paint.
 - [x] **Analytics counted once** — Firebase Analytics ran alongside gtag on the same ID; removed (it was also the flaky booking e2e).
 - [x] **Testimonial requests** — /testimonial form, Admin → Testimonials → Submissions (approve/edit/reject), Copy request link, Telegram ping.
-- [ ] **Deploy the testimonial rules and Worker** (Priority: High) (Agent: owner) — `npx firebase-tools deploy --only firestore:rules --project mounircvapp`, then `cd workers/telegram-notify && npx wrangler deploy`. Until then the form falls back to "email it to me".
+- [x] **Testimonial rules and Worker deployed 2026-12-27** — live check: valid anonymous submission accepted, wrong status / short text / extra field / public read refused; test doc deleted. Worker version 158afe53, crons unchanged.
 - [ ] **Hero LCP: render delay is ~87% of LCP** (Priority: Medium) — make the static #seo-fallback hero match the real hero so LCP happens before React runs.
 - [ ] **Remove unused `@tanstack/react-query` and `components/ui/tooltip.tsx`** (Priority: Low) — needs a working npm.
 - [ ] **Re-scrape share previews** (Priority: Low) (Agent: owner) — LinkedIn Post Inspector / Facebook Sharing Debugger cache the old og:image.
