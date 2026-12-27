@@ -9,6 +9,12 @@ Long-form history and rationale stay in `ROADMAP.md`; this file is the actionabl
 
 ## Tasks
 
+### Testimonial requests 2026-12-27 (branch tune/testimonials)
+- [x] **Collect testimonials from clients** — unlisted `/testimonial/` page (noindex, `?project=<slug>` prefill), `testimonial_submissions` (public create-only, strict rules + emulator tests), Admin → Testimonials → Submissions (Approve / Edit & approve / Reject / Trash, pending badge, Copy request link per project), Telegram `testimonial` kind.
+- [ ] **Deploy firestore.rules** (Priority: High) (Agent: owner) — until then the form gets permission-denied and shows the "email it to me" fallback.
+- [ ] **Deploy the Worker** (Priority: Medium) (Agent: owner) — `cd workers/telegram-notify && npx wrangler deploy`; the deployed Worker answers 400 to the new kind (submission is still saved).
+- [ ] **Send the request link to past clients** (Priority: High) (Agent: owner) — Admin → Testimonials → Copy request link.
+
 ### Parallel tuning round 2026-12-25 (5 sessions, merged in 60c4f138)
 - [x] **SEO** — robots.txt: named crawlers were allowed into /admin (a crawler obeys only its most specific group); titles ≤ 60 / descriptions 120–160 on every page; WebSite JSON-LD; per-page hreflang (pointed at / before); blog lastmod; llms.txt About section.
 - [x] **Accessibility** — contact form validates in place (error summary, focus to first invalid field, announced status), named time slots, AA contrast in the light theme (primary 40% → 33% lightness), site-wide focus outline, heading order; `scripts/a11y-audit.mjs` (0 findings, both themes).

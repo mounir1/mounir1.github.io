@@ -150,6 +150,25 @@ describe("admin", () => {
   });
 });
 
+describe("testimonial request page", () => {
+  it("serves a noindex form, prefills the project and validates without submitting", async () => {
+    const { page, errors } = await openPage(browser);
+    // No status check: after the earlier tests the service worker answers navigations.
+    await page.goto(`${BASE}/testimonial/?project=nava-pms`, { waitUntil: "load" });
+    await until(() => page.$("#tf-name"), 20_000);
+    expect(await page.evaluate(() => document.querySelector("h1")?.textContent)).toMatch(/How was working together/);
+    expect(await page.evaluate(() => document.title)).toBe("Share your feedback — Mounir Abderrahmani");
+    expect(await page.evaluate(() => [...document.querySelectorAll('meta[name="robots"]')].map((m) => m.getAttribute("content")))).toEqual(["noindex"]);
+    expect(await page.$eval("#tf-project", (i) => (i as HTMLInputElement).value)).toBe("Nava PMS");
+    // Empty submit only: this build talks to the production Firestore.
+    await page.click("button[type=submit]");
+    await until(() => page.evaluate(() => (/fields need attention/.test(document.body.innerText) ? true : null)));
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe("tf-name");
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+});
+
 describe("keyboard and screen readers", () => {
   it("offers a skip link first, and the mobile menu reports and closes on Escape", async () => {
     const { page } = await openPage(browser, { width: 375, height: 812 });
