@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Google Analytics. The dataLayer stub records the pageview immediately;
+         gtag.js (~180 KB) is fetched only after the app has painted
+         (afterAppPaint) so it never competes with the app's own JS and the LCP
+         text. window load is too early: lazy route chunks are not part of it.
+         Queued events are replayed when gtag.js arrives. -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-96R4Z44Y80');
+      // Runs cb once the app signals "painted" (src/lib/app-painted.ts) and the
+      // browser is idle; falls back to 6 s after load so it always runs.
+      window.afterAppPaint = function (cb) {
+        var done = false;
+        var go = function () {
+          if (done) return;
+          done = true;
+          if ('requestIdleCallback' in window) requestIdleCallback(cb, { timeout: 3000 });
+          else setTimeout(cb, 1500);
+        };
+        if (window.__appPainted) return go();
+        window.addEventListener('app:painted', go, { once: true });
+        window.addEventListener('load', function () { setTimeout(go, 6000); });
+      };
+      window.afterAppPaint(function () {
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-96R4Z44Y80';
+        document.head.appendChild(s);
+      });
+    </script>
+
+    <!-- Primary Meta Tags -->
+    <title>Projects: Hotel ERP, Magento &amp; React — Mounir Abderrahmani</title>
+    <meta name="description" content="Every project by Mounir Abderrahmani: hotel ERP and PMS front-ends, Magento 2 e-commerce, enterprise integrations and open-source tools.">
+    <meta name="author" content="Mounir Abderrahmani">
+    <meta name="keywords" content="Mounir Abderrahmani, Senior Full Stack Developer, React Expert, Node.js Developer, TypeScript Developer, Magento Developer, Firebase Expert, ERP Integration, Web Developer Algeria">
+
+    <!-- SEO -->
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+
+    <!-- Google Search Console verification — token issued 2026-10-07 for the
+         mounir1.github.io property. Verified in search.google.com/search-console. -->
+    <meta name="google-site-verification" content="kxMPNfpAe9TOJsGv7L1KD-63oueutiC3V-HLN_vyeIs">
+
+    <!-- Canonical -->
+    <link rel="canonical" href="https://mounir1.github.io/projects/">
+
+    <!-- LCP image. The hero avatar is the largest contentful paint on both
+         form factors, but it is rendered by React inside a lazy section tree,
+         so the browser would not discover it until after the JS has executed.
+         Preloading it here starts the request in parallel with the CSS and the
+         entry chunk instead of after them. ~12 KB — cheap enough to be worth
+         it unconditionally. -->
+
+    <!-- Open Graph. /og/home.jpg is the share card the build renders into dist/og/
+         (scripts/og); every static page gets its own card the same way. -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://mounir1.github.io/projects/">
+    <meta property="og:title" content="Projects: Hotel ERP, Magento &amp; React — Mounir Abderrahmani">
+    <meta property="og:description" content="Every project by Mounir Abderrahmani: hotel ERP and PMS front-ends, Magento 2 e-commerce, enterprise integrations and open-source tools.">
+    <meta property="og:image" content="https://mounir1.github.io/og/projects.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Selected projects · Mounir Abderrahmani">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:site_name" content="Mounir Abderrahmani Portfolio">
+    <meta property="og:locale" content="en_US">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://mounir1.github.io/projects/">
+    <meta name="twitter:title" content="Projects: Hotel ERP, Magento &amp; React — Mounir Abderrahmani">
+    <meta name="twitter:description" content="Every project by Mounir Abderrahmani: hotel ERP and PMS front-ends, Magento 2 e-commerce, enterprise integrations and open-source tools.">
+    <meta name="twitter:image" content="https://mounir1.github.io/og/projects.jpg">
+    <meta name="twitter:image:alt" content="Selected projects · Mounir Abderrahmani">
+    <meta name="twitter:creator" content="@mounir1badi">
+    <meta name="twitter:site" content="@mounir1badi">
+
+    <!-- Schema.org structured data — generated from src/data at build time
+         (scripts/seo/seo-content.ts). Edit the seed data, not this block. -->
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "@id": "https://mounir1.github.io/projects/#page",
+      "url": "https://mounir1.github.io/projects/",
+      "name": "Projects: Hotel ERP, Magento & React — Mounir Abderrahmani",
+      "description": "Every project by Mounir Abderrahmani: hotel ERP and PMS front-ends, Magento 2 e-commerce, enterprise integrations and open-source tools.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@type": "WebSite",
+        "@id": "https://mounir1.github.io/#website",
+        "name": "Mounir Abderrahmani",
+        "url": "https://mounir1.github.io/"
+      },
+      "about": {
+        "@type": "Person",
+        "@id": "https://mounir1.github.io/#person",
+        "name": "Mounir Abderrahmani",
+        "url": "https://mounir1.github.io"
+      },
+      "mainEntity": {
+        "@id": "https://mounir1.github.io/projects/#list"
+      },
+      "breadcrumb": {
+        "@id": "https://mounir1.github.io/projects/#breadcrumb"
+      }
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://mounir1.github.io/projects/#list",
+      "name": "Projects",
+      "numberOfItems": 26,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "url": "https://mounir1.github.io/projects/nava-pms/",
+          "name": "Nava PMS — Hospitality Property Management Front-End"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "url": "https://mounir1.github.io/projects/webex-oweb-cloud/",
+          "name": "WebEX (OWeb Cloud) — Multi-Tenant Hotel ERP Suite"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "url": "https://mounir1.github.io/projects/mab-modules-suite/",
+          "name": "MAB Modules Suite — 28 Magento 2 Extensions for Algeria"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "url": "https://mounir1.github.io/projects/it-collaborator/",
+          "name": "IT Collaborator — Networking & Security Training Platform"
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "url": "https://mounir1.github.io/projects/technostationery-com/",
+          "name": "TechnoStationery.com — Production Magento 2 Store"
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "url": "https://mounir1.github.io/projects/mab-erp/",
+          "name": "Mab ERP — Algerian Enterprise Resource Planning (Founder)"
+        },
+        {
+          "@type": "ListItem",
+          "position": 7,
+          "url": "https://mounir1.github.io/projects/mabcoin-mab-arena/",
+          "name": "MabCoin / Mab Arena — Reasoning-Rating Platform (Founder)"
+        },
+        {
+          "@type": "ListItem",
+          "position": 8,
+          "url": "https://mounir1.github.io/projects/akeneo-pim/",
+          "name": "Akeneo PIM — Production Deployment & Hardening"
+        },
+        {
+          "@type": "ListItem",
+          "position": 9,
+          "url": "https://mounir1.github.io/projects/techno-etl/",
+          "name": "Techno-ETL — Media & Data Management Platform"
+        },
+        {
+          "@type": "ListItem",
+          "position": 10,
+          "url": "https://mounir1.github.io/projects/ogent/",
+          "name": "Ogent — Otello AI Agent (MCP Server for Hospitality ERP)"
+        },
+        {
+          "@type": "ListItem",
+          "position": 11,
+          "url": "https://mounir1.github.io/projects/technostationery-dashboard/",
+          "name": "TechnoStationery Dashboard — Operations & Monitoring Hub"
+        },
+        {
+          "@type": "ListItem",
+          "position": 12,
+          "url": "https://mounir1.github.io/projects/cloudweb/",
+          "name": "CloudWeb — Hotel Multi-Service Web Platform"
+        },
+        {
+          "@type": "ListItem",
+          "position": 13,
+          "url": "https://mounir1.github.io/projects/hotech-builder/",
+          "name": "Hotech Builder — Tourism Website Development Platform"
+        },
+        {
+          "@type": "ListItem",
+          "position": 14,
+          "url": "https://mounir1.github.io/projects/hotech-website/",
+          "name": "Hotech Website — Server-Rendered Hotel Website Engine"
+        },
+        {
+          "@type": "ListItem",
+          "position": 15,
+          "url": "https://mounir1.github.io/projects/mdm-application/",
+          "name": "MDM Application — Master Data Management with Azure AD"
+        },
+        {
+          "@type": "ListItem",
+          "position": 16,
+          "url": "https://mounir1.github.io/projects/noor-al-maarifa/",
+          "name": "Noor Al Maarifa — Educational Institute Website"
+        },
+        {
+          "@type": "ListItem",
+          "position": 17,
+          "url": "https://mounir1.github.io/projects/webcms/",
+          "name": "WebCMS — Hotel Content Management System"
+        },
+        {
+          "@type": "ListItem",
+          "position": 18,
+          "url": "https://mounir1.github.io/projects/aquafine/",
+          "name": "AquaFine — Static Brand Site on Firebase Hosting"
+        },
+        {
+          "@type": "ListItem",
+          "position": 19,
+          "url": "https://mounir1.github.io/projects/jskit/",
+          "name": "JSKit — Sencha Ext JS + Firebase ERP Platform"
+        },
+        {
+          "@type": "ListItem",
+          "position": 20,
+          "url": "https://mounir1.github.io/projects/my-date/",
+          "name": "My Date — Historical Date Explorer (mydate.app)"
+        },
+        {
+          "@type": "ListItem",
+          "position": 21,
+          "url": "https://mounir1.github.io/projects/quickkeep/",
+          "name": "QuickKeep — Offline-First Personal Workspace PWA"
+        },
+        {
+          "@type": "ListItem",
+          "position": 22,
+          "url": "https://mounir1.github.io/projects/hotech-cross-app-e2e-suite/",
+          "name": "HoTech Cross-App E2E Suite — Playwright Regression Harness"
+        },
+        {
+          "@type": "ListItem",
+          "position": 23,
+          "url": "https://mounir1.github.io/projects/developer-portfolio/",
+          "name": "Developer Portfolio — React + Firebase with Admin CMS"
+        },
+        {
+          "@type": "ListItem",
+          "position": 24,
+          "url": "https://mounir1.github.io/projects/magento-erp-etl-scripts/",
+          "name": "Magento ↔ ERP ETL Scripts — TechnoStationery Data Pipelines"
+        },
+        {
+          "@type": "ListItem",
+          "position": 25,
+          "url": "https://mounir1.github.io/projects/domino-table/",
+          "name": "Domino Table — Offline-First Score Counter PWA"
+        },
+        {
+          "@type": "ListItem",
+          "position": 26,
+          "url": "https://mounir1.github.io/projects/god-eye/",
+          "name": "GOD EYE — AI Evidence Handling & Verification Platform"
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://mounir1.github.io/projects/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://mounir1.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Projects",
+          "item": "https://mounir1.github.io/projects/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+
+    <!-- Mobile -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Mounir Abderrahmani">
+    <meta name="theme-color" content="#0ea5e9">
+
+    <!-- No Google Fonts are used (the stack is system-ui/JetBrains with a
+         local fallback), so the two font preconnects that used to sit here were
+         pure handshake cost — a DNS lookup, TCP and TLS to two hosts whose
+         bytes nothing on the page ever requests. Deleted. -->
+    <!-- Preconnect -->
+    <link rel="preconnect" href="https://www.googletagmanager.com">
+    <link rel="dns-prefetch" href="https://firebase.googleapis.com">
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/svg+xml" href="/mounir-icon.svg">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon-180x180.png">
+    <link rel="manifest" href="/site.webmanifest">
+
+    <!-- hreflang -->
+    <link rel="alternate" hreflang="en" href="https://mounir1.github.io/projects/">
+    <link rel="alternate" hreflang="x-default" href="https://mounir1.github.io/projects/">
+
+    <!-- Social -->
+    <link rel="me" href="https://github.com/mounir1">
+    <link rel="me" href="https://linkedin.com/in/mounir1badi">
+  <!-- AdSense verification snippet.
+         Submitted in AdSense as both mounir1.github.io and mounircvapp.web.app.
+
+         This is deliberately NOT an eager script tag in head. Nothing on the site
+         serves ads (no adsbygoogle ins element, no adsbygoogle push call, auto-ads
+         off — that protects CLS and avoids accidental clicks near nav/controls),
+         and the account was not approved, so this tag only ever paid for an extra
+         origin: a DNS lookup, TLS handshake and ~100 kB of third-party JS on the
+         critical path of every page view, for zero rendered output.
+
+         It loads after the app has painted + an idle slot (window.afterAppPaint,
+         defined with the gtag stub above), so the portfolio's own CSS, JS and
+         LCP win the bandwidth race and the site keeps the verification benefit. Googlebot renders JS, so the crawler still sees
+         the tag. If AdSense verification ever reports the snippet missing, restore
+         the eager <script> in <head> — that is the only thing this deferral risks. -->
+    <!-- 2026-12-24: verification moved to the meta tag AdSense accepts, so it no
+         longer depends on the script at all. The script now waits for the
+         visitor's first scroll, tap or key press: it renders nothing, and on
+         project pages it was ~200 ms of main-thread work and 116 KB unused JS
+         landing in the middle of the page load. -->
+    <meta name="google-adsense-account" content="ca-pub-5481732981503859">
+    <script>
+      (function () {
+        var events = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
+        var load = function () {
+          events.forEach(function (e) { window.removeEventListener(e, load, true); });
+          window.afterAppPaint(function () {
+            var s = document.createElement('script');
+            s.async = true;
+            s.crossOrigin = 'anonymous';
+            s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5481732981503859';
+            document.head.appendChild(s);
+          });
+        };
+        events.forEach(function (e) { window.addEventListener(e, load, { capture: true, passive: true, once: true }); });
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/js/index-DEvd9TS5.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/js/rolldown-runtime-BkTYQBJ3.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/react-vendor-BRanfLT5.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/router-vendor-MveKZuX6.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/theming-vendor-yqFA-Ult.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/utils-vendor-CgL0bujB.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/createLucideIcon-lkV5LnQC.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/dist-BAdLfys1.js">
+    <link rel="stylesheet" crossorigin href="/assets/css/index-Cn5w1tNm.css">
+      <link rel="modulepreload" crossorigin href="/assets/js/ProjectsIndex-B02tNkXh.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/subpage-header-B-D1Pjh6.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/project-slug-DwuFzUTc.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/project-display-DATKTyYZ.js">
+    <link rel="modulepreload" crossorigin href="/assets/js/project-filters-B2K_Itfa.js">
+  </head>
+
+  <body>
+    <!-- GitHub Pages SPA routing: restore path after 404.html redirect -->
+    <script>
+      (function () {
+        var r = sessionStorage.getItem('spa_redirect');
+        if (r) {
+          sessionStorage.removeItem('spa_redirect');
+          try {
+            var d = JSON.parse(r);
+            if (d.path && d.path !== '/') {
+              window.history.replaceState(null, '', d.path + (d.query || '') + (d.hash || ''));
+            }
+          } catch (e) {}
+        }
+      })();
+    </script>
+    <!--
+      Crawler-visible content.
+
+      This portfolio is a React SPA. Ad/search crawlers do NOT execute JavaScript,
+      so without static text here they see an empty page — the shape Google
+      disables ad serving on ("content that we cannot evaluate") and the shape that
+      trips "low value content" rejections.
+
+      It lives INSIDE #root, not beside it, and that placement is the whole point:
+      createRoot().render() clears the container's existing children, so React
+      replaces this markup in place. As a sibling of #root the app mounted *above*
+      it — pushing it down the page — and a 1200 ms timer then deleted it, pulling
+      everything back up: two layout shifts scored as CLS, plus a timer competing
+      with first paint. Both are gone. If React fails to mount the text simply
+      stays, which is the better failure mode for a crawler anyway.
+
+      Content mirrors the real portfolio sections and is factual — no invented
+      employers, credentials or metrics.
+    -->
+    <div id="root">
+    <main id="seo-fallback" style="max-width:52rem;margin:0 auto;padding:2.5rem 1.25rem;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.65;">
+      <p><a href="https://mounir1.github.io/">Mounir Abderrahmani</a> › Projects</p>
+      <h1 style="font-size:1.9rem;margin:0 0 .5rem;">Projects</h1>
+      <p>Production systems for hospitality, retail and enterprise clients, plus the open-source and side projects behind them. Search by name or technology, or filter by category.</p>
+      <h2>API Development</h2>
+      <ul>
+        <li><a href="/projects/magento-erp-etl-scripts/">Magento ↔ ERP ETL Scripts — TechnoStationery Data Pipelines</a> — Operational Node.js job scripts that extract, reshape and bulk-update the TechnoStationery Magento 2 catalogue, order and shipping data through the store's REST V1 API, emitting analyst-ready CSV instead of demo fixtures.</li>
+      </ul>
+      <h2>Data Platform</h2>
+      <ul>
+        <li><a href="/projects/techno-etl/">Techno-ETL — Media &amp; Data Management Platform</a> — Enterprise media and data management system integrating MDM with Magento for inventory/price synchronization, Kanban task management, and real-time operational monitoring across multiple channels.</li>
+      </ul>
+      <h2>DevOps &amp; Infrastructure</h2>
+      <ul>
+        <li><a href="/projects/hotech-cross-app-e2e-suite/">HoTech Cross-App E2E Suite — Playwright Regression Harness</a> — Playwright suite that drives three HoTech front-ends together — WebEX, Builder and Website — so the integration contract between them is covered by one run instead of by three per-app suites that all pass while the seam is broken.</li>
+      </ul>
+      <h2>E-commerce</h2>
+      <ul>
+        <li><a href="/projects/mab-modules-suite/">MAB Modules Suite — 28 Magento 2 Extensions for Algeria</a> — Suite of 28 professional Magento 2.4 extensions built for the Algerian e-commerce market (20 deployed on the live TechnoStationery.com store): Yalidine carrier integration (165+ delivery centers, all 58 wilayas), multi-source inventory, checkout customization, Firebase social login, and WebPush notifications.</li>
+        <li><a href="/projects/technostationery-com/">TechnoStationery.com — Production Magento 2 Store</a> — Live Magento 2 e-commerce store for Algeria's Techno Stationery — office supplies and stationery retail with Yalidine shipping, localized checkout, multi-source inventory, and a French/Arabic-ready storefront. Powered by the MAB Modules Suite.</li>
+        <li><a href="/projects/akeneo-pim/">Akeneo PIM — Production Deployment &amp; Hardening</a> — Production Akeneo PIM 6.0 installation for Techno Stationery product information management — PHP 8.3, MariaDB, Elasticsearch, Redis, Varnish. Includes documented security remediation (malware removal) and system stabilization; product data has since moved to Akeneo's SaaS edition.</li>
+      </ul>
+      <h2>Education Technology</h2>
+      <ul>
+        <li><a href="/projects/noor-al-maarifa/">Noor Al Maarifa — Educational Institute Website</a> — Website for the Noor Al Maarifa educational institute — course presentation, enrollment contact flows, and a bilingual Arabic/French-friendly experience.</li>
+      </ul>
+      <h2>Enterprise Integration</h2>
+      <ul>
+        <li><a href="/projects/mab-erp/">Mab ERP — Algerian Enterprise Resource Planning (Founder)</a> — Founder project: a complete ERP for Algerian businesses built with Go + Vue 3 and shipped as a single self-contained binary — the only external dependency is PostgreSQL. Native SCF accounting, IRG/CNAS payroll, and G50/G29 tax compliance out of the box.</li>
+        <li><a href="/projects/mdm-application/">MDM Application — Master Data Management with Azure AD</a> — Master Data Management application for managing product and supplier data, featuring Azure Active Directory authentication, role-based access, and automated PPTX report generation.</li>
+        <li><a href="/projects/jskit/">JSKit — Sencha Ext JS + Firebase ERP Platform</a> — Open-source JavaScript ERP platform built on Sencha Ext JS with Firebase — Material Design theming, 23+ business packages, multi-language support, and runtime Firebase project switching.</li>
+      </ul>
+      <h2>Hospitality Solutions</h2>
+      <ul>
+        <li><a href="/projects/nava-pms/">Nava PMS — Hospitality Property Management Front-End</a> — React + TypeScript property-management front-end for the OREST hospitality backend (HoTech ecosystem). MVP centers on a Room Rack calendar built on the Syncfusion Scheduler, with mock-first development via MSW and 90%+ logic-layer coverage enforced in Vitest.</li>
+        <li><a href="/projects/webex-oweb-cloud/">WebEX (OWeb Cloud) — Multi-Tenant Hotel ERP Suite</a> — HoTech's flagship hotel ERP front-end: a Sencha Ext JS 8 single-page application covering front office, reservations, rooms, POS, sales, stock, accounting, HR, CRM and statistics on one multi-tenant platform, running on the OREST hospitality API. In continuous production development since 2017.</li>
+        <li><a href="/projects/ogent/">Ogent — Otello AI Agent (MCP Server for Hospitality ERP)</a> — Spring AI MCP platform that turns the Otello hospitality ERP into AI-callable tooling — 167 typed tools across reservations, CRM, rooms, folios, POS, stock and HR, with RAG knowledge retrieval, human-in-the-loop approved writes and multi-model reasoning (Claude, OpenAI gateway, Gemini). Live in production at ogent.hotech.app.</li>
+        <li><a href="/projects/cloudweb/">CloudWeb — Hotel Multi-Service Web Platform</a> — Next.js-based hotel multi-service platform providing Websites, Internet Booking Engine (IBE), E-Payment, E-Concierge, Surveys, HGR, HR, and Loyalty modules — integrating with the OREST hospitality ERP.</li>
+        <li><a href="/projects/hotech-builder/">Hotech Builder — Tourism Website Development Platform</a> — GrapesJS + React drag-and-drop website and CMS builder for hotel and tourism businesses — enabling non-technical staff to create and manage branded property websites.</li>
+        <li><a href="/projects/hotech-website/">Hotech Website — Server-Rendered Hotel Website Engine</a> — Go (Fiber) + Jet server-rendered website engine that generates high-performance hotel websites from OREST data — serving as the public-facing web layer for the HoTech platform.</li>
+        <li><a href="/projects/webcms/">WebCMS — Hotel Content Management System</a> — Vue 3 + Go content management system for hotel websites — providing drag-and-drop page building (GrapesJS), real-time content editing, and a Go backend for high-performance API serving.</li>
+      </ul>
+      <h2>Mobile Application</h2>
+      <ul>
+        <li><a href="/projects/domino-table/">Domino Table — Offline-First Score Counter PWA</a> — Mobile-first domino score counter built as an installable PWA. Live multi-player scoring that keeps working with no connection — the whole point of a score counter is that it must not fail halfway through a game on a bad network.</li>
+      </ul>
+      <h2>Training / Education</h2>
+      <ul>
+        <li><a href="/projects/it-collaborator/">IT Collaborator — Networking &amp; Security Training Platform</a> — Interactive training platform for networking and information security — interactive simulators (network, alarm, IP calculator), real-time progress tracking, quizzes, and an admin dashboard with Arabic/RTL support.</li>
+      </ul>
+      <h2>Web Application</h2>
+      <ul>
+        <li><a href="/projects/mabcoin-mab-arena/">MabCoin / Mab Arena — Reasoning-Rating Platform (Founder)</a> — Founder project: an edge-native platform for capturing and rating human reasoning sessions. Cloudflare Workers + Hono + D1 multi-tenant backend, a remote MCP server exposing 12 tools, and a live Telegram developer console — 89/89 automated checks passing.</li>
+        <li><a href="/projects/technostationery-dashboard/">TechnoStationery Dashboard — Operations &amp; Monitoring Hub</a> — Internal operations dashboard for Techno Stationery: task management, live server monitoring, Telegram alerting, and AI-assisted operational reporting via Cloudflare Workers AI.</li>
+        <li><a href="/projects/aquafine/">AquaFine — Static Brand Site on Firebase Hosting</a> — Brand and marketing site for an Algerian beverage label, shipped as a dependency-free static build on Firebase Hosting. One-year immutable caching scoped to hashed asset directories, strict security headers, clean-URL routing, and a sharp-powered image pipeline.</li>
+        <li><a href="/projects/my-date/">My Date — Historical Date Explorer (mydate.app)</a> — Live web app that turns any calendar date into a historical voyage: multi-calendar metrology, live API feeds, an archival timeline and a curatorial AI synthesis engine. Deployed on Firebase Hosting with search-console verification, a sitemap written for an SPA and a full SEO pass.</li>
+        <li><a href="/projects/quickkeep/">QuickKeep — Offline-First Personal Workspace PWA</a> — Installable personal workspace for notes, tasks, checklists, projects and tickets. React 19 + Vite 8 + Tailwind v4 on Firebase Auth/Firestore: works with no connection, rehydrates from a local cache, and stays in sync across tabs and devices through Firestore onSnapshot listeners.</li>
+        <li><a href="/projects/developer-portfolio/">Developer Portfolio — React + Firebase with Admin CMS</a> — This site: a data-driven portfolio with a full Firebase-backed admin dashboard — projects, experience, skills, and settings are all managed live from /admin with Firestore sync and auto-seeding.</li>
+        <li><a href="/projects/god-eye/">GOD EYE — AI Evidence Handling &amp; Verification Platform</a> — Evidence intake, verification and publication platform for human-rights material, where submitted material becomes reviewed, source-linked findings rather than verdicts. The Next.js static front end is live with a 60-finding showcase; behind it a Go service and Postgres schema are scaffolded, and the seven-stage AI pipeline exists as blueprints, not code.</li>
+      </ul>
+      <p><a href="https://mounir1.github.io/">Home</a> · <a href="https://mounir1.github.io/#book">Book a call</a></p>
+    </main>
+    </div>
+
+    <!-- Vite injects the correct hashed asset paths at build time -->
+  </body>
+</html>

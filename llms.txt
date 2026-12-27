@@ -14,7 +14,7 @@
 
 - [Experience](https://mounir1.github.io/#experience): roles, achievements and technologies.
 - [Skills](https://mounir1.github.io/#skills): proficiency by technology.
-- [Projects](https://mounir1.github.io/#projects): selected work with live links and case notes.
+- [Projects](https://mounir1.github.io/projects/): every project on one page, by category, with live links and case notes.
 - [Book a call](https://mounir1.github.io/#book): pick a time for a 15–60 minute video or phone call.
 - [CV (PDF)](https://mounir1.github.io/Mounir_Abderrahmani_Resume.pdf)
 

@@ -1,0 +1,1 @@
+import{n as e}from"./createLucideIcon-lkV5LnQC.js";import{t as a}from"./react-vendor-BRanfLT5.js";var r=a();function s({className:a,...s}){return(0,r.jsx)("div",{className:e("animate-pulse rounded-md bg-muted",a),...s})}export{s as t};

@@ -1,0 +1,1 @@
+var e={active:"Live",completed:"Completed","in-development":"In development","in-progress":"In progress",maintenance:"Maintenance",archived:"Archived"};export{e as t};
