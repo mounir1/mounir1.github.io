@@ -121,7 +121,7 @@ commits reachable, a deleted branch does not.
 - **Framework:** React 18 + TypeScript 5.8 + Vite 8 (Rolldown)
 - **UI:** shadcn/ui + Radix UI + Tailwind CSS 3
 - **Backend:** Firebase (Auth + Firestore + Analytics)
-- **State:** TanStack React Query (server state) + React hooks (local)
+- **State:** React hooks over Firestore snapshots (no React Query: it was installed but never used, see decision 1b)
 - **Routing:** React Router DOM v7
 - **Forms:** React Hook Form + Zod validation
 
@@ -129,14 +129,14 @@ commits reachable, a deleted branch does not.
 
 ```
 src/
-├── App.tsx                  # Root: QueryClientProvider + Router
+├── App.tsx                  # Root: ThemeProvider + Router (+ deferred Toaster)
 ├── main.tsx                 # Entry point
 ├── components/
 │   ├── admin/               # Admin dashboard components
 │   │   └── tabs/            # Admin tab panels (Projects, Skills, etc.)
 │   ├── sections/            # Public site sections (Hero, Projects, Contact...)
 │   └── ui/                  # shadcn/ui primitives
-├── hooks/                   # React Query hooks (useProjects, useSkills, etc.)
+├── hooks/                   # Data hooks (seed data + Firestore subscription) (useProjects, useSkills, etc.)
 ├── lib/services/            # External API services (brandfetch)
 ├── pages/                   # Route-level pages (Index, Admin)
 ├── utils/                   # SW registration, DB uploader
@@ -177,6 +177,20 @@ src/
    scroll/tap/key, then afterAppPaint. For afterAppPaint, window `load` is too early because lazy route chunks are not
    part of it. Verify with `node scripts/measure-critical-path.mjs` (asserts
    no `firebase-vendor` `modulepreload`).
+
+1b. **No catch-all vendor chunk; no unused providers on first paint** — in
+   Rolldown a `manualChunks` group also captures its modules' dependencies, so
+   the old `node_modules/ → misc-vendor` fallback dragged react-dom into a chunk
+   with floating-ui, react-remove-scroll and tslib (used only by lazy dialogs),
+   and `icons-vendor` shipped every admin icon. Only react, router, firebase,
+   forms, utils and theming are grouped now; Radix, lucide and the rest split
+   with their importers. `App.tsx` mounts no `QueryClientProvider` (nothing
+   calls `useQuery`) and no `TooltipProvider` (no Tooltip is rendered); the
+   Radix Toaster is lazy and mounts after `app:painted` or on the first toast.
+   2026-12-27: critical path 148 → 103 kB gz; local mobile Lighthouse
+   (interleaved A/B, 5 runs) 74 → 86, TBT 650 → 310 ms. Adding a provider
+   back to `App.tsx` puts its whole library on every page's first paint:
+   check `node scripts/measure-critical-path.mjs` before and after.
 
 2. **Lazy-loaded sections** — Below-fold sections (Experience, Skills, Projects,
    etc.) use `React.lazy()` with per-section Error Boundaries for resilience.
