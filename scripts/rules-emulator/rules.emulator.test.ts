@@ -101,6 +101,77 @@ describe.skipIf(!enabled)("firestore.rules (emulator)", () => {
     });
   });
 
+  describe("testimonial submissions", () => {
+    const sub = (extra: Record<string, unknown> = {}) => ({
+      name: "Ada Lovelace",
+      role: "CTO",
+      company: "Analytical Engines",
+      url: "https://linkedin.com/in/ada",
+      project: "Store migration",
+      projectSlug: "nava-pms",
+      rating: 5,
+      content: "Mounir rebuilt our checkout in three weeks and it has been rock solid since.",
+      consent: true,
+      status: "pending",
+      createdAt: Date.now(),
+      ...extra,
+    });
+    const add = (data: Record<string, unknown>) => addDoc(collection(visitor(), "testimonial_submissions"), data);
+    const without = (key: string) => {
+      const d: Record<string, unknown> = sub();
+      delete d[key];
+      return d;
+    };
+
+    it("accepts a complete submission and a minimal one from a visitor", async () => {
+      await assertSucceeds(add(sub()));
+      const minimal = sub();
+      for (const k of ["company", "url", "project", "projectSlug", "rating"]) delete (minimal as Record<string, unknown>)[k];
+      await assertSucceeds(add(minimal));
+    });
+    it("requires name, role, content, consent, status and createdAt", async () => {
+      for (const k of ["name", "role", "content", "consent", "status", "createdAt"]) await assertFails(add(without(k)));
+    });
+    it("rejects unknown fields, forged status and missing consent", async () => {
+      await assertFails(add(sub({ featured: true })));
+      await assertFails(add(sub({ status: "approved" })));
+      await assertFails(add(sub({ consent: false })));
+      await assertFails(add(sub({ createdAt: "now" })));
+    });
+    it("enforces sizes, URL scheme, slug shape and rating range", async () => {
+      await assertFails(add(sub({ content: "Too short." })));
+      await assertFails(add(sub({ content: "x".repeat(1201) })));
+      await assertSucceeds(add(sub({ content: "x".repeat(1200) })));
+      await assertFails(add(sub({ name: "" })));
+      await assertFails(add(sub({ name: "x".repeat(101) })));
+      await assertFails(add(sub({ role: "x".repeat(101) })));
+      await assertFails(add(sub({ company: "x".repeat(121) })));
+      await assertFails(add(sub({ project: "x".repeat(121) })));
+      await assertFails(add(sub({ url: "javascript:alert(1)" })));
+      await assertFails(add(sub({ url: `https://${"x".repeat(300)}` })));
+      await assertFails(add(sub({ projectSlug: "Bad Slug" })));
+      await assertFails(add(sub({ rating: 0 })));
+      await assertFails(add(sub({ rating: 6 })));
+      await assertFails(add(sub({ rating: 4.5 })));
+    });
+    it("keeps submissions private and owner-moderated", async () => {
+      await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), "testimonial_submissions/s1"), sub()));
+      await assertFails(getDoc(doc(visitor(), "testimonial_submissions/s1")));
+      await assertFails(getDocs(collection(visitor(), "testimonial_submissions")));
+      await assertFails(getDoc(doc(unverified(), "testimonial_submissions/s1")));
+      await assertFails(updateDoc(doc(visitor(), "testimonial_submissions/s1"), { status: "approved" }));
+      await assertFails(updateDoc(doc(stranger(), "testimonial_submissions/s1"), { status: "approved" }));
+      await assertFails(deleteDoc(doc(visitor(), "testimonial_submissions/s1")));
+      await assertSucceeds(getDocs(collection(owner(), "testimonial_submissions")));
+      await assertSucceeds(updateDoc(doc(owner(), "testimonial_submissions/s1"), { status: "approved", reviewedAt: Date.now(), testimonialId: "t1" }));
+      await assertSucceeds(deleteDoc(doc(owner(), "testimonial_submissions/s1")));
+    });
+    it("lets the owner restore any shape from Trash, but visitors cannot set ids to overwrite", async () => {
+      await assertSucceeds(setDoc(doc(owner(), "testimonial_submissions/s2"), sub({ status: "rejected", reviewedAt: 1 })));
+      await assertFails(setDoc(doc(visitor(), "testimonial_submissions/s2"), sub()));
+    });
+  });
+
   describe("busy slots", () => {
     it("is public to read and owner-only to write, with no extra fields", async () => {
       await assertSucceeds(getDocs(collection(visitor(), "busy_slots")));

@@ -29,6 +29,7 @@ import { TrashPanel } from "@/components/admin/TrashPanel";
 import { ConfirmHost } from "@/components/admin/confirm";
 import { clearDirty, confirmDiscard, hasUnsavedChanges } from "@/components/admin/dirty-guard";
 import { useContactMessages } from "@/hooks/useContactMessages";
+import { useTestimonialSubmissions } from "@/hooks/useTestimonialSubmissions";
 import { OWNER_EMAIL, isOwnerUser } from "@/lib/owner";
 import { setNoindex } from "@/lib/page-meta";
 
@@ -254,6 +255,7 @@ function AdminLogin({ auth }: { auth: Auth }) {
 function AdminShell({ user, auth }: { user: User; auth: Auth }) {
   const [activeTab, setActiveTabState] = useState<TabId>(tabFromHash);
   const { unreadCount, pendingAppointments } = useContactMessages();
+  const { pending: pendingTestimonials } = useTestimonialSubmissions();
 
   // The tab lives in the URL (/admin#messages) so refresh, back/forward and
   // deep links (the Telegram "Open inbox" button) land on the right panel.
@@ -347,6 +349,14 @@ function AdminShell({ user, auth }: { user: User; auth: Auth }) {
                       className={`ml-1 h-4 min-w-[16px] px-1 text-[10px] text-white rounded-full leading-none flex items-center justify-center ${pendingAppointments > 0 ? "bg-amber-500" : "bg-blue-500"}`}
                     >
                       {inboxBadge}
+                    </Badge>
+                  )}
+                  {id === "testimonials" && pendingTestimonials.length > 0 && (
+                    <Badge
+                      title={`${pendingTestimonials.length} testimonial(s) waiting for approval`}
+                      className="ml-1 h-4 min-w-[16px] px-1 text-[10px] text-white rounded-full leading-none flex items-center justify-center bg-amber-500"
+                    >
+                      {pendingTestimonials.length}
                     </Badge>
                   )}
                 </TabsTrigger>

@@ -21,6 +21,25 @@ describe("notify", () => {
     expect(await checkNotifier(URL_, (async () => { throw new Error("down"); }) as unknown as typeof fetch)).toBe("unreachable");
   });
 
+  it("posts a testimonial without an email or appointment text, and swallows network errors", async () => {
+    const f = vi.fn(async (_u: unknown, _i: unknown) => {
+      throw new Error("offline");
+    });
+    vi.stubGlobal("fetch", f);
+    try {
+      await expect(
+        notifyOwner({ kind: "testimonial", id: "s1", name: "Ada", role: "CTO", rating: 5, message: "x".repeat(2000) }, URL_),
+      ).resolves.toBeUndefined();
+      const body = JSON.parse(String((f.mock.calls[0][1] as RequestInit).body));
+      expect(body).toMatchObject({ kind: "testimonial", id: "s1", name: "Ada", role: "CTO", rating: 5 });
+      expect(body.message).toHaveLength(1500);
+      expect(body.email).toBeUndefined();
+      expect(body.appointmentText).toBeUndefined();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("sends a test ping and reports the status", async () => {
     const f = vi.fn(async (_u: unknown, _i: unknown) => new Response(null, { status: 204 }));
     expect(await sendTestNotification(URL_, f as unknown as typeof fetch)).toBe(204);

@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "fs";
 import type { Plugin } from "vite";
 import { buildPostPages, fetchPublishedPosts, postSitemapEntries } from "./scripts/seo/blog-pages";
 import { cardSpecs, writeOgCards } from "./scripts/og/og-images";
-import { buildAdminPage, buildJsonLd, buildLlmsTxt, buildProjectPages, buildSitemap, fillRegion, renderFallbackHtml } from "./scripts/seo/seo-content";
+import { buildAdminPage, buildJsonLd, buildLlmsTxt, buildProjectPages, buildSitemap, buildTestimonialPage, fillRegion, renderFallbackHtml } from "./scripts/seo/seo-content";
 
 /**
  * Generates the SEO surface from src/data: the crawler fallback inside #root,
@@ -62,6 +62,8 @@ function seoPlugin(): Plugin {
       }
       mkdirSync(path.join(outDir, "admin"), { recursive: true });
       writeFileSync(path.join(outDir, "admin", "index.html"), buildAdminPage(base));
+      mkdirSync(path.join(outDir, "testimonial"), { recursive: true });
+      writeFileSync(path.join(outDir, "testimonial", "index.html"), buildTestimonialPage(base));
     },
   };
 }

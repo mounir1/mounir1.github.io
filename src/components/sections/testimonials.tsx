@@ -15,6 +15,8 @@ const SOURCE_LABELS: Record<string, string> = {
 };
 
 function StarRating({ rating }: { rating: number }) {
+  // Testimonials sent without a rating store 0: show no stars rather than five empty ones.
+  if (!(rating >= 1)) return null;
   return (
     <div className="flex items-center gap-0.5">
       {Array.from({ length: 5 }, (_, i) => (

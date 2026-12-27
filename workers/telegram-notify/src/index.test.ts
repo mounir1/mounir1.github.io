@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { commandReply, digestText, dueReminders, escapeHtml, formatNotification, handle, parsePayload, runScheduled, DIGEST_CRON, REMINDER_CRON, type Env } from "./index";
+import { adminTabUrl, commandReply, digestText, dueReminders, escapeHtml, formatNotification, handle, parsePayload, runScheduled, DIGEST_CRON, REMINDER_CRON, type Env, type MessagePayload } from "./index";
 
 const env: Env = {
   TELEGRAM_BOT_TOKEN: "123:abc",
@@ -44,7 +44,7 @@ describe("payload", () => {
   });
 
   it("drops appointment text from plain messages", () => {
-    expect(parsePayload({ ...valid, kind: "message" })!.appointmentText).toBeUndefined();
+    expect((parsePayload({ ...valid, kind: "message" }) as MessagePayload).appointmentText).toBeUndefined();
   });
 });
 
@@ -92,6 +92,62 @@ describe("POST /notify", () => {
     );
     expect(res.status).toBe(204);
     expect(res.headers.get("Access-Control-Allow-Methods")).toContain("POST");
+  });
+});
+
+describe("testimonial notifications", () => {
+  const testimonial = {
+    kind: "testimonial",
+    id: "sub1",
+    name: "Ada <Lovelace>",
+    role: "CTO",
+    company: "Engines & Co",
+    project: "Checkout rebuild",
+    rating: 4,
+    message: "Mounir rebuilt our checkout in three weeks & it has been rock solid since.",
+  };
+
+  it("parses without an email and keeps only valid ratings", () => {
+    const p = parsePayload(testimonial)!;
+    expect(p.kind).toBe("testimonial");
+    expect(p).toMatchObject({ name: "Ada <Lovelace>", role: "CTO", rating: 4 });
+    expect((parsePayload({ ...testimonial, rating: 9 }) as { rating?: number }).rating).toBeUndefined();
+    expect((parsePayload({ ...testimonial, rating: "5" }) as { rating?: number }).rating).toBeUndefined();
+  });
+
+  it("rejects a testimonial without a name or with too little text", () => {
+    expect(parsePayload({ ...testimonial, name: " " })).toBeNull();
+    expect(parsePayload({ ...testimonial, message: "Great!" })).toBeNull();
+  });
+
+  it("formats an escaped review card with stars and project", () => {
+    const text = formatNotification(parsePayload(testimonial)!, new Date("2026-12-24T13:05:00Z"));
+    expect(text).toContain("New testimonial to review");
+    expect(text).toContain("Ada &lt;Lovelace&gt; · CTO · Engines &amp; Co");
+    expect(text).toContain("★★★★☆ (4/5)");
+    expect(text).toContain("📁 Checkout rebuild");
+    expect(text).toContain("three weeks &amp; it");
+    expect(text).toContain("Received 24 Dec, 14:05 (Algiers) · pending approval");
+    expect(text).not.toContain("📧");
+  });
+
+  it("omits the stars line when there is no rating", () => {
+    const { rating: _r, ...rest } = testimonial;
+    expect(formatNotification(parsePayload(rest)!)).not.toContain("★");
+  });
+
+  it("forwards with a button to the Testimonials tab", async () => {
+    const fetcher = vi.fn(async () => new Response("{}", { status: 200 }));
+    const res = await handle(notifyReq(testimonial), env, fetcher as unknown as typeof fetch);
+    expect(res.status).toBe(204);
+    const [, init] = fetcher.mock.calls[0] as unknown as [string, RequestInit];
+    const button = JSON.parse(init.body as string).reply_markup.inline_keyboard[0][0];
+    expect(button).toEqual({ text: "Review testimonial", url: "https://mounir1.github.io/admin#testimonials" });
+  });
+
+  it("derives the tab link from a custom ADMIN_URL", () => {
+    expect(adminTabUrl({ ...env, ADMIN_URL: "https://example.com/admin#messages" }, "testimonials")).toBe("https://example.com/admin#testimonials");
+    expect(adminTabUrl({ ...env, ADMIN_URL: "not a url" }, "testimonials")).toBe("https://mounir1.github.io/admin#testimonials");
   });
 });
 

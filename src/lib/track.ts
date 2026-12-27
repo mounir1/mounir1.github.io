@@ -10,7 +10,8 @@ export type TrackEvent =
   | "book_call_request"
   | "project_details"
   | "project_link"
-  | "command_palette";
+  | "command_palette"
+  | "testimonial_submit";
 
 export function track(event: TrackEvent, params: Record<string, string | number | undefined> = {}): void {
   try {

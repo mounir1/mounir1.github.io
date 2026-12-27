@@ -17,6 +17,8 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 // main.tsx starts this before mounting on /projects/* (lib/route-preload.ts).
 const ProjectPage = lazy(preloadProjectPage);
 const BlogPost = lazy(() => import("./pages/BlogPost"));
+// Unlisted: the owner sends this link to clients (Admin → Testimonials).
+const TestimonialRequest = lazy(() => import("./pages/TestimonialRequest"));
 
 // ── Lightweight full-screen loading skeleton ──────────────────────────────────
 function PageLoader() {
@@ -59,6 +61,7 @@ const App = () => (
                 <Route path="/admin" element={<Admin />} />
                 <Route path="/projects/:slug" element={<ProjectPage />} />
                 <Route path="/blog/:slug" element={<BlogPost />} />
+                <Route path="/testimonial" element={<TestimonialRequest />} />
                 <Route path="*"      element={<NotFound />} />
               </Routes>
             </Suspense>

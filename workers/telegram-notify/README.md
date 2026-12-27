@@ -14,6 +14,13 @@ Telegram ──webhook /telegram──▶ Worker   (/start, /id, /status, /help)
 If the Worker is down or not configured, nothing breaks: the message is still
 saved and shows in Admin → Inbox & Calls.
 
+Testimonials sent from the unlisted `/testimonial` page post `kind: "testimonial"`
+(name, role, company, project, rating 1–5, text of 40–1200 characters; no email).
+The message reads "New testimonial to review" with a **Review testimonial** button
+that opens Admin → Testimonials (`ADMIN_URL` with its hash swapped for `#testimonials`).
+A Worker deployed before this kind existed treats it as a message without an email
+and answers 400; the testimonial itself is still saved.
+
 ## Current deployment
 
 Live since 2026-12-24: `https://portfolio-telegram-notify.mounir-webdev.workers.dev`, bot

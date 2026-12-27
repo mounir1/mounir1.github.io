@@ -71,6 +71,35 @@ service cloud.firestore {
         isValidAppointment(data);
     }
 
+    function isOptionalUrl(data, field, maxLen) {
+      return !(field in data) || (
+        data[field] is string && data[field].size() <= maxLen &&
+        data[field].matches("^https?://[^ ]+$")
+      );
+    }
+
+    // Testimonial sent from the unlisted /testimonial page. Keep in sync with
+    // src/lib/testimonial-submission.ts (LIMITS, buildSubmission).
+    function isValidTestimonialSubmission() {
+      let data = request.resource.data;
+      return data.keys().hasAll(["name", "role", "content", "consent", "status", "createdAt"]) &&
+        data.keys().hasOnly([
+          "name", "role", "company", "url", "project", "projectSlug", "rating",
+          "content", "consent", "status", "createdAt"
+        ]) &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+        data.role is string && data.role.size() > 0 && data.role.size() <= 100 &&
+        data.content is string && data.content.size() >= 40 && data.content.size() <= 1200 &&
+        data.consent == true &&
+        data.status == "pending" &&
+        data.createdAt is int &&
+        isValidString(data, "company", 120) &&
+        isValidString(data, "project", 120) &&
+        isOptionalUrl(data, "url", 300) &&
+        (!("projectSlug" in data) || (data.projectSlug is string && data.projectSlug.matches("^[a-z0-9-]{1,60}$"))) &&
+        (!("rating" in data) || (data.rating is int && data.rating >= 1 && data.rating <= 5));
+    }
+
     // ─── PUBLIC READ collections (portfolio content) ────────────────────────
 
     // Projects — public read, owner write
@@ -133,6 +162,14 @@ service cloud.firestore {
       // Shape and size checks limit malformed writes; they are not rate limits.
       allow create: if isValidContactMessage();
       // Only owner can read messages and update status
+      allow read, update, delete: if isOwner();
+    }
+
+    // Testimonial submissions — public CREATE only, always "pending". Only the
+    // owner reads, approves (copies into /testimonials), rejects or deletes.
+    // Owner creates cover restoring a submission from Trash.
+    match /testimonial_submissions/{docId} {
+      allow create: if isValidTestimonialSubmission() || isOwner();
       allow read, update, delete: if isOwner();
     }
 

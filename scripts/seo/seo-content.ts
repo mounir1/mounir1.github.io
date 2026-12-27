@@ -367,15 +367,39 @@ export function withCardTags(html: string): string {
  * crawler fallback, no profile-photo preload.
  */
 export function buildAdminPage(baseHtml: string): string {
+  return buildNoindexShell(baseHtml, { path: "/admin", title: `Admin — ${SITE.name}` });
+}
+
+/**
+ * dist/testimonial/index.html: the unlisted page the owner sends to clients.
+ * Same noindex shell as /admin, with its own title and social preview text so
+ * the link looks right when pasted into LinkedIn or a chat.
+ */
+export function buildTestimonialPage(baseHtml: string): string {
+  const title = `Share your feedback — ${SITE.name}`;
+  const description = `Worked with ${SITE.name}? A few sentences about the project help future clients decide.`;
+  let html = buildNoindexShell(baseHtml, { path: "/testimonial/", title });
+  for (const prop of ["og:title", "twitter:title"]) {
+    html = html.replace(new RegExp(`(<meta (?:property|name)="${prop}" content=")[^"]*(">)`), (_m, a: string, b: string) => `${a}${title}${b}`);
+  }
+  for (const prop of ["description", "og:description", "twitter:description"]) {
+    html = html.replace(new RegExp(`(<meta (?:property|name)="${prop}" content=")[^"]*(">)`), (_m, a: string, b: string) => `${a}${description}${b}`);
+  }
+  return html;
+}
+
+function buildNoindexShell(baseHtml: string, page: { path: string; title: string }): string {
   const sub = (html: string, re: RegExp, value: string) => {
-    if (!re.test(html)) throw new Error(`admin page template is missing ${re}`);
+    if (!re.test(html)) throw new Error(`${page.path} page template is missing ${re}`);
     return html.replace(re, () => value);
   };
+  const url = `${SITE.url}${page.path}`;
   let html = baseHtml;
-  html = sub(html, /<title>[^<]*<\/title>/, `<title>Admin — ${SITE.name}</title>`);
+  html = sub(html, /<title>[^<]*<\/title>/, `<title>${page.title}</title>`);
   html = sub(html, /<meta name="robots" content="[^"]*">/, '<meta name="robots" content="noindex, nofollow">');
-  html = sub(html, /<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${SITE.url}/admin">`);
-  html = html.replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${SITE.url}/admin">`);
+  html = sub(html, /<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url}">`);
+  html = html.replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${url}">`);
+  html = html.replace(/<meta name="twitter:url" content="[^"]*">/, `<meta name="twitter:url" content="${url}">`);
   html = sub(html, /\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/, "");
   html = sub(html, /<main id="seo-fallback"[\s\S]*?<\/main>/, "");
   html = html.replace(/\s*<link rel="preload" as="image" href="\/profile\.webp"[^>]*>/, "");
