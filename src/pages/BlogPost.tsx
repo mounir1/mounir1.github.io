@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, CalendarClock, Clock } from "lucide-react";
+import { CalendarClock, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SubpageHeader } from "@/components/ui/subpage-header";
 import { PostContent } from "@/components/blog/PostContent";
 import { usePosts } from "@/hooks/usePosts";
 import { formatPostDate, isoDate, postPath, readingMinutes } from "@/lib/blog";
@@ -72,20 +73,9 @@ export default function BlogPost() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-3xl items-center justify-between gap-4 px-6">
-          <Link to="/" className="whitespace-nowrap font-semibold tracking-tight hover:text-primary">Mounir<span className="hidden sm:inline"> Abderrahmani</span></Link>
-          <nav className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" asChild>
-              <Link to="/#blog" viewTransition><ArrowLeft className="mr-1.5 h-4 w-4" aria-hidden="true" /> All posts</Link>
-            </Button>
-            <Button size="sm" asChild className="hidden sm:inline-flex">
-              <Link to="/#book"><CalendarClock className="mr-1.5 h-4 w-4" aria-hidden="true" /> Book a call</Link>
-            </Button>
-          </nav>
-        </div>
+      <SubpageHeader back={{ to: "/#blog", label: "All posts" }} containerClassName="max-w-3xl">
         <ReadingProgress />
-      </header>
+      </SubpageHeader>
 
       <main className="mx-auto max-w-3xl px-6 py-10 md:py-14">
         {!post ? (
