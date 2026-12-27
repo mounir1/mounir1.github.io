@@ -15,6 +15,18 @@ Long-form history and rationale stay in `ROADMAP.md`; this file is the actionabl
 - [ ] **Deploy the Worker** (Priority: Medium) (Agent: owner) — `cd workers/telegram-notify && npx wrangler deploy`; the deployed Worker answers 400 to the new kind (submission is still saved).
 - [ ] **Send the request link to past clients** (Priority: High) (Agent: owner) — Admin → Testimonials → Copy request link.
 
+### Parallel tuning round 2 — 2026-12-27
+- [x] **Shared sub-page header** — project, blog, 404 and /projects/ pages: quick search, theme toggle, Book a call. Project pages: share row, related projects, previous/next.
+- [x] **/projects/ index** — search, category filters, sorting, filters kept in the URL; static page with CollectionPage JSON-LD; breadcrumbs and "All projects" point at it.
+- [x] **Share cards** — 1200×630 JPEG per page in dist/og/ at build time (home, /projects/, every project, every post).
+- [x] **First load 148 → 105 kB gz** — dropped unused React Query/Tooltip providers and the catch-all vendor chunk; lazy toaster; below-fold sections start after first paint.
+- [x] **Analytics counted once** — Firebase Analytics ran alongside gtag on the same ID; removed (it was also the flaky booking e2e).
+- [x] **Testimonial requests** — /testimonial form, Admin → Testimonials → Submissions (approve/edit/reject), Copy request link, Telegram ping.
+- [ ] **Deploy the testimonial rules and Worker** (Priority: High) (Agent: owner) — `npx firebase-tools deploy --only firestore:rules --project mounircvapp`, then `cd workers/telegram-notify && npx wrangler deploy`. Until then the form falls back to "email it to me".
+- [ ] **Hero LCP: render delay is ~87% of LCP** (Priority: Medium) — make the static #seo-fallback hero match the real hero so LCP happens before React runs.
+- [ ] **Remove unused `@tanstack/react-query` and `components/ui/tooltip.tsx`** (Priority: Low) — needs a working npm.
+- [ ] **Re-scrape share previews** (Priority: Low) (Agent: owner) — LinkedIn Post Inspector / Facebook Sharing Debugger cache the old og:image.
+
 ### Parallel tuning round 2026-12-25 (5 sessions, merged in 60c4f138)
 - [x] **SEO** — robots.txt: named crawlers were allowed into /admin (a crawler obeys only its most specific group); titles ≤ 60 / descriptions 120–160 on every page; WebSite JSON-LD; per-page hreflang (pointed at / before); blog lastmod; llms.txt About section.
 - [x] **Accessibility** — contact form validates in place (error summary, focus to first invalid field, announced status), named time slots, AA contrast in the light theme (primary 40% → 33% lightness), site-wide focus outline, heading order; `scripts/a11y-audit.mjs` (0 findings, both themes).
