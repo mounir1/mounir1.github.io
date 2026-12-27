@@ -16,7 +16,7 @@ Long-form history and rationale stay in `ROADMAP.md`; this file is the actionabl
 - [x] **Admin → Overview → Content health** — stale roadmap targets, missing visuals, internal text (local paths, TODO.md, localhost…), duplicate slugs, bad links, blog/settings checks; each issue opens the item.
 - [x] **Reliability** — 103 new tests; fixed: hero counters ignored live settings, experience dates a month early west of UTC, a null settings field crashed the whole site, malformed docs crashed sections, unknown booking time zones threw.
 - [ ] **Review Content health warnings** (Priority: Medium) (Agent: owner) — expect the four past roadmap targets and projects with no image or logo.
-- [ ] **Quick search on project and blog pages** (Priority: Low) — it is mounted only in the home navigation today.
+- [x] **Quick search on project and blog pages** — done 2026-12-27: shared `SubpageHeader` (home, back link, Ctrl/⌘+K search, theme, Book a call) on project, blog and 404 pages; project pages also got related projects, previous/next and a share row (copy link, LinkedIn).
 - [ ] **Real per-project `updatedAt` in the seed** (Priority: Low) — sitemap lastmod is the build date for every project.
 
 ### Blog, flags, motion 2026-12-24

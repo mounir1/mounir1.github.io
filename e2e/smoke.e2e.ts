@@ -114,6 +114,57 @@ describe("project pages", () => {
     await page.close();
   });
 
+  it("keeps the sub-page header on one row with no horizontal overflow at every width", async () => {
+    for (const width of [390, 768, 1024, 1366]) {
+      const { page, errors } = await openPage(browser, { width, height: 860 });
+      await page.goto(`${BASE}/projects/quickkeep/`, { waitUntil: "load" });
+      await until(() => page.evaluate(() => !document.getElementById("seo-fallback") && !!document.querySelector("header nav[aria-label='Page']")));
+      const layout = await page.evaluate(() => {
+        const header = document.querySelector("header")!;
+        const items = [...header.querySelectorAll<HTMLElement>("a, button")].filter((el) => el.getBoundingClientRect().width > 0);
+        const mids = items.map((el) => el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2);
+        return {
+          headerHeight: Math.round(header.getBoundingClientRect().height),
+          spread: Math.max(...mids) - Math.min(...mids),
+          overflow: document.documentElement.scrollWidth - window.innerWidth,
+          visible: items.map((el) => el.getAttribute("aria-label") ?? el.textContent?.trim()),
+        };
+      });
+      expect(layout.headerHeight, `header height at ${width}`).toBeLessThanOrEqual(66);
+      expect(layout.spread, `header items off one row at ${width}`).toBeLessThan(8);
+      expect(layout.overflow, `horizontal overflow at ${width}`).toBeLessThanOrEqual(0);
+      expect(layout.visible).toEqual(expect.arrayContaining(["Toggle theme", "Book a call", "All projects"]));
+      expect(layout.visible.some((l) => /^Search the site/.test(l ?? ""))).toBe(true);
+      expect(errors).toEqual([]);
+      await page.close();
+    }
+  });
+
+  it("offers quick search, previous/next and related projects on a project page", async () => {
+    const { page, errors } = await openPage(browser);
+    await page.goto(`${BASE}/projects/quickkeep/`, { waitUntil: "load" });
+    await until(() => page.evaluate(() => !document.getElementById("seo-fallback") && !!document.querySelector("article h1") && !!document.querySelector('nav[aria-label="Previous and next project"]')), 20_000);
+    const bottom = await page.evaluate(() => ({
+      h1s: document.querySelectorAll("h1").length,
+      prevNext: [...document.querySelectorAll('nav[aria-label="Previous and next project"] a')].map((a) => a.getAttribute("rel")),
+      related: document.querySelectorAll('section[aria-labelledby="related-projects"] a').length,
+      linkedIn: document.querySelector<HTMLAnchorElement>('a[href^="https://www.linkedin.com/sharing/"]')?.href ?? "",
+    }));
+    expect(bottom.h1s).toBe(1);
+    expect(bottom.prevNext).toEqual(["prev", "next"]);
+    expect(bottom.related).toBeGreaterThanOrEqual(1);
+    expect(bottom.related).toBeLessThanOrEqual(3);
+    expect(decodeURIComponent(bottom.linkedIn)).toContain("https://mounir1.github.io/projects/quickkeep/");
+
+    await page.keyboard.down("Control");
+    await page.keyboard.press("k");
+    await page.keyboard.up("Control");
+    await until(() => page.evaluate(() => document.activeElement?.getAttribute("role") === "combobox"), 15_000);
+    await page.keyboard.press("Escape");
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
   it("shows a noindex 404 for an unknown project", async () => {
     const { page } = await openPage(browser);
     await page.goto(`${BASE}/projects/does-not-exist/`, { waitUntil: "load" });
